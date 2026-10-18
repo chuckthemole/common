@@ -115,14 +115,22 @@ abstract public class AbstractAdminUserRestController<
         throw new UnsupportedOperationException("Unimplemented method 'getUserById'");
     }
 
+    /**
+     * @deprecated Use {@link IAuthorityRolesController} instead.
+     */
     @Override
+    @Deprecated
     public ResponseEntity<Set<UserAuthority>> getUserRoles(UUID userId) {
         LOG_THIS("AbstractAdminUserController::getUserRoles()");
         Set<UserAuthority> roles = this.userService.getUserRoles(userId);
         return ResponseEntity.ok(roles);
     }
 
+    /**
+     * @deprecated Use {@link IAuthorityRolesController} instead.
+     */
     @Override
+    @Deprecated
     public ResponseEntity<Void> addUserRole(UUID userId, @Valid
     CreateUserRoleRequest request) {
         LOG_THIS("AbstractAdminUserController::addUserRole()");
@@ -131,10 +139,18 @@ abstract public class AbstractAdminUserRestController<
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * @deprecated Use {@link IAuthorityRolesController} instead.
+     */
     @Override
+    @Deprecated
     public ResponseEntity<Void> removeUserRole(UUID userId, String role) {
         LOG_THIS("AbstractAdminUserController::removeUserRole()");
-        this.userService.removeUserRole(userId, role);
+        this.userService.removeUserRole(
+                userId,
+                role,
+                // TODO: this is hacky
+                this.userService.getByUsername(authentication.getName()).getId());
         return ResponseEntity.ok().build();
     }
 

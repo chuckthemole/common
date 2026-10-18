@@ -28,7 +28,8 @@ public class ObjectUserRowMapper extends AbstractJdbcRowMapper<TestUserModel> {
             try {
                 String username = rs.getString("username"); // Assuming "data" column exists
                 TestUserModelFactory userFactory = new TestUserModelFactory();
-                TestUserModel user = userFactory.createEmpty();
+                TestUserModel user = userFactory.createUser(
+                        EMPTY_UUID, username, username, username, null);
                 user.setUsername(username);
                 return user;
             } catch (SQLException e) {

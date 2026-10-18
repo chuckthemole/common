@@ -1,6 +1,8 @@
 package com.rumpus.common.User;
 
 import java.util.Set;
+import java.util.UUID;
+import java.util.Objects;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -9,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Security.User.IUserIdPrincipal;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
@@ -19,10 +22,15 @@ import jakarta.persistence.Column;
  * note: UserDetails already implements Serializable
  */
 @Schema(description = "CommonUserDetails - implementation of Spring Security's UserDetails interface, encapsulating user authentication and authorization information")
-public class CommonUserDetails extends AbstractCommonObject implements UserDetails {
+public class CommonUserDetails extends AbstractCommonObject
+        implements
+            UserDetails,
+            IUserIdPrincipal {
 
     private static final GrantedAuthority GRANTED_AUTH_USER = new SimpleGrantedAuthority(
             ICommon.ROLE_USER);
+
+    private UUID userId;
 
     @Column(name = "username")
     @Schema(description = "The user's username", example = "john_doe")
@@ -47,20 +55,6 @@ public class CommonUserDetails extends AbstractCommonObject implements UserDetai
     private boolean isAccountNonLocked;
     private boolean isCredentialsNonExpired;
 
-    // ctors
-    private CommonUserDetails() {
-        this.username = "";
-        this.password = "";
-        this.isEnabled = true;
-        // CommonAuthority auth = new CommonAuthority("GRANTED_AUTH_USER");
-        // this.authority = new CommonAuthentication("", Set.of(auth), "", "", Map.of(),
-        // true);
-        this.authorities = Set.of(GRANTED_AUTH_USER);
-        this.isAccountNonExpired = false;
-        this.isAccountNonLocked = false;
-        this.isCredentialsNonExpired = false;
-    }
-
     private CommonUserDetails(UserDetails details) {
         this.username = details.getUsername();
         this.password = details.getPassword();
@@ -76,30 +70,61 @@ public class CommonUserDetails extends AbstractCommonObject implements UserDetai
                 : Set.copyOf(details.getAuthorities());
     }
 
+    /**
+     * Creates user details with authentication information and the application
+     * user's unique identifier.
+     *
+     * @param userId
+     *            UUID of the corresponding application user
+     * @param username
+     *            username used for authentication
+     * @param password
+     *            encoded password
+     * @param isEnabled
+     *            whether the account is enabled
+     * @param authorities
+     *            authorities granted to the user
+     * @param isAccountNonExpired
+     *            whether the account has not expired
+     * @param isAccountNonLocked
+     *            whether the account is not locked
+     * @param isCredentialsNonExpired
+     *            whether the credentials have not expired
+     */
     private CommonUserDetails(
+            UUID userId,
             String username,
             String password,
             boolean isEnabled,
-            // CommonAuthentication authority,
             Set<GrantedAuthority> authorities,
             boolean isAccountNonExpired,
             boolean isAccountNonLocked,
             boolean isCredentialsNonExpired) {
+
+        this.userId = Objects.requireNonNull(userId, "userId must not be null");
         this.username = username;
         this.password = password;
         this.isEnabled = isEnabled;
-        // this.authority = authority;
         this.authorities = authorities == null || authorities.isEmpty()
                 ? Set.of(GRANTED_AUTH_USER)
-                : authorities;
+                : Set.copyOf(authorities);
         this.isAccountNonExpired = isAccountNonExpired;
         this.isAccountNonLocked = isAccountNonLocked;
         this.isCredentialsNonExpired = isCredentialsNonExpired;
     }
 
     // factory static methods
+    // TODO: do we really need all these? Neaten up.
     public static CommonUserDetails createEmptyUserDetails() {
-        return new CommonUserDetails();
+        return new CommonUserDetails(
+                UUID.fromString("00000000-0000-0000-0000-000000000001"),
+                "",
+                "",
+                true,
+                Set.of(GRANTED_AUTH_USER),
+                false,
+                false,
+                false);
     }
 
     public static CommonUserDetails createFromUserDetails(UserDetails details) {
@@ -107,37 +132,98 @@ public class CommonUserDetails extends AbstractCommonObject implements UserDetai
     }
 
     public static CommonUserDetails createFromUsernamePassword(
+            UUID userId,
             String username,
             String password,
             boolean isEnabled) {
-        return new CommonUserDetails(username, password, isEnabled, null, false, false, false);
+        return new CommonUserDetails(
+                userId,
+                username,
+                password,
+                isEnabled,
+                null,
+                false,
+                false,
+                false);
     }
 
     public static CommonUserDetails createFromUsernamePasswordAuthority(
+            UUID userId,
             String username,
             String password,
             Set<GrantedAuthority> authorities,
             boolean isEnabled) {
-        return new CommonUserDetails(username, password, isEnabled, authorities, false, false,
+        return new CommonUserDetails(
+                userId,
+                username,
+                password,
+                isEnabled,
+                authorities,
+                false,
+                false,
                 false);
     }
 
+    /**
+     * Creates a fully populated user principal.
+     *
+     * @param userId
+     *            UUID of the corresponding application user
+     * @param username
+     *            username used for authentication
+     * @param password
+     *            encoded password
+     * @param isEnabled
+     *            whether the account is enabled
+     * @param authorities
+     *            authorities granted to the user
+     * @param isAccountNonExpired
+     *            whether the account has not expired
+     * @param isAccountNonLocked
+     *            whether the account is not locked
+     * @param isCredentialsNonExpired
+     *            whether the credentials have not expired
+     * @return a fully populated user principal
+     */
     public static CommonUserDetails createWithAll(
+            UUID userId,
             String username,
             String password,
             boolean isEnabled,
-            // CommonAuthentication authority,
             Set<GrantedAuthority> authorities,
             boolean isAccountNonExpired,
             boolean isAccountNonLocked,
             boolean isCredentialsNonExpired) {
-        return new CommonUserDetails(username, password, isEnabled, authorities,
-                isAccountNonExpired, isAccountNonLocked, isCredentialsNonExpired);
+
+        return new CommonUserDetails(
+                userId,
+                username,
+                password,
+                isEnabled,
+                authorities,
+                isAccountNonExpired,
+                isAccountNonLocked,
+                isCredentialsNonExpired);
     }
 
-    // public CommonAuthentication getAuthority() {
-    // return this.authority;
-    // }
+    /**
+     * Returns the UUID of the application user associated with this principal.
+     *
+     * <p>
+     * This identifier belongs to the application user record, not necessarily the
+     * authentication record in the {@code users} table.
+     * </p>
+     *
+     * @return the application user's UUID
+     */
+    @Override
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public void setUserId(UUID userId) {
+        this.userId = userId;
+    }
 
     @Override
     public Set<GrantedAuthority> getAuthorities() {
@@ -206,18 +292,12 @@ public class CommonUserDetails extends AbstractCommonObject implements UserDetai
         this.isEnabled = isEnabled;
     }
 
-    private void checkAndSetAuthoritiesIfEmpty() {
-        if (this.authorities == null || this.authorities.isEmpty()) {
-            this.authorities.add(GRANTED_AUTH_USER);
-        }
-    }
-
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("\n Class: ").append(this.getClass().getSimpleName()).append("\n")
                 .append(" Username: ").append(this.username).append("\n")
-                .append(" Password: ").append(this.password).append("\n")
+                .append(" Password: ").append("**********").append("\n")
                 .append(" isEnabled: ").append(this.isEnabled);
         return sb.toString();
     }

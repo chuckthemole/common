@@ -1,12 +1,14 @@
 package com.rumpus.common.Service.User;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.ExampleMatcher;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
@@ -87,6 +89,12 @@ abstract public class AbstractUserServiceJpa<USER extends AbstractCommonUser<USE
     }
 
     @Override
+    public Collection<? extends GrantedAuthority> getGrantedAuthorities(String username) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getGrantedAuthorities'");
+    }
+
+    @Override
     public Set<UserAuthority> getUserRoles(UUID userId) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getUserRoles'");
@@ -103,7 +111,7 @@ abstract public class AbstractUserServiceJpa<USER extends AbstractCommonUser<USE
     }
 
     @Override
-    public boolean removeUserRole(UUID userId, String role) {
+    public boolean removeUserRole(UUID userId, String role, UUID revokedBy) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'removeUserRole'");
     }

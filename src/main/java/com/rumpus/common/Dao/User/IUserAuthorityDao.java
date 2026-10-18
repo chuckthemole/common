@@ -97,10 +97,13 @@ public interface IUserAuthorityDao extends ICommon {
      * @param role
      *            the role to remove
      *
+     * @param revokedBy
+     *            the UUID of the user revoking the role
+     *
      * @throws IllegalArgumentException
      *             if the user does not exist
      */
-    void removeUserRole(String username, CommonAuthority role);
+    void removeUserRole(String username, CommonAuthority role, UUID revokedBy);
 
     /**
      * Get a specific role assigned to a user.

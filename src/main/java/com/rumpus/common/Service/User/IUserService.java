@@ -1,10 +1,12 @@
 package com.rumpus.common.Service.User;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
@@ -109,6 +111,19 @@ public interface IUserService<USER extends AbstractCommonUser<USER, META>,
     USER createUser(USER user);
 
     /**
+     * Get the Spring Security authorities assigned to a user.
+     *
+     * @param username
+     *            the username of the user
+     * @return the user's granted authorities, suitable for Spring Security
+     * @throws IllegalArgumentException
+     *             if username is null or blank
+     * @throws IllegalStateException
+     *             if the authority DAO returns invalid data
+     */
+    Collection<? extends GrantedAuthority> getGrantedAuthorities(String username);
+
+    /**
      * Get all roles assigned to a user.
      *
      * @param userId
@@ -116,6 +131,20 @@ public interface IUserService<USER extends AbstractCommonUser<USER, META>,
      * @return set of {@link UserAuthority} assigned to the user
      */
     Set<UserAuthority> getUserRoles(UUID userId);
+
+    /**
+     * Get a specific role assignment for a user.
+     *
+     * @param userId
+     *            UUID of the user
+     * @param role
+     *            authority name, such as ROLE_ADMIN
+     * @return the matching {@link UserAuthority}, or {@code null} if the user does
+     *         not have the specified assignment
+     * @throws IllegalArgumentException
+     *             if userId or role is null or blank
+     */
+    UserAuthority getUserRole(UUID userId, String role);
 
     /**
      * Add a role to a user.
@@ -139,20 +168,37 @@ public interface IUserService<USER extends AbstractCommonUser<USER, META>,
     boolean addUserRole(UUID userId, String role, UUID grantedBy, Instant expiresAt);
 
     /**
-     * Remove a role from a user.
+     * Removes a role assignment from a user.
+     *
      * <p>
-     * If the user does not have the role, the operation should be a no-op.
+     * If the user does not have the specified role, the operation should be a no-op
+     * and return {@code false}.
+     * </p>
+     *
+     * <p>
+     * The {@code revokedBy} parameter identifies the administrator or system actor
+     * initiating the revocation. It is reserved for future audit logging. The
+     * current implementation does not persist or otherwise record this value.
+     * </p>
+     *
+     * <p>
+     * Future implementations may delegate revocation event logging to a dedicated
+     * logging or audit service.
+     * </p>
      *
      * @param userId
-     *            the user id
+     *            UUID of the user whose role is being removed
      * @param role
-     *            the role to remove
-     * @return true if the role was removed, false otherwise
-     *
+     *            authority name to remove
+     * @param revokedBy
+     *            UUID of the actor performing the removal; reserved for future
+     *            audit logging
+     * @return {@code true} if an assignment was removed, {@code false} if no
+     *         matching assignment existed
      * @throws IllegalArgumentException
-     *             if user does not exist
+     *             if the user does not exist or the arguments are invalid
      */
-    boolean removeUserRole(UUID userId, String role);
+    boolean removeUserRole(UUID userId, String role, UUID revokedBy);
 
     /**
      * Check whether a user has a specific authority assigned.

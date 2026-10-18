@@ -213,6 +213,8 @@ public interface IAdminUserController<USER extends AbstractCommonUser<USER, USER
      * @param userId
      *            the user id
      * @return set of authority assignments for the user
+     *
+     * @deprecated Use {@link IAuthorityRolesController} instead.
      */
     @GetMapping(PATH_ADMIN_USER_ROLES)
     @Operation(summary = "Get user roles", description = "Returns all roles currently assigned to a user.")
@@ -220,6 +222,7 @@ public interface IAdminUserController<USER extends AbstractCommonUser<USER, USER
             @ApiResponse(responseCode = "200", description = "Roles retrieved successfully"),
             @ApiResponse(responseCode = "404", description = "User not found")
     })
+    @Deprecated
     ResponseEntity<Set<UserAuthority>> getUserRoles(
             @PathVariable
             UUID userId);
@@ -235,6 +238,8 @@ public interface IAdminUserController<USER extends AbstractCommonUser<USER, USER
      * @param request
      *            role to assign
      * @return no content on success
+     *
+     * @deprecated Use {@link IAuthorityRolesController} instead.
      */
     @PostMapping(PATH_ADMIN_USER_ROLES)
     @Operation(summary = "Add role to user", description = "Assigns a new role to the specified user.")
@@ -244,6 +249,7 @@ public interface IAdminUserController<USER extends AbstractCommonUser<USER, USER
             @ApiResponse(responseCode = "400", description = "Invalid role"),
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
+    @Deprecated
     ResponseEntity<Void> addUserRole(
             @PathVariable
             UUID userId,
@@ -260,6 +266,8 @@ public interface IAdminUserController<USER extends AbstractCommonUser<USER, USER
      * @param role
      *            role to remove
      * @return no content on success
+     *
+     * @deprecated Use {@link IAuthorityRolesController} instead.
      */
     @DeleteMapping(PATH_ADMIN_USER_ROLES + "/{role}")
     @Operation(summary = "Remove role from user", description = "Removes a specific role from a user.")
@@ -268,6 +276,7 @@ public interface IAdminUserController<USER extends AbstractCommonUser<USER, USER
             @ApiResponse(responseCode = "404", description = "User or role not found"),
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
+    @Deprecated
     ResponseEntity<Void> removeUserRole(
             @PathVariable
             UUID userId,

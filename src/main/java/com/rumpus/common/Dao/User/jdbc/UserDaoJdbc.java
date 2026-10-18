@@ -9,12 +9,14 @@ import javax.sql.DataSource;
 
 import com.rumpus.common.ICommon;
 import com.rumpus.common.Blob.BlobUtil;
+import com.rumpus.common.Dao.TableDefinition;
 import com.rumpus.common.Dao.User.IUserDao;
 import com.rumpus.common.Dao.jdbc.AbstractApiDBJdbc;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.User.AbstractCommonUser;
 import com.rumpus.common.User.AbstractCommonUserMetaData;
 
+import org.jooq.Field;
 import org.jooq.Query;
 import org.jooq.conf.ParamType;
 import org.jooq.impl.DSL;
@@ -27,23 +29,48 @@ public class UserDaoJdbc<USER extends AbstractCommonUser<USER, META>,
         implements
             IUserDao<USER, META> {
 
+    /**
+     * The authorities table key used in the table definition.
+     */
+    public static final String USER_DETAILS_DEFINITION_TABLE = "user_details_definition";
+
     public UserDaoJdbc(
             DataSource dataSource,
-            String table,
+            String usersTable,
+            String userDetailsTable,
             RowMapper<USER> mapper) {
-        super(dataSource, table, mapper, UUID.class);
+        super(
+                dataSource,
+                TableDefinition
+                        .builder()
+                        .main(usersTable)
+                        .table(USER_DETAILS_DEFINITION_TABLE, userDetailsTable)
+                        .build(),
+                mapper,
+                UUID.class);
     }
 
     @Override
     public Optional<USER> getByUsername(String username) {
         LOG_THIS("getByUsername(username)");
 
+        final Field<String> userUsername = DSL.field(
+                DSL.name(
+                        this.mainTable(),
+                        ICommon.USERNAME),
+                String.class);
+        final Field<String> detailsUsername = DSL.field(
+                DSL.name(
+                        this.tableDefinition.get(USER_DETAILS_DEFINITION_TABLE),
+                        ICommon.USERNAME),
+                String.class);
+
         final Query query = super.dslContext
                 .select(DSL.asterisk())
                 .from(DSL.table(this.mainTable()))
-                .where(
-                        DSL.field(ICommon.USERNAME)
-                                .eq(username));
+                .join(DSL.table(this.tableDefinition.get(USER_DETAILS_DEFINITION_TABLE)))
+                .on(userUsername.eq(detailsUsername))
+                .where(userUsername.eq(username));
 
         LOG_THIS(query.getSQL(ParamType.INLINED));
 

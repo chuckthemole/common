@@ -2,6 +2,7 @@ package com.rumpus.common.Service.User;
 
 import com.rumpus.common.Service.IService;
 import com.rumpus.common.User.CommonAuthority;
+import com.rumpus.common.User.Requests.CreateAuthorityRequest;
 
 /**
  * Service interface for managing {@link CommonAuthority} objects.
@@ -49,6 +50,21 @@ public interface IAuthorityService extends IService<CommonAuthority, Integer> {
      *         created
      */
     public CommonAuthority createAuthority(CommonAuthority authority);
+
+    /**
+     * Creates an authority from an API request.
+     *
+     * <p>
+     * This overload converts the request DTO into a CommonAuthority model and
+     * delegates to {@link #createAuthority(CommonAuthority)}.
+     * </p>
+     *
+     * @param request
+     *            request containing the authority name
+     * @return created authority, or {@code null} if the authority could not be
+     *         created
+     */
+    public CommonAuthority createAuthority(CreateAuthorityRequest request);
 
     /**
      * Removes an authority by its role name.

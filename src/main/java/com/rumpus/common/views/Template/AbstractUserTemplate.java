@@ -42,7 +42,7 @@ abstract public class AbstractUserTemplate<USER extends AbstractCommonUser<USER,
         LOG("AbstractUserTemplate::getUser");
         if (user == null) {
             LOG("AbstractUserTemplate::getUser: user is null");
-            return this.userFactory.createEmpty();
+            return null;
         }
         return user;
     }

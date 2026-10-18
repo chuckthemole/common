@@ -10,21 +10,16 @@ abstract public class AbstractUserFactory<USER extends AbstractCommonUser<USER, 
             IUserFactory<USER, META> {
 
     @Override
-    public USER createUser(CreateUserRequest request) {
-        USER user = this.createEmpty();
+    public USER createFromUserRequest(CreateUserRequest request) {
 
-        final String username = request.getUsername();
-        user.setId(UUID.randomUUID()); // TODO: Should we make sure it's available?
-        user.setUsername(username);
-        user.setEmail(request.getEmail());
-
-        user.setMetaData(this.createMetaData());
-
-        user.setUserDetails(
-                CommonUserDetails.createFromUsernamePassword(
-                        username,
-                        request.getPassword(),
-                        true));
+        USER user = this.createUser(
+                // TODO: doing this for now with UUID.
+                // May change to injection later.
+                UUID.randomUUID(),
+                request.getUsername(),
+                request.getEmail(),
+                request.getPassword(),
+                this.createMetaData());
 
         return user;
     }

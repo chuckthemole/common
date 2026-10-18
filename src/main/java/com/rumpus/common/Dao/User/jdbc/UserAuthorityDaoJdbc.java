@@ -194,7 +194,8 @@ public class UserAuthorityDaoJdbc extends AbstractApiDBJdbc<UserAuthority, Integ
     @Override
     public void removeUserRole(
             String username,
-            CommonAuthority role) {
+            CommonAuthority role,
+            UUID revokedBy) {
 
         LOG_THIS("UserAuthorityDao::removeUserRole()");
 
@@ -596,7 +597,7 @@ public class UserAuthorityDaoJdbc extends AbstractApiDBJdbc<UserAuthority, Integ
      * Authorities are security concepts that are assigned to users and managed
      * through the explicit user-role operations provided by this DAO, such as
      * {@link #addUserRole(String, CommonAuthority, UUID, Instant)} and
-     * {@link #removeUserRole(String, CommonAuthority)}.
+     * {@link #removeUserRole(String, CommonAuthority, UUID)}.
      * </p>
      *
      * <p>
@@ -705,7 +706,7 @@ public class UserAuthorityDaoJdbc extends AbstractApiDBJdbc<UserAuthority, Integ
      * <p>
      * Similarly, user-authority assignments should be created and removed through
      * {@link #addUserRole(String, UserAuthority, UUID, Instant)} and
-     * {@link #removeUserRole(String, UserAuthority)}.
+     * {@link #removeUserRole(String, UserAuthority, UUID)}.
      * </p>
      *
      * <p>

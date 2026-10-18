@@ -54,10 +54,10 @@ public class LRUCacheIntModelTest extends AbstractCommonTest {
         this.userRequest1.setEmail("EMAIL1");
         this.userRequest2.setEmail("EMAIL2");
         this.userRequest3.setEmail("EMAIL3");
-        this.user0 = userFactory.createUser(this.userRequest0);
-        this.user1 = userFactory.createUser(this.userRequest1);
-        this.user2 = userFactory.createUser(this.userRequest2);
-        this.user3 = userFactory.createUser(this.userRequest3);
+        this.user0 = userFactory.createFromUserRequest(this.userRequest0);
+        this.user1 = userFactory.createFromUserRequest(this.userRequest1);
+        this.user2 = userFactory.createFromUserRequest(this.userRequest2);
+        this.user3 = userFactory.createFromUserRequest(this.userRequest3);
     }
 
     @Override
@@ -72,7 +72,8 @@ public class LRUCacheIntModelTest extends AbstractCommonTest {
         cache.put(1, CacheElement.create(1, user1));
         cache.put(2, CacheElement.create(2, user2));
 
-        TestUserModel equalUser0 = userFactory.createEmpty();
+        TestUserModel equalUser0 = userFactory.createUser(
+                EMPTY_UUID, USERNAME, EMAIL, PASSWORD, null);
 
         cache.put(3, CacheElement.create(3, equalUser0));
         assertEquals(3, cache.size());

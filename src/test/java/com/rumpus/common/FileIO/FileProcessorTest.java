@@ -58,9 +58,9 @@ public class FileProcessorTest {
         this.userRequest3.setEmail("email3@email.com");
 
         this.userModels = new TestUserModel[]{
-                userFactory.createUser(userRequest1),
-                userFactory.createUser(userRequest2),
-                userFactory.createUser(userRequest3)
+                userFactory.createFromUserRequest(userRequest1),
+                userFactory.createFromUserRequest(userRequest2),
+                userFactory.createFromUserRequest(userRequest3)
         };
     }
 

@@ -1,16 +1,21 @@
 package com.rumpus.common.User;
 
+import java.util.UUID;
+
 import com.rumpus.common.User.Requests.CreateUserRequest;
 
 public interface IUserFactory<USER extends AbstractCommonUser<USER, META>,
         META extends AbstractCommonUserMetaData<META>> {
 
     /**
-     * Create an empty user.
-     *
      * @return a new user instance
      */
-    USER createEmpty();
+    USER createUser(
+            UUID userId,
+            String username,
+            String email,
+            String encodedPassword,
+            META userMeta);
 
     /**
      * Create a new initialized user from a request.
@@ -20,7 +25,7 @@ public interface IUserFactory<USER extends AbstractCommonUser<USER, META>,
      *
      * @return initialized user
      */
-    USER createUser(CreateUserRequest request);
+    USER createFromUserRequest(CreateUserRequest request);
 
     /**
      * Create empty metadata for a user.

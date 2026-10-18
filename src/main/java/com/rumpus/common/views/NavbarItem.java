@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.rumpus.common.ICommon;
+import com.rumpus.common.util.FileUtil;
+import com.rumpus.common.util.Uri;
 
 /**
  * Represents a single item in the navigation bar.
@@ -113,9 +115,9 @@ public class NavbarItem extends AbstractView {
             return;
         }
 
-        if (com.rumpus.common.util.FileUtil.doesPathExist(image) != SUCCESS) {
+        if (FileUtil.doesPathExist(image) != SUCCESS) {
             LOG_THIS("Image path does not exist: ", image);
-            if (!com.rumpus.common.util.Uri.isValidURL(image, true)) {
+            if (!Uri.isValidURL(image, true)) {
                 LOG_THIS("Invalid URL: ", image);
             } else {
                 LOG_THIS("Valid http/https URL: ", image);

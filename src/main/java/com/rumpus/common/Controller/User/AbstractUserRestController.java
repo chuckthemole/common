@@ -151,7 +151,11 @@ public abstract class AbstractUserRestController<USER extends AbstractCommonUser
                 .body(new CommonSession(servletRequest.getSession()));
     }
 
+    /**
+     * @deprecated Use {@link IAuthorityRolesController} instead.
+     */
     @Override
+    @Deprecated
     public ResponseEntity<Void> updateUserRole(
             @PathVariable
             UUID userId,
@@ -166,7 +170,11 @@ public abstract class AbstractUserRestController<USER extends AbstractCommonUser
             case ADD ->
                 userService.addUserRole(userId, request.getRole(), request.getGrantedBy(),
                         request.getExpiresAt());
-            case REMOVE -> userService.removeUserRole(userId, request.getRole());
+            case REMOVE -> userService.removeUserRole(
+                    userId,
+                    request.getRole(),
+                    // TODO: this is hacky
+                    this.userService.getByUsername(authentication.getName()).getId());
         }
 
         return ResponseEntity.ok().build();

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rumpus.common.User.CommonAuthority;
+import com.rumpus.common.User.Requests.CreateAuthorityRequest;
 import com.rumpus.common.Dao.User.IAuthorityDao;
 
 /**
@@ -82,6 +83,25 @@ public class AuthorityService implements IAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public CommonAuthority createAuthority(CommonAuthority authority) {
         return this.add(authority);
+    }
+
+    @Override
+    public CommonAuthority createAuthority(CreateAuthorityRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException(
+                    "CreateAuthorityRequest must not be null.");
+        }
+
+        String authorityName = request.getAuthority();
+
+        if (authorityName == null || authorityName.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Authority name must not be blank.");
+        }
+
+        CommonAuthority authority = new CommonAuthority(authorityName);
+
+        return createAuthority(authority);
     }
 
     /**

@@ -1,6 +1,5 @@
 package com.rumpus.common.User;
 
-import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.CommonStringBuilder;
 import com.rumpus.common.Builder.LogBuilder;
 import com.rumpus.common.Model.AbstractModel;
@@ -45,16 +44,15 @@ public abstract class AbstractCommonUser<USER extends AbstractCommonUser<USER, U
      */
     private USER_META metaData;
 
-    public AbstractCommonUser() {
-        init();
-    }
-
-    // init fields with empty values. caller should init using setter methods.
-    private void init() {
-        this.userDetails = CommonUserDetails.createFromUsernamePasswordAuthority(EMPTY_FIELD,
-                EMPTY_FIELD, null, true);
-        this.email = EMPTY_FIELD;
-        this.setId(ICommon.EMPTY_UUID);
+    public AbstractCommonUser(
+            UUID userId,
+            String email,
+            CommonUserDetails userDetails,
+            USER_META metaData) {
+        this.setId(userId);
+        this.email = email;
+        this.userDetails = userDetails;
+        this.metaData = metaData;
     }
 
     public CommonUserDetails getUserDetails() {

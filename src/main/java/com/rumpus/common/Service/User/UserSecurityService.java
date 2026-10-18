@@ -1,11 +1,10 @@
 package com.rumpus.common.Service.User;
 
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.UUID;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -30,7 +29,8 @@ public class UserSecurityService implements UserDetailsService {
     private final JdbcUserDetailsManager delegate;
     private final IUserAuthorityDao userAuthorityDao;
 
-    public UserSecurityService(JdbcUserDetailsManager delegate,
+    public UserSecurityService(
+            JdbcUserDetailsManager delegate,
             IUserAuthorityDao userAuthorityDao) {
         this.delegate = delegate;
         this.userAuthorityDao = userAuthorityDao;
@@ -50,8 +50,18 @@ public class UserSecurityService implements UserDetailsService {
         List<CommonUserDetails> users = CommonJdbc.getInstance()
                 .getJdbcTemplate()
                 .query(
-                        "SELECT username, password, enabled FROM users WHERE username = ?",
+                        """
+                                        SELECT
+                                        users.username,
+                                        users.password,
+                                        users.enabled,
+                                        user.id AS user_id
+                                        FROM users
+                                        JOIN `user` user ON user.username = users.username
+                                        WHERE users.username = ?
+                                """,
                         (rs, rowNum) -> CommonUserDetails.createWithAll(
+                                UUID.fromString(rs.getString("user_id")),
                                 rs.getString("username"),
                                 rs.getString("password"),
                                 rs.getBoolean("enabled"),
@@ -67,7 +77,9 @@ public class UserSecurityService implements UserDetailsService {
 
         CommonUserDetails userDetails = users.get(0);
 
-        Set<GrantedAuthority> authorities = new HashSet<>(this.getAuthorities(username));
+        final Set<UserAuthority> userRoles = this.userAuthorityDao.getUserRoles(username);
+        Set<GrantedAuthority> authorities = new HashSet<>(
+                UserAuthorityMapper.fromUserAuthorities(userRoles));
 
         if (authorities.isEmpty()) {
             authorities.add(new SimpleGrantedAuthority(ICommon.ROLE_USER));
@@ -76,22 +88,6 @@ public class UserSecurityService implements UserDetailsService {
         userDetails.setAuthorities(authorities);
         return userDetails;
     }
-
-    /**
-     * Load a Spring Security user by username, using the custom user-authority
-     * assignments instead of the legacy authorities table.
-     */
-    // public UserDetails loadUserByUsername(String username) {
-    // UserDetails user = delegate.loadUserByUsername(username);
-
-    // Collection<? extends GrantedAuthority> authorities =
-    // getAuthorities(username);
-
-    // return User
-    // .withUserDetails(user)
-    // .authorities(authorities)
-    // .build();
-    // }
 
     /**
      * Create a new security user (username/password/enabled + roles).
@@ -119,52 +115,6 @@ public class UserSecurityService implements UserDetailsService {
      */
     public boolean userExists(String username) {
         return delegate.userExists(username);
-    }
-
-    /**
-     * Get the authorities for a user by username.
-     *
-     * @param username
-     *            the username of the user to get authorities for
-     * @return a collection of GrantedAuthority objects representing the user's
-     *         authorities
-     */
-    public Collection<? extends GrantedAuthority> getAuthorities(
-            String username) {
-
-        final Set<UserAuthority> userAuthorities = userAuthorityDao.getUserRoles(username);
-
-        if (userAuthorities == null) {
-            throw new IllegalStateException(
-                    "User authority DAO returned null for username: "
-                            + username);
-        }
-
-        return userAuthorities.stream()
-                .map(userRole -> {
-                    if (userRole == null) {
-                        throw new IllegalStateException(
-                                "Null UserAuthority returned for username: "
-                                        + username);
-                    }
-
-                    if (userRole.getAuthority() == null) {
-                        throw new IllegalStateException(
-                                "Null authority definition for username: "
-                                        + username);
-                    }
-
-                    final String authorityName = userRole.getAuthority().getAuthority();
-
-                    if (authorityName == null || authorityName.isBlank()) {
-                        throw new IllegalStateException(
-                                "Missing authority name for username: "
-                                        + username);
-                    }
-
-                    return new SimpleGrantedAuthority(authorityName);
-                })
-                .collect(Collectors.toSet());
     }
 
     private void setQueries(Map<String, String> queries) {

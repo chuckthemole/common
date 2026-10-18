@@ -44,7 +44,8 @@ public class TestUserModelSerializer extends AbstractModelSerializer<TestUserMod
     @Override
     public TestUserModel readJson(JsonReader in) throws IOException {
         TestUserModelFactory factory = new TestUserModelFactory();
-        TestUserModel user = factory.createEmpty();
+        TestUserModel user = factory.createUser(
+                EMPTY_UUID, USERNAME, EMAIL, PASSWORD, null);
         TestUserModelMetaData metaData = factory.createMetaData();
         in.beginObject();
         String fieldname = null;

@@ -160,6 +160,14 @@ public interface ICommonUserController<USER extends AbstractCommonUser<USER, USE
             CreateUserRequest request,
             HttpServletRequest servletRequest);
 
+    /**
+     *
+     * @param userId
+     * @param request
+     * @return
+     *
+     * @deprecated Use {@link IAuthorityRolesController} instead.
+     */
     @PutMapping("/{userId}/roles")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Update user role", description = "Updates the role assigned to a user. Admin only.")
@@ -168,6 +176,7 @@ public interface ICommonUserController<USER extends AbstractCommonUser<USER, USE
             @ApiResponse(responseCode = "404", description = "User not found"),
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
+    @Deprecated
     public ResponseEntity<Void> updateUserRole(
             @PathVariable
             UUID userId,

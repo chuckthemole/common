@@ -1,12 +1,9 @@
 package com.rumpus.common.User;
 
-import java.util.Set;
-
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.rumpus.common.Dao.User.IAuthorityDao;
@@ -44,21 +41,34 @@ abstract public class AbstractCommonAuthManager<USER extends AbstractCommonUser<
         final String name = authentication.getName();
         final String password = authentication.getCredentials().toString();
 
+        final USER user = this.userDao.getByUsername(name).get();
+        final CommonUserDetails userDetails = user.getUserDetails();
+        // final UserDetails ud = this.userSecurityService.loadUserByUsername(name);
+        // CommonUserDetails userDetails = CommonUserDetails.createFromUserDetails(ud);
+
         if (this.userIsAuthenticated(name, password)) {
             LOG("User is authenticated, returning token.");
             // use the credentials
             // and authenticate against the third-party system
-            return new UsernamePasswordAuthenticationToken(name, password, getAuthorities(name));
+            return new UsernamePasswordAuthenticationToken(
+                    userDetails,
+                    null,
+                    this.getGrantedAuthorities(name));
         } else {
             LOG("User is NOT authenticated");
             return null;
         }
-
-        // authentication.setAuthenticated(true);
-        // return authentication;
     }
 
+    /**
+     * This method is used to check if a user is authenticated. It is called by the
+     * authenticate method.
+     *
+     * @param name
+     *            The username of the user to check.
+     * @param password
+     *            The password of the user to check.
+     * @return true if the user is authenticated, false otherwise.
+     */
     abstract public boolean userIsAuthenticated(String name, String password);
-
-    abstract public Set<GrantedAuthority> getAuthorities(String name);
 }

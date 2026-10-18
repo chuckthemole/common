@@ -1,6 +1,7 @@
 package com.rumpus.common.Service.User;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -8,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -27,6 +29,7 @@ import com.rumpus.common.User.AbstractCommonUserCollection;
 import com.rumpus.common.User.AbstractCommonUserCollection.Sort;
 import com.rumpus.common.User.AbstractCommonUserCollection.SortDirection;
 import com.rumpus.common.User.AbstractCommonUserMetaData;
+import com.rumpus.common.User.CommonAuthority;
 import com.rumpus.common.User.CommonUserDetails;
 import com.rumpus.common.User.IUserFactory;
 import com.rumpus.common.User.UserAuthority;
@@ -130,7 +133,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
         final String username = request.getUsername();
         validateUsername(username);
 
-        USER user = this.userFactory.createUser(request);
+        USER user = this.userFactory.createFromUserRequest(request);
         String encodedPassword = this.passwordEncoder.encode(request.getPassword());
         user.setEncodedPassword(encodedPassword);
         this.userSecurityService.createUser(user.getUserDetails());
@@ -204,9 +207,46 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
     }
 
     @Override
+    public Collection<? extends GrantedAuthority> getGrantedAuthorities(String username) {
+
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Username must not be null or blank.");
+        }
+
+        final Set<UserAuthority> userAuthorities = this.userAuthorityDao.getUserRoles(username);
+        return UserAuthorityMapper.fromUserAuthorities(userAuthorities);
+    }
+
+    @Override
     public Set<UserAuthority> getUserRoles(UUID userId) {
         final String username = this.getUsernameFromId(userId);
         return this.userAuthorityDao.getUserRoles(username);
+    }
+
+    @Override
+    public UserAuthority getUserRole(UUID userId, String role) {
+        if (userId == null) {
+            throw new IllegalArgumentException(
+                    "User ID must not be null.");
+        }
+
+        if (role == null || role.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Role must not be null or blank.");
+        }
+
+        final USER user = this.getById(userId);
+
+        if (user == null) {
+            return null;
+        }
+
+        final CommonAuthority authority = new CommonAuthority(role);
+
+        return this.userAuthorityDao.getUserRole(
+                user.getUsername(),
+                authority);
     }
 
     @Override
@@ -225,11 +265,11 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
     }
 
     @Override
-    public boolean removeUserRole(UUID userId, String role) {
+    public boolean removeUserRole(UUID userId, String role, UUID revokedBy) {
         return this.authorityDao.findByName(role)
                 .map(authority -> {
                     final String username = this.getUsernameFromId(userId);
-                    this.userAuthorityDao.removeUserRole(username, authority);
+                    this.userAuthorityDao.removeUserRole(username, authority, revokedBy);
                     return true;
                 })
                 .orElse(false);

@@ -34,7 +34,8 @@ public class BulmaTest extends AbstractCommonTest {
     @Test
     void testBulmaTile() {
         TestUserModelFactory userFactory = new TestUserModelFactory();
-        TestUserModel user = userFactory.createEmpty();
+        TestUserModel user = userFactory.createUser(
+                EMPTY_UUID, USERNAME, EMAIL, PASSWORD, null);
         user.setUsername("USERNAME");
         user.setEncodedPassword("PASSWORD");
         user.setEmail("email@email.com");
