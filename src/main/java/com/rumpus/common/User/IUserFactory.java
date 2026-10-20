@@ -14,7 +14,7 @@ public interface IUserFactory<USER extends AbstractCommonUser<USER, META>,
             UUID userId,
             String username,
             String email,
-            String encodedPassword,
+            String password,
             META userMeta);
 
     /**

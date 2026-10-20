@@ -133,6 +133,10 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
         final String username = request.getUsername();
         validateUsername(username);
 
+        // TODO: this will take the user password and store it in a member.
+        // It is encoded below, then reset on the user object.
+        // This is a bit of a hack, but it works for now.
+        // Look into a better way to handle this in the future.
         USER user = this.userFactory.createFromUserRequest(request);
         String encodedPassword = this.passwordEncoder.encode(request.getPassword());
         user.setEncodedPassword(encodedPassword);

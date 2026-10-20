@@ -16,18 +16,19 @@ import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.User.AbstractCommonUser;
 import com.rumpus.common.User.AbstractCommonUserMetaData;
 
+import org.jooq.Condition;
+import org.jooq.Table;
 import org.jooq.Field;
 import org.jooq.Query;
 import org.jooq.conf.ParamType;
 import org.jooq.impl.DSL;
 import org.springframework.jdbc.core.RowMapper;
 
-public class UserDaoJdbc<USER extends AbstractCommonUser<USER, META>,
-        META extends AbstractCommonUserMetaData<META>>
+public class UserDaoJdbc<USER extends AbstractCommonUser<USER, META>, META extends AbstractCommonUserMetaData<META>>
         extends
-            AbstractApiDBJdbc<USER, UUID>
+        AbstractApiDBJdbc<USER, UUID>
         implements
-            IUserDao<USER, META> {
+        IUserDao<USER, META> {
 
     /**
      * The authorities table key used in the table definition.
@@ -161,6 +162,129 @@ public class UserDaoJdbc<USER extends AbstractCommonUser<USER, META>,
                 query.getBindValues().toArray());
 
         return rows == 1 ? newUser : null;
+    }
+
+    @Override
+    protected Optional<USER> doGetById(UUID id) {
+        LOG_THIS("UserDaoJdbc::getById()");
+
+        final String userDetailsTableString = this.tableDefinition
+                .get(USER_DETAILS_DEFINITION_TABLE);
+        final Table<?> userTable = DSL.table(this.mainTable());
+        final Table<?> userDetailsTable = DSL.table(userDetailsTableString);
+
+        /* Users table */
+        final Field<String> userUsername = DSL.field(
+                DSL.name(this.mainTable(), ICommon.USERNAME), String.class);
+        final Field<String> userId = DSL.field(DSL.name(this.mainTable(), ICommon.ID),
+                String.class);
+        final Field<String> userEmail = DSL.field(DSL.name(this.mainTable(), ICommon.EMAIL),
+                String.class);
+        // final Field<Blob> userMetaData = DSL.field(DSL.name(this.mainTable(),
+        // ICommon.USER_META_DATA), Blob.class);
+        final Field<byte[]> userMetaData = DSL.field(
+                DSL.name(this.mainTable(), ICommon.USER_META_DATA),
+                byte[].class);
+
+        /* User Details table */
+        final Field<String> userDetailsUsername = DSL.field(
+                DSL.name(userDetailsTableString, ICommon.USERNAME),
+                String.class);
+        final Field<String> userDetailsPassword = DSL.field(
+                DSL.name(userDetailsTableString, ICommon.PASSWORD),
+                String.class);
+
+        /*
+         * UUIDs in this schema are stored as VARCHAR(36), not as a native UUID type.
+         * Use String.class and UUID.toString() so JDBC binds the parameter as text,
+         * matching the database column's storage type.
+         */
+        final Field<String> userIdField = DSL.field(DSL.name(this.mainTable(), ICommon.ID),
+                String.class);
+
+        final Condition idCondition = userIdField.eq(id.toString());
+
+        final Query query = this.dslContext
+                .select(
+                        userId,
+                        userEmail,
+                        userUsername,
+                        userDetailsPassword,
+                        userMetaData)
+                .from(userTable)
+                .join(userDetailsTable)
+                .on(userUsername.eq(userDetailsUsername))
+                .where(idCondition);
+
+        final String sql = query.getSQL();
+        final Object[] params = query.getBindValues().toArray();
+
+        LOG_THIS(query.getSQL(ParamType.INLINED));
+
+        List<USER> results = this.jdbc.query(sql, this.mapper, params);
+
+        LOG_THIS("Rows returned by getById query: " + results.size());
+
+        return results.stream().findFirst();
+    }
+
+    @Override
+    protected List<USER> doGetAll() {
+        LOG_THIS("UserDaoJdbc::getAll()");
+
+        final String userDetailsTableString = this.tableDefinition
+                .get(USER_DETAILS_DEFINITION_TABLE);
+
+        final Table<?> userTable = DSL.table(this.mainTable());
+        final Table<?> userDetailsTable = DSL.table(userDetailsTableString);
+
+        /* Users table */
+        final Field<String> userUsername = DSL.field(
+                DSL.name(this.mainTable(), ICommon.USERNAME),
+                String.class);
+
+        final Field<String> userId = DSL.field(
+                DSL.name(this.mainTable(), ICommon.ID),
+                String.class);
+
+        final Field<String> userEmail = DSL.field(
+                DSL.name(this.mainTable(), ICommon.EMAIL),
+                String.class);
+
+        final Field<byte[]> userMetaData = DSL.field(
+                DSL.name(this.mainTable(), ICommon.USER_META_DATA),
+                byte[].class);
+
+        /* User details table */
+        final Field<String> userDetailsUsername = DSL.field(
+                DSL.name(userDetailsTableString, ICommon.USERNAME),
+                String.class);
+
+        final Field<String> userDetailsPassword = DSL.field(
+                DSL.name(userDetailsTableString, ICommon.PASSWORD),
+                String.class);
+
+        final Query query = this.dslContext
+                .select(
+                        userId,
+                        userEmail,
+                        userUsername,
+                        userDetailsPassword,
+                        userMetaData)
+                .from(userTable)
+                .join(userDetailsTable)
+                .on(userUsername.eq(userDetailsUsername));
+
+        LOG_THIS(query.getSQL(ParamType.INLINED));
+
+        final String sql = query.getSQL();
+        final Object[] params = query.getBindValues().toArray();
+
+        List<USER> results = this.jdbc.query(sql, this.mapper, params);
+
+        LOG_THIS("Rows returned by getAll query: " + results.size());
+
+        return results;
     }
 
     @Override
