@@ -76,6 +76,14 @@ public class AuthorityRolesController<USER extends AbstractCommonUser<USER, USER
     }
 
     @Override
+    public ResponseEntity<Void> deleteAuthority(String authority) {
+
+        authorityRolesService.deleteAuthority(authority);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
     public ResponseEntity<Set<UserAuthority>> getUserRoles(
             UUID userId) {
 

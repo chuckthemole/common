@@ -292,6 +292,17 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
     }
 
     @Override
+    public boolean existsByAuthority(String authority) {
+
+        if (authority == null || authority.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Authority must not be null or blank.");
+        }
+
+        return this.userAuthorityDao.existsByAuthority(authority);
+    }
+
+    @Override
     public void loginUser(
             String username,
             final String password,

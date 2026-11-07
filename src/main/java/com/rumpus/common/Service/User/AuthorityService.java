@@ -7,6 +7,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.rumpus.common.User.CommonAuthority;
 import com.rumpus.common.User.Requests.CreateAuthorityRequest;
+
+import jakarta.persistence.EntityNotFoundException;
+
 import com.rumpus.common.Dao.User.IAuthorityDao;
 
 /**
@@ -21,6 +24,7 @@ import com.rumpus.common.Dao.User.IAuthorityDao;
 public class AuthorityService implements IAuthorityService {
 
     private final IAuthorityDao authorityDao;
+    private final IUserService<?, ?> userService;
 
     /**
      * Creates an authority service using the supplied DAO.
@@ -28,8 +32,11 @@ public class AuthorityService implements IAuthorityService {
      * @param authorityDao
      *            DAO responsible for authority persistence
      */
-    public AuthorityService(IAuthorityDao authorityDao) {
+    public AuthorityService(
+            IAuthorityDao authorityDao,
+            IUserService<?, ?> userService) {
         this.authorityDao = authorityDao;
+        this.userService = userService;
     }
 
     /**
@@ -83,6 +90,27 @@ public class AuthorityService implements IAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public CommonAuthority createAuthority(CommonAuthority authority) {
         return this.add(authority);
+    }
+
+    @Override
+    @Transactional
+    public void deleteAuthority(String authority) {
+
+        // Validate that the authority exists.
+        CommonAuthority existing = this.getByName(authority);
+
+        if (existing == null) {
+            throw new EntityNotFoundException(
+                    "Authority not found: " + authority);
+        }
+
+        // Prevent deletion if the authority is assigned to users.
+        if (userService.existsByAuthority(authority)) {
+            throw new IllegalArgumentException(
+                    "Cannot delete authority assigned to users: " + authority);
+        }
+
+        authorityDao.removeByRoleName(authority);
     }
 
     @Override

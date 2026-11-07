@@ -14,6 +14,7 @@ import com.rumpus.common.Dao.User.jdbc.AuthorityDaoJdbc;
 import com.rumpus.common.Dao.User.jdbc.AuthorityRowMapper;
 import com.rumpus.common.Service.User.AuthorityService;
 import com.rumpus.common.Service.User.IAuthorityService;
+import com.rumpus.common.Service.User.IUserService;
 
 @Configuration
 @EnableConfigurationProperties({
@@ -38,7 +39,8 @@ public class AuthRolesConfig {
     @Bean
     @DependsOn("authorityDao")
     public IAuthorityService authorityService(
-            IAuthorityDao authorityDao) {
-        return new AuthorityService(authorityDao);
+            IAuthorityDao authorityDao,
+            IUserService<?, ?> userService) {
+        return new AuthorityService(authorityDao, userService);
     }
 }

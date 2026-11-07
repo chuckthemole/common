@@ -96,6 +96,27 @@ public interface IAuthorityRolesController extends ICommonController {
             CreateAuthorityRequest request);
 
     /**
+     * Delete an authority definition.
+     *
+     * This removes the authority definition; it does not automatically revoke
+     * existing user assignments unless explicitly handled by the implementation.
+     */
+    @DeleteMapping("/{authority}")
+    @Operation(summary = "Delete authority definition", description = """
+            Deletes an existing authority definition, such as
+            ROLE_DISABLED_USER.
+            """)
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Authority deleted"),
+            @ApiResponse(responseCode = "404", description = "Authority not found"),
+            @ApiResponse(responseCode = "409", description = "Authority is currently assigned to users"),
+            @ApiResponse(responseCode = "403", description = "Administrator access required")
+    })
+    ResponseEntity<Void> deleteAuthority(
+            @PathVariable("authority")
+            String authority);
+
+    /**
      * Retrieve all role assignments for a user.
      */
     @GetMapping(PATH_USER_ROLES)

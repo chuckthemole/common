@@ -90,6 +90,33 @@ public class AuthorityDaoJdbc
     }
 
     /**
+     * Removes a registered authority by its authority name.
+     *
+     * @param roleName
+     *            the authority name to remove, for example {@code ROLE_ADMIN}
+     */
+    @Override
+    public void removeByRoleName(final String roleName) {
+
+        LOG_THIS("AuthorityDaoJdbc::removeByRoleName()");
+
+        final String sql = String.format(
+                "DELETE FROM %s WHERE %s = ?",
+                this.tables().getMain(),
+                AUTHORITY_COLUMN);
+
+        final int rowsAffected = this.jdbc.update(
+                sql,
+                roleName);
+
+        if (rowsAffected == 0) {
+            LOG(
+                    LogLevel.DEBUG,
+                    "No authority found to remove: " + roleName);
+        }
+    }
+
+    /**
      * Inserts a new authority definition.
      *
      * <p>

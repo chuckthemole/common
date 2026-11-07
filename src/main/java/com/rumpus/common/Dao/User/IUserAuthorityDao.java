@@ -53,6 +53,26 @@ public interface IUserAuthorityDao extends ICommon {
     Set<UserAuthority> getUserRoles(String username);
 
     /**
+     * Determines whether an authority is currently assigned to any users.
+     *
+     * <p>
+     * This method checks whether at least one user-authority assignment exists for
+     * the specified authority. It does not retrieve the associated users or their
+     * assignment details.
+     * </p>
+     *
+     * @param authority
+     *            the name of the authority to check, for example {@code ROLE_ADMIN}
+     *
+     * @return {@code true} if at least one user has the specified authority,
+     *         {@code false} otherwise
+     *
+     * @throws IllegalArgumentException
+     *             if the authority is null or blank
+     */
+    boolean existsByAuthority(String authority);
+
+    /**
      * Add a role to a user.
      *
      * <p>

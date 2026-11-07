@@ -586,6 +586,55 @@ public class UserAuthorityDaoJdbc extends AbstractApiDBJdbc<UserAuthority, Integ
                 .collect(Collectors.toSet());
     }
 
+    @Override
+    public boolean existsByAuthority(String authority) {
+
+        LOG_THIS("UserAuthorityDao::existsByAuthority()");
+
+        if (authority == null || authority.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Authority must not be null or blank.");
+        }
+
+        final Field<Integer> userAuthorityAuthorityIdField = DSL.field(
+                DSL.name("ua", "authority_id"),
+                Integer.class);
+
+        final Field<Integer> authorityDefinitionIdField = DSL.field(
+                DSL.name("a", ICommon.ID),
+                Integer.class);
+
+        final Field<String> authorityNameField = DSL.field(
+                DSL.name("a", "authority"),
+                String.class);
+
+        final Select<?> subquery = this.dslContext
+                .selectOne()
+                .from(DSL.table(this.mainTable()).as("ua"))
+                .join(
+                        DSL.table(
+                                this.tableDefinition.get(
+                                        AUTHORITIES_DEFINITION_TABLE))
+                                .as("a"))
+                .on(userAuthorityAuthorityIdField.eq(
+                        authorityDefinitionIdField))
+                .where(authorityNameField.eq(authority));
+
+        final Field<Boolean> existsField = DSL.field(
+                DSL.exists(subquery));
+
+        final Query query = this.dslContext
+                .select(existsField);
+
+        LOG_THIS(query.getSQL(ParamType.INLINED));
+
+        return Boolean.TRUE.equals(
+                this.jdbc.queryForObject(
+                        query.getSQL(),
+                        Boolean.class,
+                        query.getBindValues().toArray()));
+    }
+
     /**
      * Intentionally not implemented.
      *

@@ -212,6 +212,16 @@ public interface IUserService<USER extends AbstractCommonUser<USER, META>,
     boolean existsByUserIdAndAuthority(UUID userId, String authority);
 
     /**
+     * Determines whether an authority is currently assigned to any users.
+     *
+     * @param authority
+     *            name of the authority to check, for example {@code ROLE_ADMIN}
+     * @return {@code true} if at least one user has the authority, {@code false}
+     *         otherwise
+     */
+    boolean existsByAuthority(String authority);
+
+    /**
      * Authenticate a user and establish an authenticated HTTP session.
      * <p>
      * This method is responsible for:

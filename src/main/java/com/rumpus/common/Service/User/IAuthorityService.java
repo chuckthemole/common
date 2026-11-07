@@ -52,6 +52,19 @@ public interface IAuthorityService extends IService<CommonAuthority, Integer> {
     public CommonAuthority createAuthority(CommonAuthority authority);
 
     /**
+     * Deletes an authority definition by its authority name.
+     * <p>
+     * This method removes the registered authority definition. It does not
+     * automatically revoke user authority assignments unless explicitly handled by
+     * the implementation.
+     *
+     * @param authority
+     *            name of the authority to delete, for example
+     *            {@code ROLE_DISABLED_USER}
+     */
+    public void deleteAuthority(String authority);
+
+    /**
      * Creates an authority from an API request.
      *
      * <p>
