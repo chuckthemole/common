@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.rumpus.common.Controller.ICommonController;
 import com.rumpus.common.User.CommonAuthority;
 import com.rumpus.common.User.UserAuthority;
+import com.rumpus.common.User.DTO.UserAuthorityResponse;
 import com.rumpus.common.User.Requests.CreateAuthorityRequest;
 import com.rumpus.common.User.Requests.GrantUserAuthorityRequest;
 
@@ -150,7 +151,7 @@ public interface IAuthorityRolesController extends ICommonController {
             @ApiResponse(responseCode = "409", description = "Conflicting assignment"),
             @ApiResponse(responseCode = "403", description = "Administrator access required")
     })
-    ResponseEntity<UserAuthority> grantUserRole(
+    ResponseEntity<UserAuthorityResponse> grantUserRole(
             @Parameter(description = "UUID of the target user")
             @PathVariable("userId")
             UUID userId,

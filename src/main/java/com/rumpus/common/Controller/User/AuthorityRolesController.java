@@ -17,6 +17,7 @@ import com.rumpus.common.User.AbstractCommonUser;
 import com.rumpus.common.User.AbstractCommonUserMetaData;
 import com.rumpus.common.User.CommonAuthority;
 import com.rumpus.common.User.UserAuthority;
+import com.rumpus.common.User.DTO.UserAuthorityResponse;
 import com.rumpus.common.User.Requests.CreateAuthorityRequest;
 import com.rumpus.common.User.Requests.GrantUserAuthorityRequest;
 
@@ -92,7 +93,7 @@ public class AuthorityRolesController<USER extends AbstractCommonUser<USER, USER
     }
 
     @Override
-    public ResponseEntity<UserAuthority> grantUserRole(
+    public ResponseEntity<UserAuthorityResponse> grantUserRole(
             UUID userId,
             GrantUserAuthorityRequest request,
             HttpServletRequest servletRequest) {
@@ -116,7 +117,8 @@ public class AuthorityRolesController<USER extends AbstractCommonUser<USER, USER
                 .buildAndExpand(created.getAuthority())
                 .toUri();
 
-        return ResponseEntity.created(location).body(created);
+        final UserAuthorityResponse response = UserAuthorityResponse.from(created);
+        return ResponseEntity.created(location).body(response);
     }
 
     @Override
