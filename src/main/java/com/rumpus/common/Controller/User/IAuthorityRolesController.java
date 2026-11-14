@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.rumpus.common.Controller.ICommonController;
 import com.rumpus.common.User.CommonAuthority;
-import com.rumpus.common.User.UserAuthority;
 import com.rumpus.common.User.DTO.UserAuthorityResponse;
 import com.rumpus.common.User.Requests.CreateAuthorityRequest;
 import com.rumpus.common.User.Requests.GrantUserAuthorityRequest;
@@ -127,7 +126,7 @@ public interface IAuthorityRolesController extends ICommonController {
             @ApiResponse(responseCode = "404", description = "User not found"),
             @ApiResponse(responseCode = "403", description = "Administrator access required")
     })
-    ResponseEntity<Set<UserAuthority>> getUserRoles(
+    ResponseEntity<Set<UserAuthorityResponse>> getUserRoles(
             @Parameter(description = "UUID of the target user")
             @PathVariable("userId")
             UUID userId);

@@ -85,11 +85,17 @@ public class AuthorityRolesController<USER extends AbstractCommonUser<USER, USER
     }
 
     @Override
-    public ResponseEntity<Set<UserAuthority>> getUserRoles(
+    public ResponseEntity<Set<UserAuthorityResponse>> getUserRoles(
             UUID userId) {
 
-        return ResponseEntity.ok(
-                this.userService.getUserRoles(userId));
+        Set<UserAuthority> userRoles = this.userService.getUserRoles(userId);
+        Set<UserAuthorityResponse> responses = userRoles.stream()
+                .map(UserAuthorityResponse::from)
+                .collect(java.util.stream.Collectors.toSet());
+
+        return responses.isEmpty()
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.ok(responses);
     }
 
     @Override
