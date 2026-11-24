@@ -21,6 +21,11 @@ import com.rumpus.common.AbstractCommonObject;
  */
 public abstract class AbstractIntegration extends AbstractCommonObject {
 
+    protected record IntegrationHttpResponse(
+            int statusCode,
+            String body) {
+    }
+
     // Default timeouts (in ms) — can be overridden by subclasses
     private static final int CONNECT_TIMEOUT = 10_000; // 10 seconds
     private static final int READ_TIMEOUT = 15_000; // 15 seconds
@@ -67,6 +72,57 @@ public abstract class AbstractIntegration extends AbstractCommonObject {
         return readResponse(conn);
     }
 
+    protected IntegrationHttpResponse postForResponse(
+            String url,
+            Map<String, String> headers,
+            String body) throws IOException {
+
+        HttpURLConnection conn = createConnection(url, "POST", headers);
+
+        try {
+            conn.setDoOutput(true);
+
+            logRequest("POST", url, headers, "[request body omitted]");
+
+            if (body != null && !body.isEmpty()) {
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(body.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+
+            int status = conn.getResponseCode();
+
+            InputStream stream = (status < 400)
+                    ? conn.getInputStream()
+                    : conn.getErrorStream();
+
+            String responseBody = "";
+
+            if (stream != null) {
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(
+                                stream,
+                                StandardCharsets.UTF_8))) {
+                    StringBuilder result = new StringBuilder();
+                    String line;
+
+                    while ((line = reader.readLine()) != null) {
+                        result.append(line);
+                    }
+
+                    responseBody = result.toString();
+                }
+            }
+
+            logResponse(status, responseBody);
+
+            return new IntegrationHttpResponse(status, responseBody);
+
+        } finally {
+            conn.disconnect();
+        }
+    }
+
     /**
      * Perform an HTTP PUT request.
      */
@@ -94,7 +150,9 @@ public abstract class AbstractIntegration extends AbstractCommonObject {
     /**
      * Creates and configures an HttpURLConnection.
      */
-    private HttpURLConnection createConnection(String url, String method,
+    private HttpURLConnection createConnection(
+            String url,
+            String method,
             Map<String, String> headers)
             throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();

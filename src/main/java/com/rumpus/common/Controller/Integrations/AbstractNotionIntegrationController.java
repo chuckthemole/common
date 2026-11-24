@@ -1,9 +1,9 @@
 package com.rumpus.common.Controller.Integrations;
 
 import com.rumpus.common.AbstractCommonObject;
-import com.rumpus.common.Integrations.NotionIntegration;
-import com.rumpus.common.Integrations.NotionIntegrationEntry;
-import com.rumpus.common.Integrations.NotionIntegrationRegistry;
+import com.rumpus.common.Integrations.notion.NotionIntegration;
+import com.rumpus.common.Integrations.notion.NotionIntegrationEntry;
+import com.rumpus.common.Integrations.notion.NotionIntegrationRegistry;
 import com.rumpus.common.util.StringUtil;
 
 import org.springframework.http.HttpStatus;

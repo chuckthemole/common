@@ -1,10 +1,11 @@
-package com.rumpus.common.Integrations;
+package com.rumpus.common.Integrations.notion;
 
 import java.util.HashMap;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
+import com.rumpus.common.Integrations.AbstractIntegration;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 
 /**
@@ -52,8 +53,7 @@ public class NotionIntegration extends AbstractIntegration {
     /**
      * Create a new NotionIntegration client.
      *
-     * @param token
-     *            The Notion API integration token (secret).
+     * n The Notion API integration token (secret).
      */
     public NotionIntegration(String token) {
         this.token = token;
@@ -68,9 +68,7 @@ public class NotionIntegration extends AbstractIntegration {
      *
      * Calls the Notion API endpoint: GET /v1/users
      *
-     * @return JSON response body as String
-     * @throws Exception
-     *             if request fails
+     * @return JSON response body as String ption if request fails
      */
     public String listUsers() throws Exception {
         String url = BASE_URL + "/users";
@@ -80,11 +78,9 @@ public class NotionIntegration extends AbstractIntegration {
     /**
      * Queries a Notion database.
      *
-     * @param databaseId
-     *            The ID of the database to query
-     * @return JSON response body as String
-     * @throws Exception
-     *             if request fails
+     * baseId The ID of the database to query
+     *
+     * @return JSON response body as String ption if request fails
      */
     public String queryDatabase(String databaseId) throws Exception {
         String url = BASE_URL + ENDPOINT_DATABASES + "/" + databaseId + "/query";
@@ -163,13 +159,9 @@ public class NotionIntegration extends AbstractIntegration {
     /**
      * Updates an existing Notion page.
      *
-     * @param pageId
-     *            The ID of the page to update
-     * @param jsonBody
-     *            JSON body containing updated properties
-     * @return JSON response body
-     * @throws Exception
-     *             if request fails
+     * Id The ID of the page to update Body JSON body containing updated properties
+     *
+     * @return JSON response body ption if request fails
      */
     public String updatePage(String pageId, String jsonBody) throws Exception {
         String url = BASE_URL + ENDPOINT_PAGES + "/" + pageId;
@@ -179,11 +171,9 @@ public class NotionIntegration extends AbstractIntegration {
     /**
      * Archives (soft deletes) a Notion page.
      *
-     * @param pageId
-     *            The ID of the page to archive
-     * @return JSON response body
-     * @throws Exception
-     *             if request fails
+     * Id The ID of the page to archive
+     *
+     * @return JSON response body ption if request fails
      */
     public String deletePage(String pageId) throws Exception {
         String url = BASE_URL + ENDPOINT_PAGES + "/" + pageId;

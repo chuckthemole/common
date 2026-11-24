@@ -5,7 +5,7 @@ import java.util.Map;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@ConfigurationProperties(prefix = "properties.notion")
+@ConfigurationProperties(prefix = "properties.integrations.notion")
 public class NotionProperties {
 
     private Tokens token = new Tokens();

@@ -1,4 +1,4 @@
-package com.rumpus.common.Integrations;
+package com.rumpus.common.Integrations.notion;
 
 import java.util.Collections;
 import java.util.Map;

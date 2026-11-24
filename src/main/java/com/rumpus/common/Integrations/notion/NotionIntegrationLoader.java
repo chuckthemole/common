@@ -1,4 +1,4 @@
-package com.rumpus.common.Integrations;
+package com.rumpus.common.Integrations.notion;
 
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;

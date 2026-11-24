@@ -1,4 +1,4 @@
-package com.rumpus.common.Integrations;
+package com.rumpus.common.Integrations.notion;
 
 import java.util.Objects;
 
@@ -53,7 +53,8 @@ public class NotionIntegrationEntry {
      * @param active
      *            whether active
      */
-    public NotionIntegrationEntry(String name,
+    public NotionIntegrationEntry(
+            String name,
             NotionResourceType type,
             String notionId,
             String description,
@@ -68,14 +69,13 @@ public class NotionIntegrationEntry {
     /**
      * Convenience constructor with required fields only.
      *
-     * @param name
-     *            the internal key name
-     * @param type
-     *            the Notion object type
-     * @param notionId
-     *            the Notion ID
+     *
+     * the internal key name
+     *
+     * the Notion object type onId the Notion ID
      */
-    public NotionIntegrationEntry(String name,
+    public NotionIntegrationEntry(
+            String name,
             NotionResourceType type,
             String notionId) {
         this(name, type, notionId, null, true);
