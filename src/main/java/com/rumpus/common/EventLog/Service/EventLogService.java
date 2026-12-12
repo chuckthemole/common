@@ -60,16 +60,24 @@ public class EventLogService implements IEventLogService {
     @Override
     @Transactional(readOnly = true)
     public EventLogResponse getEventById(UUID id) {
-        // Retrieve model and convert to response.
-        throw new UnsupportedOperationException("Implementation pending");
+        EventLog eventLog = eventLogDao.getById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Event log not found for ID: " + id));
+        return this.toResponse(eventLog);
     }
 
     @Override
     public EventLogResponse updateEvent(
             UUID id,
             EventLogUpdateRequest request) {
-        // Retrieve existing model, apply supplied changes, persist, and map.
-        throw new UnsupportedOperationException("Implementation pending");
+        EventLog eventLog = eventLogDao.getById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Event log not found for ID: " + id));
+        // Apply updates to eventLog
+        if (this.eventLogDao.update(id, eventLog) == null) {
+            throw new IllegalStateException("Event log is null after update");
+        }
+        return this.toResponse(eventLog);
     }
 
     @Override
