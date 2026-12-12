@@ -4,12 +4,12 @@ package com.rumpus.common.BugReport.DTO;
 import com.rumpus.common.Service.IssueTracker.IssueTrackerProvider;
 
 /**
- * Represents the common result of submitting a bug report
- * to an external issue tracking provider.
+ * Represents the common result of submitting a bug report to an external issue
+ * tracking provider.
  *
  * <p>
- * Provider specific response DTOs should implement this interface
- * to expose a consistent set of integration results to Rumpus.
+ * Provider specific response DTOs should implement this interface to expose a
+ * consistent set of integration results to Rumpus.
  * </p>
  */
 public interface IBugReportIntegrationResponse {

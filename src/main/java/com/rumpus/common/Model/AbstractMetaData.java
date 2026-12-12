@@ -11,6 +11,7 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Map;
 
 /**
  * Abstract class for Model meta data. This holds some of the common member
@@ -23,8 +24,9 @@ import java.time.ZoneOffset;
  * TODO: This class is implementing Serializable. According to Effective Java,
  * this may not be a good idea. I should look into this more.
  */
-public abstract class AbstractMetaData<
-        META extends AbstractMetaData<META>> extends AbstractMeta implements Serializable {
+public abstract class AbstractMetaData<META extends AbstractMetaData<META>> extends AbstractMeta
+        implements
+            Serializable {
 
     private static final long serialVersionUID = META_DATA_UID;
 
@@ -49,7 +51,7 @@ public abstract class AbstractMetaData<
      *
      * @param attributesMap
      */
-    public AbstractMetaData(java.util.Map<String, Object> attributesMap) {
+    public AbstractMetaData(Map<String, Object> attributesMap) {
         this.creationTime = (String) attributesMap.get(CREATION_TIME_KEY);
     }
 
@@ -60,7 +62,7 @@ public abstract class AbstractMetaData<
      * metaAttributesMap; }
      */
     @JsonIgnore
-    abstract public java.util.Map<String, Object> getMetaAttributesMap();
+    abstract public Map<String, Object> getMetaAttributesMap();
 
     /**
      *

@@ -122,9 +122,9 @@ public class BugReport {
      * </p>
      *
      * @param title
-     *              short description of the issue
+     *            short description of the issue
      * @param body
-     *              detailed description of the issue
+     *            detailed description of the issue
      */
     public BugReport(String title, String body) {
         this.title = title;
@@ -134,20 +134,34 @@ public class BugReport {
     /**
      * Constructs a fully populated bug report.
      *
-     * @param id               unique identifier for the report
-     * @param title            short description of the issue
-     * @param body             detailed description of the issue
-     * @param state            current lifecycle state
-     * @param priority         assigned priority
-     * @param assignedTo       UUID of the assigned user, or null
-     * @param reportedBy       UUID of the reporting user
-     * @param category         issue category
-     * @param environment      environment where the issue occurred
-     * @param stepsToReproduce reproduction instructions
-     * @param expectedBehavior expected behavior
-     * @param actualBehavior   observed behavior
-     * @param createdAt        creation timestamp
-     * @param updatedAt        last update timestamp
+     * @param id
+     *            unique identifier for the report
+     * @param title
+     *            short description of the issue
+     * @param body
+     *            detailed description of the issue
+     * @param state
+     *            current lifecycle state
+     * @param priority
+     *            assigned priority
+     * @param assignedTo
+     *            UUID of the assigned user, or null
+     * @param reportedBy
+     *            UUID of the reporting user
+     * @param category
+     *            issue category
+     * @param environment
+     *            environment where the issue occurred
+     * @param stepsToReproduce
+     *            reproduction instructions
+     * @param expectedBehavior
+     *            expected behavior
+     * @param actualBehavior
+     *            observed behavior
+     * @param createdAt
+     *            creation timestamp
+     * @param updatedAt
+     *            last update timestamp
      */
     public BugReport(
             UUID id,

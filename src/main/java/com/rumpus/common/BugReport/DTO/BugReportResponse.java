@@ -130,11 +130,13 @@ public class BugReportResponse {
     }
 
     /**
-     * Creates a response from an internal bug report and its external
-     * issue tracking integration result.
+     * Creates a response from an internal bug report and its external issue
+     * tracking integration result.
      *
-     * @param bugReport           internal Rumpus bug report
-     * @param integrationResponse result returned by the issue tracker
+     * @param bugReport
+     *            internal Rumpus bug report
+     * @param integrationResponse
+     *            result returned by the issue tracker
      */
     public BugReportResponse(
             BugReport bugReport,

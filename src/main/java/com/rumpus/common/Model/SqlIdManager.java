@@ -2,7 +2,7 @@ package com.rumpus.common.Model;
 
 import java.util.UUID;
 
-public class SqlIdManager implements IModelIdManager<java.util.UUID> {
+public class SqlIdManager implements IModelIdManager<UUID> {
 
     @Override
     public UUID generateId() {

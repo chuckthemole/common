@@ -14,14 +14,14 @@ import com.rumpus.common.Service.IssueTracker.IssueTrackerProvider;
  * </p>
  * <ul>
  * <li>Deserializes GitHub's issue response JSON.</li>
- * <li>Exposes the common issue tracker response contract
- * through {@link IBugReportIntegrationResponse}.</li>
+ * <li>Exposes the common issue tracker response contract through
+ * {@link IBugReportIntegrationResponse}.</li>
  * </ul>
  *
  * <p>
- * This response represents a successfully created GitHub issue.
- * Failed API requests should be handled by the integration client
- * through exceptions or a separate failure response.
+ * This response represents a successfully created GitHub issue. Failed API
+ * requests should be handled by the integration client through exceptions or a
+ * separate failure response.
  * </p>
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -152,8 +152,7 @@ public class GitHubIssueResponse implements IBugReportIntegrationResponse {
     }
 
     /**
-     * A deserialized GitHub issue response represents a successful
-     * API operation.
+     * A deserialized GitHub issue response represents a successful API operation.
      *
      * @return true
      */
@@ -163,8 +162,8 @@ public class GitHubIssueResponse implements IBugReportIntegrationResponse {
     }
 
     /**
-     * Successful GitHub issue responses do not contain an integration
-     * error message.
+     * Successful GitHub issue responses do not contain an integration error
+     * message.
      *
      * @return null
      */

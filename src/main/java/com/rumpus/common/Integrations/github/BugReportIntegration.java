@@ -30,9 +30,9 @@ public class BugReportIntegration {
      * Converts a Rumpus BugReport into a GitHub issue request.
      *
      * @param bugReport
-     *                         the internal bug report
+     *            the internal bug report
      * @param assigneeMappings
-     *                         mapping of Rumpus user UUIDs to GitHub usernames
+     *            mapping of Rumpus user UUIDs to GitHub usernames
      * @return GitHub-compatible issue request
      */
     public GitHubIssueRequest toGitHubIssue(
@@ -66,7 +66,7 @@ public class BugReportIntegration {
      * Converts priority and category into GitHub labels.
      *
      * @param bugReport
-     *                  internal bug report
+     *            internal bug report
      * @return list of GitHub labels
      */
     private List<String> buildLabels(BugReport bugReport) {
@@ -96,9 +96,9 @@ public class BugReportIntegration {
      * Resolves an internal Rumpus user UUID to a GitHub username.
      *
      * @param assignedTo
-     *                   internal user UUID
+     *            internal user UUID
      * @param mappings
-     *                   user-to-GitHub-account mappings
+     *            user-to-GitHub-account mappings
      * @return GitHub usernames accepted by the Issues API
      */
     private List<String> buildAssignees(
@@ -126,7 +126,7 @@ public class BugReportIntegration {
      * Builds the Markdown body for a GitHub issue.
      *
      * @param bugReport
-     *                  internal bug report
+     *            internal bug report
      * @return formatted Markdown issue body
      */
     private String buildBody(BugReport bugReport) {
@@ -183,11 +183,11 @@ public class BugReportIntegration {
      * Empty or null values are omitted.
      *
      * @param body
-     *                Markdown builder
+     *            Markdown builder
      * @param heading
-     *                section heading
+     *            section heading
      * @param content
-     *                section content
+     *            section content
      */
     private void appendSection(
             StringBuilder body,

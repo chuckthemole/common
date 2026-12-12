@@ -49,7 +49,7 @@ public class IssueTrackerService implements IIssueTrackerService {
      * Converts and submits a Rumpus bug report to GitHub.
      *
      * @param bugReport
-     *                  internal bug report
+     *            internal bug report
      * @return standardized integration response
      */
     @Override

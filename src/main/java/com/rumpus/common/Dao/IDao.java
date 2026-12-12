@@ -52,6 +52,13 @@ public interface IDao<MODEL extends AbstractModel<MODEL, ID>, ID> extends ICommo
      */
     Page<MODEL> findAll(Pageable pageRequest);
 
+    // TODO: Consider adding a search method that accepts filtering criteria,
+    // similar to the EventLog DAO. This would allow for more flexible queries
+    // without exposing the entire dataset.
+    // Page<EventLog> search(
+    // EventLogFilter filter,
+    // Pageable pageable);
+
     /**
      * Persist a new model.
      *

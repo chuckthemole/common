@@ -21,7 +21,7 @@ import com.rumpus.common.Integrations.github.DTO.GitHubIssueResponse;
 
 public class GitHubIssueClient extends AbstractIntegration
         implements
-        IGitHubIssueClient {
+            IGitHubIssueClient {
 
     private static final Logger logger = LoggerFactory.getLogger(GitHubIssueClient.class);
 
@@ -89,11 +89,10 @@ public class GitHubIssueClient extends AbstractIntegration
      * response into Rumpus's integration response DTO.
      *
      * @param request
-     *                GitHub-compatible issue creation request
+     *            GitHub-compatible issue creation request
      * @return standardized Rumpus integration response
      * @throws GitHubIntegrationException
-     *                                    if serialization, communication, or
-     *                                    response processing fails
+     *             if serialization, communication, or response processing fails
      */
     @Override
     public BugReportResponse createIssue(

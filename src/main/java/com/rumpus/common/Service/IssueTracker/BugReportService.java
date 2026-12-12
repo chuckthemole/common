@@ -38,7 +38,7 @@ public class BugReportService {
      * Creates and submits a bug report to the configured issue tracker.
      *
      * @param request
-     *                incoming bug report request
+     *            incoming bug report request
      * @return integration response from the issue tracker
      */
     public BugReportResponse submitBugReport(
