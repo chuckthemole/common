@@ -63,17 +63,17 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Creates an event log with its primary event details.
      *
      * @param event
-     *                  event name or description
+     *            event name or description
      * @param component
-     *                  application component associated with the event
+     *            application component associated with the event
      * @param action
-     *                  action performed during the event
+     *            action performed during the event
      * @param userId
-     *                  UUID of the associated user
+     *            UUID of the associated user
      * @param context
-     *                  shared event context
+     *            shared event context
      * @param metadata
-     *                  event-specific metadata
+     *            event-specific metadata
      */
     public EventLog(
             String event,
@@ -109,7 +109,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Sets the event name or description.
      *
      * @param event
-     *              event name or description
+     *            event name or description
      */
     public void setEvent(String event) {
         this.event = event;
@@ -128,7 +128,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Sets the application component associated with the event.
      *
      * @param component
-     *                  application component
+     *            application component
      */
     public void setComponent(String component) {
         this.component = component;
@@ -147,7 +147,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Sets the action performed during the event.
      *
      * @param action
-     *               event action
+     *            event action
      */
     public void setAction(EventAction action) {
         this.action = action;
@@ -166,7 +166,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Sets the UUID of the associated user.
      *
      * @param userId
-     *               associated user UUID
+     *            associated user UUID
      */
     public void setUserId(UUID userId) {
         this.userId = userId;
@@ -185,7 +185,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Sets the event timestamp.
      *
      * @param timestamp
-     *                  event timestamp
+     *            event timestamp
      */
     public void setTimestamp(Instant timestamp) {
         this.timestamp = timestamp;
@@ -204,7 +204,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Sets the last updated timestamp.
      *
      * @param updatedAt
-     *                  last updated timestamp
+     *            last updated timestamp
      */
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
@@ -223,7 +223,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Sets the shared event context.
      *
      * @param context
-     *                event context
+     *            event context
      */
     public void setContext(Map<String, Object> context) {
         this.context = context == null
@@ -244,7 +244,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * Sets the event-specific metadata.
      *
      * @param metadata
-     *                 event metadata
+     *            event metadata
      */
     public void setMetadata(Map<String, Object> metadata) {
         this.metadata = metadata == null
@@ -269,7 +269,7 @@ public class EventLog extends AbstractModel<EventLog, UUID> {
      * timestamps are placed after events with timestamps.
      *
      * @param other
-     *              event log to compare against
+     *            event log to compare against
      * @return negative, zero, or positive integer according to ordering
      */
     @Override

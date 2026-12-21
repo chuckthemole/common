@@ -100,11 +100,11 @@ public class EventLogRowMapper extends AbstractJdbcRowMapper<EventLog> {
      * Deserialize a serialized map from a database BLOB.
      *
      * @param bytes
-     *                   serialized map bytes
+     *            serialized map bytes
      * @param fieldName
-     *                   name of the database field being deserialized
+     *            name of the database field being deserialized
      * @param eventLogId
-     *                   UUID of the associated event log
+     *            UUID of the associated event log
      * @return deserialized map, or an empty map when the value is null
      */
     @SuppressWarnings("unchecked")

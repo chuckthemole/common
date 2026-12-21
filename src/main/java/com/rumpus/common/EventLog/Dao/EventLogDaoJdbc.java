@@ -62,9 +62,9 @@ import com.rumpus.common.EventLog.DTO.EventLogFilter;
  */
 public class EventLogDaoJdbc
         extends
-        AbstractApiDBJdbc<EventLog, UUID>
+            AbstractApiDBJdbc<EventLog, UUID>
         implements
-        IEventLogDao {
+            IEventLogDao {
 
     /**
      * Database column names.
@@ -96,9 +96,9 @@ public class EventLogDaoJdbc
      * Creates an EventLogDaoJdbc instance.
      *
      * @param dataSource
-     *                   database connection source
+     *            database connection source
      * @param table
-     *                   database table containing event logs
+     *            database table containing event logs
      */
     public EventLogDaoJdbc(
             DataSource dataSource,
@@ -137,14 +137,13 @@ public class EventLogDaoJdbc
      * </p>
      *
      * @param filter
-     *                 event search criteria; may be null
+     *            event search criteria; may be null
      * @param pageable
-     *                 pagination and sorting configuration
+     *            pagination and sorting configuration
      * @return page containing matching event logs
      * @throws IllegalArgumentException
-     *                                  if the filter contains an invalid timestamp
-     *                                  range or pageable is
-     *                                  invalid
+     *             if the filter contains an invalid timestamp range or pageable is
+     *             invalid
      */
     @Override
     public Page<EventLog> search(
@@ -169,7 +168,7 @@ public class EventLogDaoJdbc
      * </p>
      *
      * @param filter
-     *               event search criteria
+     *            event search criteria
      * @return composed jOOQ condition
      */
     private Condition buildSearchCondition(EventLogFilter filter) {
@@ -277,12 +276,12 @@ public class EventLogDaoJdbc
      * </p>
      *
      * @param cutoff
-     *                 expiration cutoff timestamp
+     *            expiration cutoff timestamp
      * @param pageable
-     *                 pagination and sorting configuration
+     *            pagination and sorting configuration
      * @return page containing expired event logs
      * @throws IllegalArgumentException
-     *                                  if cutoff is null or pageable is invalid
+     *             if cutoff is null or pageable is invalid
      */
     @Override
     public Page<EventLog> findExpired(
@@ -315,10 +314,10 @@ public class EventLogDaoJdbc
      * </p>
      *
      * @param cutoff
-     *               expiration cutoff timestamp
+     *            expiration cutoff timestamp
      * @return number of deleted records
      * @throws IllegalArgumentException
-     *                                  if cutoff is null
+     *             if cutoff is null
      */
     @Override
     public long deleteExpired(Instant cutoff) {
@@ -365,9 +364,9 @@ public class EventLogDaoJdbc
      * </p>
      *
      * @param condition
-     *                  query filtering condition
+     *            query filtering condition
      * @param pageable
-     *                  pagination and sorting configuration
+     *            pagination and sorting configuration
      * @return populated page of event logs
      */
     private Page<EventLog> executePage(
@@ -439,7 +438,7 @@ public class EventLogDaoJdbc
      * </p>
      *
      * @param pageable
-     *                 pagination configuration
+     *            pagination configuration
      * @return jOOQ sorting fields
      */
     private List<SortField<?>> buildSortFields(Pageable pageable) {
@@ -454,31 +453,31 @@ public class EventLogDaoJdbc
 
                 switch (order.getProperty()) {
 
-                    case EVENT:
+                    case EVENT :
                         field = DSL.field(EVENT);
                         break;
 
-                    case COMPONENT:
+                    case COMPONENT :
                         field = DSL.field(COMPONENT);
                         break;
 
-                    case ACTION:
+                    case ACTION :
                         field = DSL.field(ACTION);
                         break;
 
-                    case USER_ID:
+                    case USER_ID :
                         field = DSL.field(USER_ID);
                         break;
 
-                    case TIMESTAMP:
+                    case TIMESTAMP :
                         field = DSL.field(TIMESTAMP);
                         break;
 
-                    case UPDATED_AT:
+                    case UPDATED_AT :
                         field = DSL.field(UPDATED_AT);
                         break;
 
-                    default:
+                    default :
                         throw new IllegalArgumentException(
                                 "Unsupported event log sort property: "
                                         + order.getProperty());
@@ -513,7 +512,7 @@ public class EventLogDaoJdbc
      * Validate pagination settings.
      *
      * @param pageable
-     *                 pagination configuration
+     *            pagination configuration
      */
     private void validatePageable(Pageable pageable) {
 
@@ -554,12 +553,12 @@ public class EventLogDaoJdbc
      * </p>
      *
      * @param model
-     *              event log to persist
+     *            event log to persist
      * @return persisted event log
      * @throws IllegalArgumentException
-     *                                  if the model is null or invalid
+     *             if the model is null or invalid
      * @throws IllegalStateException
-     *                                  if JSON serialization fails
+     *             if JSON serialization fails
      */
     @Override
     protected EventLog doAdd(EventLog model) {
@@ -641,15 +640,14 @@ public class EventLogDaoJdbc
      * </p>
      *
      * @param id
-     *              UUID of the event log to update
+     *            UUID of the event log to update
      * @param model
-     *              updated event log data
+     *            updated event log data
      * @return updated event log
      * @throws IllegalArgumentException
-     *                                  if the ID or model is invalid, or if no
-     *                                  matching event log exists
+     *             if the ID or model is invalid, or if no matching event log exists
      * @throws IllegalStateException
-     *                                  if JSON serialization fails
+     *             if JSON serialization fails
      */
     @Override
     protected EventLog doUpdate(
@@ -728,7 +726,7 @@ public class EventLogDaoJdbc
      * Validate the required event-log properties.
      *
      * @param model
-     *              event log being validated
+     *            event log being validated
      */
     private void validateModel(EventLog model) {
 
@@ -769,7 +767,7 @@ public class EventLogDaoJdbc
      *            map to serialize
      * @return JSON representation
      * @throws IllegalStateException
-     *                               if serialization fails
+     *             if serialization fails
      */
     private String serializeMap(Map<String, Object> map) {
 
@@ -807,7 +805,7 @@ public class EventLogDaoJdbc
      * Log DAO operations using the application's common logger.
      *
      * @param args
-     *             log message components
+     *            log message components
      */
     private static void LOG_THIS(String... args) {
 

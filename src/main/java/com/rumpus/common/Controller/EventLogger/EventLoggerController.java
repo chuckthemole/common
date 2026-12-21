@@ -36,7 +36,7 @@ public class EventLoggerController implements IEventLoggerController {
      * Creates the event logger controller.
      *
      * @param eventLogService
-     *                        service responsible for event log operations
+     *            service responsible for event log operations
      */
     public EventLoggerController(IEventLogService eventLogService) {
         this.eventLogService = eventLogService;
@@ -47,7 +47,8 @@ public class EventLoggerController implements IEventLoggerController {
      */
     @Override
     public ResponseEntity<EventLogResponse> createEvent(
-            @Valid EventLogCreateRequest request) {
+            @Valid
+            EventLogCreateRequest request) {
 
         EventLogResponse response = eventLogService.createEvent(request);
 
@@ -101,7 +102,8 @@ public class EventLoggerController implements IEventLoggerController {
     @Override
     public ResponseEntity<EventLogResponse> updateEvent(
             UUID id,
-            @Valid EventLogUpdateRequest request) {
+            @Valid
+            EventLogUpdateRequest request) {
 
         return ResponseEntity.ok(
                 eventLogService.updateEvent(id, request));

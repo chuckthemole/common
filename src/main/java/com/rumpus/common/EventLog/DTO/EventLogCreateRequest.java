@@ -19,13 +19,19 @@ import jakarta.validation.constraints.Size;
  */
 public record EventLogCreateRequest(
 
-        @NotBlank(message = "Event name is required") @Size(max = 255, message = "Event name cannot exceed 255 characters") String event,
+        @NotBlank(message = "Event name is required")
+        @Size(max = 255, message = "Event name cannot exceed 255 characters")
+        String event,
 
-        @NotBlank(message = "Component name is required") @Size(max = 255, message = "Component name cannot exceed 255 characters") String component,
+        @NotBlank(message = "Component name is required")
+        @Size(max = 255, message = "Component name cannot exceed 255 characters")
+        String component,
 
-        @NotNull(message = "Event action is required") EventAction action,
+        @NotNull(message = "Event action is required")
+        EventAction action,
 
-        @NotNull(message = "User ID is required") UUID userId,
+        @NotNull(message = "User ID is required")
+        UUID userId,
 
         Map<String, Object> context,
 
