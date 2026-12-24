@@ -7,13 +7,11 @@ import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 
-import com.rumpus.common.AbstractCommonObject;
-
 // TODO think about adding protected methods, addKey setKey etc. would this be benificial?
 /**
  * Wrapper around KeyHolder
  */
-public class CommonKeyHolder extends AbstractCommonObject implements KeyHolder {
+public class CommonKeyHolder implements KeyHolder {
 
     private GeneratedKeyHolder key;
     // private List<Map<String, Object>> keyList;

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
 import com.rumpus.common.Controller.AbstractCommonRestController;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
@@ -292,7 +293,8 @@ public abstract class AbstractUserRestController<USER extends AbstractCommonUser
      */
     @GetMapping(value = "/is_authenticated")
     public ResponseEntity<Boolean> getAuthenticationOfUser(Authentication authentication) {
-        LOG("AbstractCommonRestController::getAuthenticationOfUser()");
+        ICommon.LOG(AbstractUserRestController.class,
+                "AbstractCommonRestController::getAuthenticationOfUser()");
 
         boolean isAuthenticated = authentication != null && authentication.isAuthenticated();
 
@@ -341,7 +343,7 @@ public abstract class AbstractUserRestController<USER extends AbstractCommonUser
         sb.append("  User email: ").append(user.getEmail()).append("\n");
         sb.append("  User password: ").append(user.getEncodedPassword()).append("\n");
         LOG_THIS(sb.toString());
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     private static void LOG_THIS(String... args) {

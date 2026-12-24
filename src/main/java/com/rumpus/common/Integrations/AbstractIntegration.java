@@ -10,8 +10,6 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import com.rumpus.common.AbstractCommonObject;
-
 /**
  * Abstract base class for making HTTP requests to external integrations.
  * Provides common methods for GET, POST, PUT, and DELETE.
@@ -19,7 +17,7 @@ import com.rumpus.common.AbstractCommonObject;
  * Subclasses can extend this to handle authentication, logging, retries, or
  * response parsing in a consistent way.
  */
-public abstract class AbstractIntegration extends AbstractCommonObject {
+public abstract class AbstractIntegration {
 
     protected record IntegrationHttpResponse(
             int statusCode,

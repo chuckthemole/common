@@ -1,5 +1,7 @@
 package com.rumpus.common.Builder;
 
+import com.rumpus.common.ICommon;
+
 public abstract class AbstractTableBuilder extends AbstractHtmlBuilder implements ITableBuilder {
 
     private int columns;
@@ -21,7 +23,7 @@ public abstract class AbstractTableBuilder extends AbstractHtmlBuilder implement
         this.columns = 0;
         this.rows = 0;
         AbstractTableBuilder.margin = "";
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     public String getTable() {

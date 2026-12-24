@@ -4,7 +4,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Dao.User.IAuthorityDao;
 import com.rumpus.common.Dao.User.IUserAuthorityDao;
 import com.rumpus.common.Dao.User.IUserDao;
@@ -45,9 +44,7 @@ public abstract class AbstractCommonUserConfig<USER extends AbstractCommonUser<U
         USER_META extends AbstractCommonUserMetaData<USER_META>,
         USER_SERVICE extends IUserService<USER, USER_META>,
         USER_DAO extends IUserDao<USER, USER_META>,
-        USER_FACTORY extends AbstractUserFactory<USER, USER_META>>
-        extends
-            AbstractCommonObject {
+        USER_FACTORY extends AbstractUserFactory<USER, USER_META>> {
 
     /**
      * Primary application user service bean.

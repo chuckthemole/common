@@ -6,13 +6,17 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 
 /**
  * Abstract class for common server sockets.
  */
-abstract public class AbstractServerSocket extends AbstractCommonObject {
+abstract public class AbstractServerSocket {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractServerSocket.class);
 
     private ServerSocket serverSocket;
     private Socket clientSocket;
@@ -39,11 +43,11 @@ abstract public class AbstractServerSocket extends AbstractCommonObject {
             if (CLIENT_GREETING.equals(greeting)) {
                 this.out.println(SERVER_GREETING);
             } else {
-                LOG(LogLevel.ERROR, "Client did not greet server properly");
+                LOGGER.logAtLevel(LogLevel.ERROR, "Client did not greet server properly");
                 return false;
             }
         } catch (IOException e) {
-            LOG(LogLevel.ERROR, e.getMessage());
+            LOGGER.logAtLevel(LogLevel.ERROR, e.getMessage());
             return false;
         }
         return true;
@@ -56,7 +60,7 @@ abstract public class AbstractServerSocket extends AbstractCommonObject {
             this.clientSocket.close();
             this.serverSocket.close();
         } catch (IOException e) {
-            LOG(LogLevel.ERROR, e.getMessage());
+            LOGGER.logAtLevel(LogLevel.ERROR, e.getMessage());
             return false;
         }
         return true;

@@ -12,7 +12,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.Service.User.IUserService;
 
@@ -26,10 +27,11 @@ import com.rumpus.common.Service.User.IUserService;
  */
 public final class CommonAuthenticationManager<USER extends AbstractCommonUser<USER, USER_META>,
         USER_META extends AbstractCommonUserMetaData<USER_META>>
-        extends
-            AbstractCommonObject
         implements
             AuthenticationManager {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(CommonAuthenticationManager.class);
 
     /** Retrieves users and their authorities. */
     private final IUserService<USER, USER_META> userService;
@@ -93,7 +95,7 @@ public final class CommonAuthenticationManager<USER extends AbstractCommonUser<U
         // Verify the submitted password.
         if (encodedPassword == null
                 || !this.passwordEncoder.matches(password, encodedPassword)) {
-            LOG_THIS(LogLevel.INFO, "Authentication failed for username: ", username);
+            LOGGER.logAtLevel(LogLevel.INFO, "Authentication failed for username: ", username);
             throw new BadCredentialsException("Invalid credentials.");
         }
 
@@ -111,28 +113,12 @@ public final class CommonAuthenticationManager<USER extends AbstractCommonUser<U
                     "User service returned null authorities for username: " + username);
         }
 
-        LOG_THIS(LogLevel.DEBUG, "Authentication successful for username: ", username);
+        LOGGER.logAtLevel(LogLevel.DEBUG, "Authentication successful for username: ", username);
 
         // Store the populated principal, not just the username.
         return new UsernamePasswordAuthenticationToken(
                 userDetails,
                 null,
                 authorities);
-    }
-
-    /** Logs messages using this class as the source. */
-    private static void LOG_THIS(String... args) {
-        LOG(CommonAuthenticationManager.class, args);
-    }
-
-    /** Logs messages at the specified level using this class as the source. */
-    private static void LOG_THIS(LogLevel level, String... args) {
-        LOG(CommonAuthenticationManager.class, level, args);
-    }
-
-    @Override
-    public String toString() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'toString'");
     }
 }

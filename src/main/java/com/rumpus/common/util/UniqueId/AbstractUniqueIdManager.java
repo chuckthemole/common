@@ -3,6 +3,8 @@ package com.rumpus.common.util.UniqueId;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Manager.AbstractCommonManager;
 
 /**
@@ -14,6 +16,9 @@ import com.rumpus.common.Manager.AbstractCommonManager;
  *
  */
 public abstract class AbstractUniqueIdManager extends AbstractCommonManager<String, IdSet> {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractUniqueIdManager.class);
 
     private static Map<String, IdSet> uniqueIds; // map of unique ids. holds name of unique id set
                                                  // and IdSet (size and set)
@@ -29,14 +34,14 @@ public abstract class AbstractUniqueIdManager extends AbstractCommonManager<Stri
      *            the name of the set to create
      */
     public void createUniqueIdSetWithDefaultLength(String setName) {
-        // LOG("createUniqueIdSetWithDefaultLength() called: " + setName);
+        // LOGGER.infoLevel("createUniqueIdSetWithDefaultLength() called: " + setName);
         setName = setName.strip();
         if (!AbstractUniqueIdManager.uniqueIds.containsKey(setName.strip())) {
-            LOG("Creating set of ids with name: \"", setName.strip(), "\"");
+            LOGGER.infoLevel("Creating set of ids with name: \"", setName.strip(), "\"");
             AbstractUniqueIdManager.uniqueIds.put(setName,
                     IdSet.createEmptyIdSetWithDefaultLength());
         } else {
-            LOG("Set of ids with name '", setName,
+            LOGGER.infoLevel("Set of ids with name '", setName,
                     "' already exists. To overwrite you must delete the existing set.");
         }
     }
@@ -51,10 +56,10 @@ public abstract class AbstractUniqueIdManager extends AbstractCommonManager<Stri
     public void createUniqueIdSetWithSetLength(String setName, int length) {
         setName = setName.strip();
         if (!AbstractUniqueIdManager.uniqueIds.containsKey(setName)) {
-            LOG("Creating set of ids with name: '", setName, "'");
+            LOGGER.infoLevel("Creating set of ids with name: '", setName, "'");
             AbstractUniqueIdManager.uniqueIds.put(setName, IdSet.createWithLength(length));
         } else {
-            LOG("Set of ids with name '", setName,
+            LOGGER.infoLevel("Set of ids with name '", setName,
                     "' already exists. To overwrite you must delete the existing set.");
         }
     }
@@ -67,19 +72,20 @@ public abstract class AbstractUniqueIdManager extends AbstractCommonManager<Stri
      */
     public String generateAndReceiveIdForGivenSet(String name) {
         name = name.strip();
-        LOG("AbstractUniqueIdManager::generateAndReceiveIdForGivenSet()");
-        LOG("Looking for unique id set with name: '", name, "'");
+        LOGGER.infoLevel("AbstractUniqueIdManager::generateAndReceiveIdForGivenSet()");
+        LOGGER.infoLevel("Looking for unique id set with name: '", name, "'");
         if (AbstractUniqueIdManager.uniqueIds.containsKey(name)) {
-            LOG("Found set!");
+            LOGGER.infoLevel("Found set!");
             final String createdId = AbstractUniqueIdManager.uniqueIds.get(name).add();
-            LOG("Generated id: '", createdId, "'");
+            LOGGER.infoLevel("Generated id: '", createdId, "'");
             return createdId;
         } else {
             StringBuilder listOfIds = new StringBuilder();
             for (String setId : AbstractUniqueIdManager.uniqueIds.keySet()) {
                 listOfIds.append("  ").append(setId).append("\n");
             }
-            LOG("Set of ids with name '", name, "' does not exist.\nNames of available sets:\n",
+            LOGGER.infoLevel("Set of ids with name '", name,
+                    "' does not exist.\nNames of available sets:\n",
                     listOfIds.toString(), "\n");
             return null;
         }
@@ -98,7 +104,7 @@ public abstract class AbstractUniqueIdManager extends AbstractCommonManager<Stri
         if (AbstractUniqueIdManager.uniqueIds.containsKey(name)) {
             return AbstractUniqueIdManager.uniqueIds.get(name).remove(id);
         } else {
-            LOG("Set of ids with name '", name, "' does not exist.");
+            LOGGER.infoLevel("Set of ids with name '", name, "' does not exist.");
             return false;
         }
     }

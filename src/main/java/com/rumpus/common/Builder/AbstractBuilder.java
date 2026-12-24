@@ -1,13 +1,11 @@
 package com.rumpus.common.Builder;
 
-import com.rumpus.common.AbstractCommonObject;
-
 /**
  * Abstract wrapper for {@link StringBuilder}
  *
  * TODO: why is this extending AbstractCommonLogger? - chuck
  */
-public abstract class AbstractBuilder extends AbstractCommonObject {
+public abstract class AbstractBuilder {
 
     protected StringBuilder builder;
 

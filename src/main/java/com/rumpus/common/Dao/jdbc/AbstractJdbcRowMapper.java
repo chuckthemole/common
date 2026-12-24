@@ -7,9 +7,8 @@ import java.util.function.Function;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.lang.Nullable;
 
-import com.rumpus.common.AbstractCommonObject;
-import com.rumpus.common.ICommon;
-import com.rumpus.common.Log.ICommonLogger.LogLevel;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Model.AbstractModel;
 import com.rumpus.common.util.Pair;
 
@@ -39,10 +38,12 @@ import com.rumpus.common.util.Pair;
  * @param <MODEL>
  *            the model to map to
  */
-abstract public class AbstractJdbcRowMapper<
-        MODEL extends AbstractModel<MODEL, ?>> extends AbstractCommonObject
+abstract public class AbstractJdbcRowMapper<MODEL extends AbstractModel<MODEL, ?>>
         implements
             RowMapper<MODEL> {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractJdbcRowMapper.class);
 
     /**
      * The function to map the result set to the model. The input is a pair of the
@@ -82,7 +83,7 @@ abstract public class AbstractJdbcRowMapper<
         if (mapFunction == null) { // If the map function is null, set it to a function that returns
                                    // null
             this.mapFunction = (pair) -> {
-                LOG_THIS("This mapper function is null, returning null");
+                LOGGER.infoLevel("This mapper function is null, returning null");
                 return null;
             };
             return;
@@ -95,13 +96,5 @@ abstract public class AbstractJdbcRowMapper<
     public MODEL mapRow(ResultSet rs, int rowNum) throws SQLException {
         final Pair<ResultSet, Integer> resultSetAndRow = new Pair<ResultSet, Integer>(rs, rowNum);
         return mapFunction.apply(resultSetAndRow);
-    }
-
-    private static void LOG_THIS(String... args) {
-        ICommon.LOG(AbstractJdbcRowMapper.class, args);
-    }
-
-    private static void LOG_THIS(LogLevel level, String... args) {
-        ICommon.LOG(AbstractJdbcRowMapper.class, level, args);
     }
 }

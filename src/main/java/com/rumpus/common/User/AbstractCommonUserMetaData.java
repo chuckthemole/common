@@ -3,7 +3,10 @@ package com.rumpus.common.User;
 import java.io.IOException;
 import java.util.Map;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.StringBuilderHelper;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Model.AbstractMetaData;
 
 /**
@@ -15,7 +18,10 @@ public abstract class AbstractCommonUserMetaData<
         extends
             AbstractMetaData<USER_META> {
 
-    private static final long serialVersionUID = USER_META_DATA_UID;
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractCommonUserMetaData.class);
+
+    private static final long serialVersionUID = ICommon.USER_META_DATA_UID;
 
     transient public static final String USER_PHOTO_LINK = "user_photo_link";
     transient public static final String USER_ABOUT_ME = "user_about_me";
@@ -47,8 +53,8 @@ public abstract class AbstractCommonUserMetaData<
             String photoLink,
             String aboutMe,
             Map<String, String> social) {
-        this.photoLink = photoLink != null ? photoLink : EMPTY_FIELD;
-        this.aboutMe = aboutMe != null ? aboutMe : EMPTY_FIELD;
+        this.photoLink = photoLink != null ? photoLink : ICommon.EMPTY_FIELD;
+        this.aboutMe = aboutMe != null ? aboutMe : ICommon.EMPTY_FIELD;
         this.social = social != null ? social : Map.of();
     }
 
@@ -79,18 +85,18 @@ public abstract class AbstractCommonUserMetaData<
     // overriding these serializer methods here. right now just using defaults but
     // can customize as commented out below. 2023/6/28
     protected void writeObject(java.io.ObjectOutputStream out) throws IOException {
-        LOG("AbstractCommonUserMetaData::writeObject()");
+        LOGGER.infoLevel("AbstractCommonUserMetaData::writeObject()");
         out.defaultWriteObject();
     }
 
     protected void readObject(java.io.ObjectInputStream in)
             throws IOException, ClassNotFoundException {
-        LOG("AbstractCommonUserMetaData::readObject()");
+        LOGGER.infoLevel("AbstractCommonUserMetaData::readObject()");
         try {
             in.defaultReadObject();
         } catch (IOException | ClassNotFoundException e) {
-            LOG("TODO: catch this error");
-            LOG(e.getMessage());
+            LOGGER.infoLevel("TODO: catch this error");
+            LOGGER.infoLevel(e.getMessage());
         }
     }
 

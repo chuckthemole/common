@@ -1,6 +1,7 @@
 package com.rumpus.common.Manager;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.util.StringUtil;
 import com.rumpus.common.util.UniqueId.AbstractUniqueIdManager;
 
@@ -13,7 +14,10 @@ import com.rumpus.common.util.UniqueId.AbstractUniqueIdManager;
  * It is abstract and must be extended by a child class.
  */
 abstract public class AbstractCommonManagerIdKey<
-        MANAGEE extends ISetItem> extends AbstractCommonObject implements java.util.Set<MANAGEE> {
+        MANAGEE extends ISetItem> implements java.util.Set<MANAGEE> {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractCommonManagerIdKey.class);
 
     /**
      * The {@link com.rumpus.common.util.UniqueId.IdSet} object used to manage the
@@ -74,11 +78,11 @@ abstract public class AbstractCommonManagerIdKey<
      */
     public String addThenReturnId(MANAGEE managee) {
         if (managee == null) {
-            LOG("MANAGEE is null");
+            LOGGER.infoLevel("MANAGEE is null");
             return null;
         }
         if (this.contains(managee)) { // sets are unique
-            LOG("MANAGEE already exists");
+            LOGGER.infoLevel("MANAGEE already exists");
             return null;
         }
         String id = this.idSet.add();
@@ -89,13 +93,13 @@ abstract public class AbstractCommonManagerIdKey<
 
     @Override
     public boolean add(MANAGEE managee) {
-        LOG("AbstractCommonManagerIdKey::add()");
+        LOGGER.infoLevel("AbstractCommonManagerIdKey::add()");
         if (managee == null) {
-            LOG("MANAGEE is null");
+            LOGGER.infoLevel("MANAGEE is null");
             return false;
         }
         if (this.contains(managee)) { // sets are unique
-            LOG("MANAGEE already exists");
+            LOGGER.infoLevel("MANAGEE already exists");
             return false;
         }
         managee.setUniqueId(this.idSet.add());
@@ -209,9 +213,9 @@ abstract public class AbstractCommonManagerIdKey<
      */
     @Override
     public boolean equals(Object obj) {
-        // LOG("AbstractCommonManagerIdKey::equals()");
+        // LOGGER.infoLevel("AbstractCommonManagerIdKey::equals()");
         if (obj == null || !(obj instanceof AbstractCommonManagerIdKey)) {
-            LOG("obj is null or not an instance of AbstractCommonManagerIdKey");
+            LOGGER.infoLevel("obj is null or not an instance of AbstractCommonManagerIdKey");
             return false;
         }
         @SuppressWarnings("unchecked")
@@ -219,7 +223,7 @@ abstract public class AbstractCommonManagerIdKey<
         int count = objTypecast.size(); // verify the sets are the same size
         for (MANAGEE manageeValue : this.manageeSet.values()) {
             if (!objTypecast.contains(manageeValue)) {
-                // LOG("obj does not contain managee: ", manageeValue.toString());
+                // LOGGER.infoLevel("obj does not contain managee: ", manageeValue.toString());
                 return false;
             }
             count--;

@@ -1,6 +1,5 @@
 package com.rumpus.common.views;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Manager.IManageable;
 
 /**
@@ -9,7 +8,7 @@ import com.rumpus.common.Manager.IManageable;
  * video, a text file, etc. Creation of Resources should be done through the
  * ResourceManager class.
  */
-public class Resource extends AbstractCommonObject implements IManageable {
+public class Resource implements IManageable {
 
     /**
      * Represents the type of Resource.

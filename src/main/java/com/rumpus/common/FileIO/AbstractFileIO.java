@@ -6,14 +6,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 
-import com.rumpus.common.AbstractCommonObject;
-import com.rumpus.common.ICommon;
-import com.rumpus.common.Log.ICommonLogger.LogLevel;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 
 /**
  * Abstract class for reading models from files.
  */
-abstract public class AbstractFileIO extends AbstractCommonObject implements IFileIO {
+abstract public class AbstractFileIO implements IFileIO {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractFileIO.class);
 
     /**
      * The last error message generated
@@ -36,7 +37,7 @@ abstract public class AbstractFileIO extends AbstractCommonObject implements IFi
         } catch (IOException e) {
             // Set the last error message when an exception occurs
             lastError = "Error reading file at " + filePath + ": " + e.getMessage();
-            LOG_THIS("Error reading file: ", filePath, e.getClass().getSimpleName(),
+            LOGGER.infoLevel("Error reading file: ", filePath, e.getClass().getSimpleName(),
                     e.getMessage());
             return Optional.empty();
         }
@@ -77,7 +78,7 @@ abstract public class AbstractFileIO extends AbstractCommonObject implements IFi
         } catch (SecurityException e) {
             // Set the last error message when an exception occurs
             lastError = "Error validating file at " + filePath + ": " + e.getMessage();
-            LOG_THIS("Error validating file: ", filePath, e.getClass().getSimpleName(),
+            LOGGER.infoLevel("Error validating file: ", filePath, e.getClass().getSimpleName(),
                     e.getMessage());
             return false;
         }
@@ -89,27 +90,5 @@ abstract public class AbstractFileIO extends AbstractCommonObject implements IFi
             return Optional.empty();
         }
         return Optional.of(lastError);
-    }
-
-    /**
-     * Helper method for logging errors with class context and log level.
-     *
-     * @param args
-     *            Arguments to log.
-     */
-    private static void LOG_THIS(String... args) {
-        ICommon.LOG(AbstractFileIO.class, args);
-    }
-
-    /**
-     * Overloaded helper method for logging errors with specified log level.
-     *
-     * @param level
-     *            The log level (e.g., ERROR, WARN, INFO).
-     * @param args
-     *            The log messages.
-     */
-    private static void LOG_THIS(LogLevel level, String... args) {
-        ICommon.LOG(AbstractFileIO.class, level, args);
     }
 }

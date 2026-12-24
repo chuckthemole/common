@@ -3,6 +3,8 @@ package com.rumpus.common.views;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.rumpus.common.ICommon;
+
 /**
  * @author Charles Thomas
  *
@@ -22,7 +24,7 @@ public class Footer extends AbstractView {
         Column column = new Column(title, items);
         columns.add(column);
         size++;
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     public Column column(short index) {
@@ -36,7 +38,7 @@ public class Footer extends AbstractView {
 
     public int setColumns(List<Column> columns) {
         this.columns = columns;
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     public short getSize() {

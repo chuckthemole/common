@@ -8,9 +8,10 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Security.User.IUserIdPrincipal;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -22,10 +23,12 @@ import jakarta.persistence.Column;
  * note: UserDetails already implements Serializable
  */
 @Schema(description = "CommonUserDetails - implementation of Spring Security's UserDetails interface, encapsulating user authentication and authorization information")
-public class CommonUserDetails extends AbstractCommonObject
+public class CommonUserDetails
         implements
             UserDetails,
             IUserIdPrincipal {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(CommonUserDetails.class);
 
     private static final GrantedAuthority GRANTED_AUTH_USER = new SimpleGrantedAuthority(
             ICommon.ROLE_USER);
@@ -304,14 +307,14 @@ public class CommonUserDetails extends AbstractCommonObject
 
     @Override
     public boolean equals(Object o) {
-        LOG("CommonUserDetails::equals()");
+        LOGGER.infoLevel("CommonUserDetails::equals()");
         if (o == this) {
             return true;
         } else if (!(o instanceof CommonUserDetails)) {
             return false;
         }
 
-        @SuppressWarnings(UNCHECKED)
+        @SuppressWarnings(ICommon.UNCHECKED)
         CommonUserDetails user = (CommonUserDetails) o;
 
         boolean flag = true;
@@ -322,7 +325,7 @@ public class CommonUserDetails extends AbstractCommonObject
                     this.username,
                     "\nUser 2: ",
                     user.username);
-            LOG(log.toString());
+            LOGGER.infoLevel(log.toString());
             flag = false;
         }
         // TODO need to do some work with passwords. come back to this later for

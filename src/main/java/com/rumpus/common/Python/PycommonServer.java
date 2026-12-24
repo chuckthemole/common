@@ -5,13 +5,18 @@ import java.io.IOException;
 import org.python.util.PythonInterpreter;
 
 import com.rumpus.common.CommonOutputStream;
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.Server.AbstractServer;
 import com.rumpus.common.util.FileUtil;
 import com.rumpus.common.util.ServerUtil;
 
 public class PycommonServer extends AbstractServer {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(PycommonServer.class);
 
     private static final String SERVER_NAME = "PycommonServer";
     private static final String PYCOMMON_DIR = "../pycommon";
@@ -50,14 +55,14 @@ public class PycommonServer extends AbstractServer {
 
     @Override
     protected synchronized boolean runner() {
-        LOG("PycommonServer::runner()");
+        LOGGER.infoLevel("PycommonServer::runner()");
         // return this.runWithPythonInterpreter();
         return this.runWithBashScript();
     }
 
     @Override
     protected synchronized boolean onStop() {
-        LOG("PycommonServer::onStop()");
+        LOGGER.infoLevel("PycommonServer::onStop()");
         return this.onStopWithBashScript();
     }
 
@@ -75,26 +80,27 @@ public class PycommonServer extends AbstractServer {
                 .append("print('Current working directory: ' + os.getcwd())\n")
                 .append("sys.path.append('" + PYCOMMON_DIR + "')\n")
                 .append(RUNSERVER_DJANGO + "\n");
-        LOG(scriptBuilder.toString());
+        LOGGER.infoLevel(scriptBuilder.toString());
         // PycommonServer.interpreter.exec(scriptBuilder.toString());
         // PycommonServer.interpreter.close();
         interpreter.exec(scriptBuilder.toString());
         interpreter.close();
-        LOG(out.toString());
+        LOGGER.infoLevel(out.toString());
         return true;
     }
 
     private boolean runWithBashScript() {
         String log = LogBuilder.logBuilderFromStringArgs(
                 "PycommonServer::runWithbashScript()").toString();
-        LOG(log);
+        LOGGER.infoLevel(log);
         log = LogBuilder.logBuilderFromStringArgs(
                 "Current working directory (before execution of django start script): ",
                 FileUtil.getCurrentWorkingDirectory()).toString();
-        LOG(log);
-        if (FileUtil.doesPathExist(DJANGO_START_PATH) == DOES_NOT_EXIST) {
-            LOG("Working Directory = ", System.getProperty("user.dir"));
-            LOG(LogLevel.ERROR, "Django bash script does not exist: ", DJANGO_START_PATH);
+        LOGGER.infoLevel(log);
+        if (FileUtil.doesPathExist(DJANGO_START_PATH) == ICommon.DOES_NOT_EXIST) {
+            LOGGER.infoLevel("Working Directory = ", System.getProperty("user.dir"));
+            LOGGER.logAtLevel(LogLevel.ERROR, "Django bash script does not exist: ",
+                    DJANGO_START_PATH);
             return false;
         }
         ProcessBuilder processBuilder = new ProcessBuilder(DJANGO_START_PATH);
@@ -104,29 +110,31 @@ public class PycommonServer extends AbstractServer {
             log = LogBuilder.logBuilderFromStringArgs(
                     "Current working directory (after execution of django start script): ",
                     FileUtil.getCurrentWorkingDirectory()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             // int waitCounter = 0;
             // while(process.isAlive()) {
             // Thread.sleep(1000);
-            // LOG("Waiting kill script process runWithBashScript...");
+            // LOGGER.infoLevel("Waiting kill script process runWithBashScript...");
             // if(waitCounter == 5) {
             // process.destroy();
-            // LOG("Destroying runWithBashScript process...");
+            // LOGGER.infoLevel("Destroying runWithBashScript process...");
             // }
             // waitCounter++;
             // }
             // if(!process.isAlive()) {
-            // LOG("runWithBashScript process has stopped.");
+            // LOGGER.infoLevel("runWithBashScript process has stopped.");
             // }
         } catch (IOException e) {
-            LOG(LogLevel.ERROR, "Could not start process: " + processBuilder.toString());
+            LOGGER.logAtLevel(LogLevel.ERROR,
+                    "Could not start process: " + processBuilder.toString());
             log = LogBuilder.logBuilderFromStackTraceElementArray(e.getMessage(), e.getStackTrace())
                     .toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return false;
         }
         // catch (InterruptedException e) {
-        // LOG(LogLevel.ERROR, "Could not start process: " + processBuilder.toString());
+        // LOGGER.infoLevel(LogLevel.ERROR, "Could not start process: " +
+        // processBuilder.toString());
         // LogBuilder.logBuilderFromStackTraceElementArray(e.getMessage(),
         // e.getStackTrace()).error();
         // return false;
@@ -147,24 +155,25 @@ public class PycommonServer extends AbstractServer {
                 .append("print('Current working directory: ' + os.getcwd())\n")
                 .append("sys.path.append('" + PYCOMMON_DIR + "')\n")
                 .append("os.system('lsof -t -i tcp:" + PORT + " | xargs kill -9')" + "\n");
-        LOG(scriptBuilder.toString());
+        LOGGER.infoLevel(scriptBuilder.toString());
         interpreter.exec(scriptBuilder.toString());
         interpreter.close();
-        LOG(out.toString());
+        LOGGER.infoLevel(out.toString());
         return true;
     }
 
     private boolean onStopWithBashScript() {
         String log = LogBuilder.logBuilderFromStringArgs("PycommonServer::onStopWithBashScript()")
                 .toString();
-        LOG(log);
+        LOGGER.infoLevel(log);
         log = LogBuilder.logBuilderFromStringArgs(
                 "Current working directory (before execution of django stop script): ",
                 FileUtil.getCurrentWorkingDirectory()).toString();
-        LOG(log);
-        if (FileUtil.doesPathExist(DJANGO_STOP_PATH) == DOES_NOT_EXIST) {
-            LOG("Working Directory = " + System.getProperty("user.dir"));
-            LOG(LogLevel.ERROR, "Django bash script does not exist: " + DJANGO_STOP_PATH);
+        LOGGER.infoLevel(log);
+        if (FileUtil.doesPathExist(DJANGO_STOP_PATH) == ICommon.DOES_NOT_EXIST) {
+            LOGGER.infoLevel("Working Directory = " + System.getProperty("user.dir"));
+            LOGGER.logAtLevel(LogLevel.ERROR,
+                    "Django bash script does not exist: " + DJANGO_STOP_PATH);
             return false;
         }
         ProcessBuilder processBuilder = new ProcessBuilder(DJANGO_STOP_PATH);
@@ -174,38 +183,40 @@ public class PycommonServer extends AbstractServer {
             int waitCounter = 0;
             while (process.isAlive()) {
                 Thread.sleep(1000);
-                LOG("Waiting kill script process to stop...");
+                LOGGER.infoLevel("Waiting kill script process to stop...");
                 if (waitCounter == 5) {
                     process.destroy();
-                    LOG("Killing kill script process...");
+                    LOGGER.infoLevel("Killing kill script process...");
                 }
                 waitCounter++;
             }
             if (!process.isAlive()) {
-                LOG("Kill script process stopped.");
+                LOGGER.infoLevel("Kill script process stopped.");
             }
             log = LogBuilder.logBuilderFromStringArgs(
                     "Current working directory (after execution of django stop script): ",
                     FileUtil.getCurrentWorkingDirectory()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             log = LogBuilder.logBuilderFromStringArgs(
                     "Exit value: ",
                     String.valueOf(exitValue),
                     "OutputStream: \n",
                     process.getOutputStream().toString()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
         } catch (IOException e) {
-            LOG(LogLevel.ERROR, "Could not start process: ", processBuilder.toString());
+            LOGGER.logAtLevel(LogLevel.ERROR, "Could not start process: ",
+                    processBuilder.toString());
             log = LogBuilder.logBuilderFromStackTraceElementArray(
                     e.getMessage(),
                     e.getStackTrace()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return false;
         } catch (InterruptedException e) {
-            LOG(LogLevel.ERROR, "Could not start process: ", processBuilder.toString());
+            LOGGER.logAtLevel(LogLevel.ERROR, "Could not start process: ",
+                    processBuilder.toString());
             log = LogBuilder.logBuilderFromStackTraceElementArray(e.getMessage(), e.getStackTrace())
                     .toString();
-            LOG(LogLevel.ERROR, log);
+            LOGGER.logAtLevel(LogLevel.ERROR, log);
             return false;
         }
         return true;

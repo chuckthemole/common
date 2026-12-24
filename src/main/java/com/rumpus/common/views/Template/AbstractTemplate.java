@@ -1,5 +1,7 @@
 package com.rumpus.common.views.Template;
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Manager.AbstractCommonManager;
 import com.rumpus.common.Manager.IManageable;
 import com.rumpus.common.views.Component.AbstractComponent;
@@ -15,6 +17,8 @@ public abstract class AbstractTemplate extends AbstractCommonManager<String, Abs
         implements
             IManageable,
             ITemplate {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractTemplate.class);
 
     public static final String TEMPLATE_ASIDE = "aside";
     public static final String TEMPLATE_BREADCRUMB = "breadcrumb";
@@ -45,17 +49,18 @@ public abstract class AbstractTemplate extends AbstractCommonManager<String, Abs
         return new AbstractTemplate() {
             @Override
             public void addComponentsToMap() {
-                LOG("addComponentsToMap() called in createEmptyTemplate(), do nothing");
+                LOGGER.infoLevel(
+                        "addComponentsToMap() called in createEmptyTemplate(), do nothing");
             }
 
             @Override
             public void setComponents() {
-                LOG("setComponents() called in createEmptyTemplate(), do nothing");
+                LOGGER.infoLevel("setComponents() called in createEmptyTemplate(), do nothing");
             }
 
             @Override
             public AbstractHtmlObject setHead() {
-                LOG("setHead() called in createEmptyTemplate(), createing empty head");
+                LOGGER.infoLevel("setHead() called in createEmptyTemplate(), createing empty head");
                 return AbstractHtmlObject.createEmptyAbstractHtmlObject();
             }
 

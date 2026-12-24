@@ -1,7 +1,5 @@
 package com.rumpus.common.Serializer;
 
-import com.rumpus.common.AbstractCommonObject;
-
 /**
  * Interface for a serializer registry
  *
@@ -20,7 +18,8 @@ public interface ISerializerRegistry {
      * @param <OBJECT>
      *            The object type to serialize
      */
-    public <OBJECT extends AbstractCommonObject> void registerSerializer(Class<OBJECT> clazz,
+    public <OBJECT> void registerSerializer(
+            Class<OBJECT> clazz,
             ICommonSerializer<OBJECT> serializer);
 
     /**
@@ -32,6 +31,6 @@ public interface ISerializerRegistry {
      *            The object type to serialize
      * @return The serializer for the class
      */
-    public <OBJECT extends AbstractCommonObject> ICommonSerializer<OBJECT> getSerializer(
+    public <OBJECT> ICommonSerializer<OBJECT> getSerializer(
             Class<OBJECT> clazz);
 }

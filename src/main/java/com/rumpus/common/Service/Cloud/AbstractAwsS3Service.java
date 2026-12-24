@@ -2,8 +2,6 @@ package com.rumpus.common.Service.Cloud;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.rumpus.common.AbstractCommonObject;
-
 import io.awspring.cloud.s3.S3Template;
 
 /**
@@ -14,7 +12,7 @@ import io.awspring.cloud.s3.S3Template;
  * Maybe a Cloud Dao object? Maybe rework MODEL so that it can take cloud
  * objects. This needs to be thought on more. - chuck 2024/7/5
  */
-public class AbstractAwsS3Service extends AbstractCommonObject {
+public class AbstractAwsS3Service {
 
     // @Autowired S3Client s3Client;
     @Autowired

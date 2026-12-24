@@ -1,5 +1,6 @@
 package com.rumpus.common.views;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.ITableBuilder;
 import com.rumpus.common.Manager.AbstractCommonManager;
 import com.rumpus.common.User.AbstractCommonUser;
@@ -41,48 +42,48 @@ public abstract class AbstractViews extends AbstractCommonManager<String, Abstra
         initBody();
         initUserTable();
         initResourceManager();
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     /**
      * Init footer
      *
-     * @return SUCCESS if successful, otherwise FAILURE
+     * @return ICommon.SUCCESS if successful, otherwise FAILURE
      */
     abstract protected int initFooter();
 
     /**
      * Init header
      *
-     * @return SUCCESS if successful, otherwise FAILURE
+     * @return ICommon.SUCCESS if successful, otherwise FAILURE
      */
     abstract protected int initHeader();
 
     /**
      * Landing page body
      *
-     * @return SUCCESS if successful, otherwise FAILURE
+     * @return ICommon.SUCCESS if successful, otherwise FAILURE
      */
     abstract protected int initBody();
 
     /**
      * Init user table
      *
-     * @return SUCCESS if successful, otherwise FAILURE
+     * @return ICommon.SUCCESS if successful, otherwise FAILURE
      */
     abstract protected int initUserTable();
 
     /**
      * Init resource manager
      *
-     * @return SUCCESS if successful, otherwise FAILURE
+     * @return ICommon.SUCCESS if successful, otherwise FAILURE
      */
     abstract protected int initResourceManager();
 
     /**
      * Init templates for views
      *
-     * @return SUCCESS if successful, otherwise FAILURE
+     * @return ICommon.SUCCESS if successful, otherwise FAILURE
      * @see {@link AbstractTemplate}
      */
     abstract protected int initTemplates();
@@ -93,7 +94,7 @@ public abstract class AbstractViews extends AbstractCommonManager<String, Abstra
 
     public int setFooter(Footer footer) {
         this.footer = footer;
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     public Header getHeader() {
@@ -102,7 +103,7 @@ public abstract class AbstractViews extends AbstractCommonManager<String, Abstra
 
     public int setHeader(Header header) {
         this.header = header;
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     public AbstractHtmlObject getLandingPageBody() {
@@ -111,7 +112,7 @@ public abstract class AbstractViews extends AbstractCommonManager<String, Abstra
 
     public int setLandingPageBody(AbstractHtmlObject body) {
         this.landingPageBody = body;
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     public ITableBuilder getUserTable() {
@@ -120,7 +121,7 @@ public abstract class AbstractViews extends AbstractCommonManager<String, Abstra
 
     public int setUserTable(ITableBuilder table) {
         this.userTable = table;
-        return SUCCESS;
+        return ICommon.SUCCESS;
     }
 
     public List<Resource> getResources() {

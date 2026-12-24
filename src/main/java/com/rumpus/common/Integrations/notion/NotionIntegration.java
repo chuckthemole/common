@@ -6,6 +6,8 @@ import java.util.Map;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.rumpus.common.Integrations.AbstractIntegration;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 
 /**
@@ -22,6 +24,8 @@ import com.rumpus.common.Log.ICommonLogger.LogLevel;
  * </pre>
  */
 public class NotionIntegration extends AbstractIntegration {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(NotionIntegration.class);
 
     // ==============================
     // Constants (TODO: move to env vars later)
@@ -106,13 +110,11 @@ public class NotionIntegration extends AbstractIntegration {
             ObjectWriter writer = mapper.writerWithDefaultPrettyPrinter();
             String prettyJson = writer.writeValueAsString(json);
 
-            LOG(
-                    NotionIntegration.class,
+            LOGGER.logAtLevel(
                     LogLevel.DEBUG,
                     "createPage() -> Final JSON payload being sent to Notion:\n" + prettyJson);
         } catch (Exception e) {
-            LOG(
-                    NotionIntegration.class,
+            LOGGER.logAtLevel(
                     LogLevel.DEBUG,
                     "createPage() -> Failed to pretty-print JSON, raw body:\n" + wrappedBody);
         }
@@ -149,7 +151,7 @@ public class NotionIntegration extends AbstractIntegration {
             return finalObject.toString();
 
         } catch (Exception e) {
-            LOG("wrapWithDatabaseParent() -> ERROR wrapping payload:", e.getMessage());
+            LOGGER.infoLevel("wrapWithDatabaseParent() -> ERROR wrapping payload:", e.getMessage());
             // Fallback: minimal valid JSON if parsing fails
             return String.format("{\"parent\":{\"database_id\":\"%s\"},\"properties\":{}}",
                     databaseId);

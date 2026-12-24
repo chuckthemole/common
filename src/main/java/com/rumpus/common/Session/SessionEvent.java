@@ -4,9 +4,9 @@ import org.springframework.session.Session;
 import org.springframework.session.events.SessionCreatedEvent;
 import org.springframework.session.events.SessionDestroyedEvent;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.ICommon;
 
-public class SessionEvent extends AbstractCommonObject {
+public class SessionEvent {
 
     protected Created createdEvent;
     protected Destroyed destroyedEvent;
@@ -34,7 +34,7 @@ public class SessionEvent extends AbstractCommonObject {
             this.destroyedEvent = new Destroyed(source, session);
             this.isDestroyed = true;
         } else {
-            LOG("ERROR: can't destory what was not created.");
+            ICommon.LOG(SessionEvent.class, "ERROR: can't destory what was not created.");
         }
     }
 

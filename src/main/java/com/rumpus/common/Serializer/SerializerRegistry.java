@@ -1,6 +1,5 @@
 package com.rumpus.common.Serializer;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Manager.AbstractCommonManager;
 
 public class SerializerRegistry extends AbstractCommonManager<Class<?>, ICommonSerializer<?>>
@@ -16,14 +15,15 @@ public class SerializerRegistry extends AbstractCommonManager<Class<?>, ICommonS
     }
 
     @Override
-    public <OBJECT extends AbstractCommonObject> void registerSerializer(Class<OBJECT> clazz,
+    public <OBJECT> void registerSerializer(
+            Class<OBJECT> clazz,
             ICommonSerializer<OBJECT> serializer) {
         this.put(clazz, serializer);
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <OBJECT extends AbstractCommonObject> ICommonSerializer<OBJECT> getSerializer(
+    public <OBJECT> ICommonSerializer<OBJECT> getSerializer(
             Class<OBJECT> clazz) {
         return (ICommonSerializer<OBJECT>) this.get(clazz);
     }

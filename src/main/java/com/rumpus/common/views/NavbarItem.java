@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.rumpus.common.ICommon;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.util.FileUtil;
 import com.rumpus.common.util.Uri;
 
@@ -24,6 +26,8 @@ import com.rumpus.common.util.Uri;
  * </p>
  */
 public class NavbarItem extends AbstractView {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(NavbarItem.class);
 
     /** Display title or label for the item. */
     private String title;
@@ -115,15 +119,15 @@ public class NavbarItem extends AbstractView {
             return;
         }
 
-        if (FileUtil.doesPathExist(image) != SUCCESS) {
-            LOG_THIS("Image path does not exist: ", image);
+        if (FileUtil.doesPathExist(image) != ICommon.SUCCESS) {
+            LOGGER.infoLevel("Image path does not exist: ", image);
             if (!Uri.isValidURL(image, true)) {
-                LOG_THIS("Invalid URL: ", image);
+                LOGGER.infoLevel("Invalid URL: ", image);
             } else {
-                LOG_THIS("Valid http/https URL: ", image);
+                LOGGER.infoLevel("Valid http/https URL: ", image);
             }
         } else {
-            LOG_THIS("Image path exists: ", image);
+            LOGGER.infoLevel("Image path exists: ", image);
         }
     }
 
@@ -177,7 +181,7 @@ public class NavbarItem extends AbstractView {
                 ? image
                 : AbstractViews.DEFAULT_NAVBAR_BRAND;
 
-        LOG_THIS("Setting local brand image: ", resolvedImage);
+        LOGGER.infoLevel("Setting local brand image: ", resolvedImage);
         return new NavbarItem(title, href, active, null, ItemType.BRAND, null, resolvedImage, null);
     }
 
@@ -190,7 +194,7 @@ public class NavbarItem extends AbstractView {
                 ? image
                 : AbstractViews.DEFAULT_NAVBAR_BRAND;
 
-        LOG_THIS("Setting remote brand image: ", resolvedImage);
+        LOGGER.infoLevel("Setting remote brand image: ", resolvedImage);
         return new NavbarItem(title, href, active, null, ItemType.BRAND, null, resolvedImage, null);
     }
 
@@ -358,13 +362,5 @@ public class NavbarItem extends AbstractView {
                 && ((dropdown == null && other.dropdown == null)
                         || (dropdown != null && dropdown.equals(other.dropdown)))
                 && itemType == other.itemType;
-    }
-
-    // ------------------------------------------------------------------------
-    // Logging helper
-    // ------------------------------------------------------------------------
-
-    private static void LOG_THIS(String... args) {
-        ICommon.LOG(NavbarItem.class, args);
     }
 }

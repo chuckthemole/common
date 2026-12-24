@@ -8,13 +8,11 @@ import java.util.Set;
 import com.rumpus.common.util.Random;
 
 /**
- * {@link java.util.Set} of alphanumeric ids with a set length
+ * {@link Set} of alphanumeric ids with a set length
  *
  * TODO: may want numeric or other type of idSet in future.
  */
-public abstract class AbstractIdSet extends com.rumpus.common.AbstractCommonObject
-        implements
-            IIdSet {
+public abstract class AbstractIdSet implements IIdSet {
 
     private final int idLength;
     private Set<String> idSet;

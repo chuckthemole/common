@@ -7,7 +7,6 @@ import org.springframework.core.serializer.Deserializer;
 import org.springframework.core.serializer.Serializer;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Manager.IManageable;
 
 /**
@@ -16,7 +15,7 @@ import com.rumpus.common.Manager.IManageable;
  * @param <OBJECT>
  *            the object type to serialize
  */
-public interface ICommonSerializer<OBJECT extends AbstractCommonObject>
+public interface ICommonSerializer<OBJECT>
         extends
             Serializer<OBJECT>,
             Deserializer<OBJECT>,

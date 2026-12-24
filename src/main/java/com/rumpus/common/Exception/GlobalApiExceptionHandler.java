@@ -8,7 +8,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -23,20 +22,16 @@ import com.rumpus.common.Exception.DTO.ApiErrorResponse;
 /**
  * Global REST API exception handler.
  *
- * Centralizes exception handling across application controllers and
- * provides consistent, structured error responses.
+ * Centralizes exception handling across application controllers and provides
+ * consistent, structured error responses.
  *
- * Handles:
- * - Domain-specific user exceptions
- * - JSON parsing and deserialization errors
- * - Jakarta Bean Validation failures
- * - Unexpected application exceptions
+ * Handles: - Domain-specific user exceptions - JSON parsing and deserialization
+ * errors - Jakarta Bean Validation failures - Unexpected application exceptions
  */
 @RestControllerAdvice
 public class GlobalApiExceptionHandler {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(GlobalApiExceptionHandler.class);
+    private static final Logger logger = LoggerFactory.getLogger(GlobalApiExceptionHandler.class);
 
     /**
      * Builds a standardized API error response.

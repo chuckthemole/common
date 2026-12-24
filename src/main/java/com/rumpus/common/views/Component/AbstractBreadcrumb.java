@@ -1,10 +1,15 @@
 package com.rumpus.common.views.Component;
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.views.Html.AbstractHtmlObject;
 import com.rumpus.common.views.Html.Attribute;
 
 public abstract class AbstractBreadcrumb extends AbstractComponent {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractBreadcrumb.class);
 
     public static final String NAV_ATTRIBUTES = "NAV_ATTRIBUTES";
 
@@ -53,12 +58,12 @@ public abstract class AbstractBreadcrumb extends AbstractComponent {
         return new AbstractBreadcrumb("EMPTY_BREADCRUMB", "") {
             @Override
             public void setChildrenForComponent() {
-                LOG("setChildrenForComponent() called in createEmptyBreadcrumb()");
+                LOGGER.infoLevel("setChildrenForComponent() called in createEmptyBreadcrumb()");
             }
 
             @Override
             protected ComponentAttributeManager initComponentAttributeManager() {
-                LOG("init() called in createEmptyBreadcrumb()");
+                LOGGER.infoLevel("init() called in createEmptyBreadcrumb()");
                 return ComponentAttributeManager.create();
             }
         };
@@ -86,7 +91,8 @@ public abstract class AbstractBreadcrumb extends AbstractComponent {
                 htmlObject = AbstractBreadcrumbComponentPart.createBreadcrumbListItem("")
                         .addChild(crumbAndLinkHtmlObject);
             } else { // invalid crumbs
-                LOG(LogLevel.ERROR, "Invalid breadcrumb: ", crumbArray[crumbArrayIndex]);
+                LOGGER.logAtLevel(LogLevel.ERROR, "Invalid breadcrumb: ",
+                        crumbArray[crumbArrayIndex]);
                 continue;
             }
 

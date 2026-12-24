@@ -16,13 +16,13 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
-import com.rumpus.common.ICommon;
 import com.rumpus.common.Dao.User.IAuthorityDao;
 import com.rumpus.common.Dao.User.IUserAuthorityDao;
 import com.rumpus.common.Dao.User.IUserDao;
 import com.rumpus.common.Exception.User.UserAlreadyExistsException;
 import com.rumpus.common.Exception.User.UserCreationException;
-import com.rumpus.common.Log.ICommonLogger.LogLevel;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Service.AbstractService;
 import com.rumpus.common.User.AbstractCommonUser;
 import com.rumpus.common.User.AbstractCommonUserCollection;
@@ -45,6 +45,9 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
             AbstractService<USER, UUID>
         implements
             IUserService<USER, USER_META> {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractUserService.class);
 
     protected IUserDao<USER, USER_META> userDao; // TODO: should this be private?
     protected IUserAuthorityDao userAuthorityDao; // TODO: should this be private?
@@ -73,13 +76,13 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        LOG_THIS("loadUserByUsername(username)");
+        LOGGER.infoLevel("loadUserByUsername(username)");
         return this.userSecurityService.loadUserByUsername(username);
     }
 
     @Override
     public USER getByUsername(String username) {
-        LOG_THIS("getByUsername(username)");
+        LOGGER.infoLevel("getByUsername(username)");
 
         USER user = this.userDao.getByUsername(username).orElseThrow(
                 () -> new UsernameNotFoundException("User not found: " + username));
@@ -101,16 +104,16 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
             Sort sort,
             SortDirection direction) {
 
-        LOG_THIS("AbstractUserService::getAllUsers(sort, direction)");
-        LOG_THIS("Raw sort param: " + sort);
-        LOG_THIS("Raw direction param: " + direction);
+        LOGGER.infoLevel("AbstractUserService::getAllUsers(sort, direction)");
+        LOGGER.infoLevel("Raw sort param: " + sort);
+        LOGGER.infoLevel("Raw direction param: " + direction);
 
         List<USER> users = getAll();
 
-        LOG_THIS("Total users fetched: " + users.size());
+        LOGGER.infoLevel("Total users fetched: " + users.size());
 
         if (users.isEmpty()) {
-            LOG_THIS("[WARN] No users found in database/service");
+            LOGGER.infoLevel("[WARN] No users found in database/service");
             return users;
         }
 
@@ -124,7 +127,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
     @Override
     public USER createUser(CreateUserRequest request) {
 
-        LOG_THIS("UserService::createUser()");
+        LOGGER.infoLevel("UserService::createUser()");
 
         if (request == null) {
             throw new UserCreationException("Request cannot be null");
@@ -154,7 +157,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
     @Override
     public USER createUser(USER user) {
 
-        LOG_THIS("UserService::createUser(USER)");
+        LOGGER.infoLevel("UserService::createUser(USER)");
 
         if (user == null) {
             throw new UserCreationException("User cannot be null");
@@ -190,7 +193,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
 
     @Override
     public USER update(UUID id, USER updatedUser) {
-        LOG("update()");
+        LOGGER.infoLevel("update()");
         final USER user = this.getById(id);
         final String username = user.getUsername();
         if (this.userSecurityService.userExists(username)
@@ -311,7 +314,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
         try {
             request.login(username, password);
         } catch (ServletException exception) {
-            LOG_THIS("Unable to authenticate user: " + username);
+            LOGGER.infoLevel("Unable to authenticate user: " + username);
 
             throw new AuthenticationServiceException(
                     "Unable to authenticate user: " + username,
@@ -434,7 +437,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
         }
 
         if (this.existsByUsername(username)) {
-            LOG_THIS("User already exists: " + username);
+            LOGGER.infoLevel("User already exists: " + username);
             throw new UserAlreadyExistsException(username);
         }
     }
@@ -445,19 +448,5 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
                         "User not found with ID: " + userId));
 
         return user.getUsername();
-    }
-
-    private static void LOG_THIS(String... args) {
-        ICommon.LOG(AbstractUserService.class, args);
-    }
-
-    private static void LOG_THIS(LogLevel level, String... args) {
-        ICommon.LOG(AbstractUserService.class, level, args);
-    }
-
-    @Override
-    public String toString() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'toString'");
     }
 }

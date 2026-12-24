@@ -8,7 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import com.rumpus.common.Controller.AbstractCommonRestController;
-import com.rumpus.common.Log.ICommonLogger.LogLevel;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Service.User.IUserService;
 import com.rumpus.common.Session.CommonSession;
 import com.rumpus.common.User.AbstractCommonUser;
@@ -34,6 +35,9 @@ abstract public class AbstractAdminUserRestController<
             AbstractCommonRestController
         implements
             IAdminUserController<USER, USER_META, USER_SERVICE, USER_TEMPLATE> {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractAdminUserRestController.class);
 
     /**
      * Provides access to the currently authenticated user.
@@ -85,7 +89,7 @@ abstract public class AbstractAdminUserRestController<
     public ResponseEntity<CommonSession> createUser(@Valid
     CreateUserRequest request,
             HttpServletRequest servletRequest) {
-        LOG_THIS("AbstractUserController::userSubmit()");
+        LOGGER.infoLevel("AbstractUserController::userSubmit()");
 
         USER user = this.userService.createUser(request);
 
@@ -121,7 +125,7 @@ abstract public class AbstractAdminUserRestController<
     @Override
     @Deprecated
     public ResponseEntity<Set<UserAuthority>> getUserRoles(UUID userId) {
-        LOG_THIS("AbstractAdminUserController::getUserRoles()");
+        LOGGER.infoLevel("AbstractAdminUserController::getUserRoles()");
         Set<UserAuthority> roles = this.userService.getUserRoles(userId);
         return ResponseEntity.ok(roles);
     }
@@ -133,7 +137,7 @@ abstract public class AbstractAdminUserRestController<
     @Deprecated
     public ResponseEntity<Void> addUserRole(UUID userId, @Valid
     CreateUserRoleRequest request) {
-        LOG_THIS("AbstractAdminUserController::addUserRole()");
+        LOGGER.infoLevel("AbstractAdminUserController::addUserRole()");
         this.userService.addUserRole(userId, request.getRole(), request.getGrantedBy(),
                 request.getExpiresAt());
         return ResponseEntity.ok().build();
@@ -145,7 +149,7 @@ abstract public class AbstractAdminUserRestController<
     @Override
     @Deprecated
     public ResponseEntity<Void> removeUserRole(UUID userId, String role) {
-        LOG_THIS("AbstractAdminUserController::removeUserRole()");
+        LOGGER.infoLevel("AbstractAdminUserController::removeUserRole()");
         this.userService.removeUserRole(
                 userId,
                 role,
@@ -158,13 +162,5 @@ abstract public class AbstractAdminUserRestController<
     public String toString() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'toString'");
-    }
-
-    private static void LOG_THIS(String... args) {
-        LOG(AbstractAdminUserRestController.class, args);
-    }
-
-    private static void LOG_THIS(LogLevel level, String... args) {
-        LOG(AbstractAdminUserRestController.class, level, args);
     }
 }

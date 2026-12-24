@@ -1,5 +1,6 @@
 package com.rumpus.common.Log;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
 import com.rumpus.common.Log.application.JavaLogger;
 import com.rumpus.common.Manager.AbstractCommonManager;
@@ -40,7 +41,7 @@ public class CommonLoggerManager extends AbstractCommonManager<String, ICommonLo
                 "This logger manager already contains the key: '",
                 key,
                 "'. Skipping put() and returning value.").toString();
-        LOG(log);
+        ICommon.LOG(CommonLoggerManager.class, log);
         return this.get(key);
     }
 

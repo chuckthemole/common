@@ -1,7 +1,9 @@
 package com.rumpus.common.Server;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.Manager.IManageable;
 import com.rumpus.common.util.FileUtil;
@@ -14,7 +16,9 @@ import com.rumpus.common.util.ServerUtil;
  * AbstractServer
  *
  */
-abstract public class AbstractServer extends AbstractCommonObject implements IManageable, Runnable {
+abstract public class AbstractServer implements IManageable, Runnable {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractServer.class);
 
     protected String serverName;
     protected boolean isRunning;
@@ -43,13 +47,14 @@ abstract public class AbstractServer extends AbstractCommonObject implements IMa
     @Override
     public void run() {
         String log = LogBuilder.logBuilderFromStringArgs("AbstractServer::run()").toString();
-        LOG(log);
+        LOGGER.infoLevel(log);
         if (!this.isRunning) {
             log = LogBuilder.logBuilderFromStringArgs("Starting server: ", this.serverName)
                     .toString();
-            LOG(log);
-            if (DOES_NOT_EXIST == FileUtil.doesPathExist(this.directory)) {
-                LOG(LogLevel.ERROR, "Server directory does not exist: ", this.directory);
+            LOGGER.infoLevel(log);
+            if (ICommon.DOES_NOT_EXIST == FileUtil.doesPathExist(this.directory)) {
+                LOGGER.logAtLevel(LogLevel.ERROR, "Server directory does not exist: ",
+                        this.directory);
             }
             if (ServerUtil.isPortAvailable(port)) {
                 log = LogBuilder.logBuilderFromStringArgs(
@@ -57,7 +62,7 @@ abstract public class AbstractServer extends AbstractCommonObject implements IMa
                         "Port is available: ",
                         this.port,
                         "\nRunning server.").toString();
-                LOG(log);
+                LOGGER.infoLevel(log);
                 this.isRunning = this.runner();
             } else {
                 log = LogBuilder.logBuilderFromStringArgs(
@@ -65,32 +70,32 @@ abstract public class AbstractServer extends AbstractCommonObject implements IMa
                         this.port,
                         "\nSetting isRunning to true because the port is unavailable, meaning this server must be running.")
                         .toString();
-                LOG(log);
+                LOGGER.infoLevel(log);
                 this.isRunning = true;
             }
             if (this.isRunning) {
                 log = LogBuilder.logBuilderFromStringArgs("Started server:\n", this.toString())
                         .toString();
-                LOG(log);
+                LOGGER.infoLevel(log);
             }
             while (this.isRunning) {
                 try {
                     log = LogBuilder.logBuilderFromStringArgs(this.serverName,
                             " is running. Sleeping for 2 seconds.").toString();
-                    LOG(log);
+                    LOGGER.infoLevel(log);
                     Thread.sleep(2000);
                 } catch (InterruptedException e) {
                     log = LogBuilder
                             .logBuilderFromStackTraceElementArray(e.getMessage(), e.getStackTrace())
                             .toString();
-                    LOG(LogLevel.ERROR, log);
+                    LOGGER.logAtLevel(LogLevel.ERROR, log);
                 }
             }
             this.onStop();
         } else {
             log = LogBuilder.logBuilderFromStringArgs(this.serverName,
                     " is already running. No need to start again.").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
         }
     }
 
@@ -117,7 +122,7 @@ abstract public class AbstractServer extends AbstractCommonObject implements IMa
         String log = LogBuilder.logBuilderFromStringArgs(
                 "AbstractServer::stop()\n",
                 "Attempting to stop server:\n", this.toString()).toString();
-        LOG(log);
+        LOGGER.infoLevel(log);
 
         if (this.isRunning) {
             this.isRunning = false;
@@ -125,13 +130,13 @@ abstract public class AbstractServer extends AbstractCommonObject implements IMa
                     .logBuilderFromStringArgs("Success stopping server with name: ",
                             this.serverName)
                     .toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return true;
         }
 
         log = LogBuilder.logBuilderFromStringArgs(this.serverName,
                 " is already stopped. No need to stop again.").toString();
-        LOG(log);
+        LOGGER.infoLevel(log);
 
         return false;
     }

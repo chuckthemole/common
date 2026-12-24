@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.ICommon;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -16,8 +16,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.io.InputStreamReader;
 
-abstract public class AbstractCommonSerializer<
-        OBJECT extends AbstractCommonObject> extends AbstractCommonObject
+abstract public class AbstractCommonSerializer<OBJECT>
         implements
             ICommonSerializer<OBJECT> {
 
@@ -92,7 +91,7 @@ abstract public class AbstractCommonSerializer<
      *****************************************************************************/
     @Override
     public void serialize(OBJECT object, OutputStream outputStream) throws IOException {
-        LOG("AbstractCommonSerializer::serialize()");
+        ICommon.LOG(AbstractCommonSerializer.class, "AbstractCommonSerializer::serialize()");
         if (this.serializationType == SerializationType.JSON) {
             this.serializeJson(object, outputStream);
         } else {

@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap; // TODO: maybe look into using LinkedHashMap instead of TreeMap. It has a lookup time of O(1) vs O(log n) for TreeMap - chuck
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.util.StringUtil;
 import com.rumpus.common.views.Html.AbstractHtmlObject;
@@ -15,6 +17,8 @@ import com.rumpus.common.views.Html.AbstractHtmlObject;
  * setChildrenForComponent method.
  */
 public abstract class AbstractAside extends AbstractComponent {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractAside.class);
 
     public static final String TITLE_ATTRIBUTES = "title-html-tag-attributes";
     public static final String ITEMS_ATTRIBUTES = "items-html-tag-attributes";
@@ -71,12 +75,13 @@ public abstract class AbstractAside extends AbstractComponent {
         return new AbstractAside("EMPTY_ASIDE_COMPONENT_NAME", "") {
             @Override
             public void setChildrenForComponent() {
-                LOG("setChildrenForComponent() called in createEmptyAbstractHtmlObject()");
+                LOGGER.infoLevel(
+                        "setChildrenForComponent() called in createEmptyAbstractHtmlObject()");
             }
 
             @Override
             protected ComponentAttributeManager initComponentAttributeManager() {
-                LOG("init() called in createEmptyAbstractHtmlObject()");
+                LOGGER.infoLevel("init() called in createEmptyAbstractHtmlObject()");
                 return ComponentAttributeManager.create();
             }
         };
@@ -100,7 +105,7 @@ public abstract class AbstractAside extends AbstractComponent {
 
             @Override
             protected ComponentAttributeManager initComponentAttributeManager() {
-                LOG("init() called in createSubAside()");
+                LOGGER.infoLevel("init() called in createSubAside()");
                 return ComponentAttributeManager.create();
             }
         };
@@ -168,7 +173,7 @@ public abstract class AbstractAside extends AbstractComponent {
                                 listItemComponentPartId);
                         menuListHtmlObject.addChild(listItem);
                     } else {
-                        LOG(LogLevel.ERROR, "Item is null or empty. Item: " + item);
+                        LOGGER.logAtLevel(LogLevel.ERROR, "Item is null or empty. Item: " + item);
                     }
                 }
 
@@ -181,7 +186,8 @@ public abstract class AbstractAside extends AbstractComponent {
                                                    // maybe? keeping track of ids in
                                                    // AbstractHtmlObject?
             } else {
-                LOG(LogLevel.ERROR, "Title key is null or empty. Title key: " + titleKey);
+                LOGGER.logAtLevel(LogLevel.ERROR,
+                        "Title key is null or empty. Title key: " + titleKey);
             }
         });
 

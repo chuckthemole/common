@@ -28,16 +28,18 @@ import org.springframework.stereotype.Controller;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Forum.ForumThreadManager;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 
 import jakarta.annotation.PostConstruct;
 
 // Comprehensive Common Library Loading Diagnostics
-public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { // TODO: should we
-                                                                              // just do implements
-                                                                              // ICommon?
+public class AbstractLibraryLoadingDiagnostics {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractLibraryLoadingDiagnostics.class);
 
     private final String LIBRARY_PACKAGE = "com.rumpus.common"; // Replace with your actual package
     private final String LIBRARY_ARTIFACT_NAME = "your-common-library"; // Replace with your
@@ -46,33 +48,32 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
 
     @EventListener
     public void onApplicationStarting(ApplicationStartingEvent event) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
-                "=== APPLICATION STARTING - Full Library Check ===");
+        LOGGER.infoLevel("=== APPLICATION STARTING - Full Library Check ===");
         performCompleteLibraryCheck("ApplicationStarting");
     }
 
     @EventListener
     public void onApplicationEnvironmentPrepared(ApplicationEnvironmentPreparedEvent event) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "=== ENVIRONMENT PREPARED - Full Library Check ===");
         performCompleteLibraryCheck("EnvironmentPrepared");
     }
 
     @EventListener
     public void onApplicationStarted(ApplicationStartedEvent event) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "=== APPLICATION STARTED - Full Library Check ===");
         performCompleteLibraryCheck("ApplicationStarted");
     }
 
     @PostConstruct
     public void onPostConstruct() {
-        LOG(AbstractLibraryLoadingDiagnostics.class, "=== POST CONSTRUCT - Full Library Check ===");
+        LOGGER.infoLevel("=== POST CONSTRUCT - Full Library Check ===");
         performCompleteLibraryCheck("PostConstruct");
     }
 
     private void performCompleteLibraryCheck(String phase) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "=================== COMPLETE LIBRARY CHECK - {} ===================", phase);
 
         // 1. Check JAR presence and version
@@ -93,13 +94,13 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
         // 6. Validate library initialization
         validateLibraryInitialization(phase);
 
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "=================== END LIBRARY CHECK - {} ===================",
                 phase);
     }
 
     private void checkJarPresenceAndVersion(String phase) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "--- JAR Presence & Version Check (Phase: {}) ---", phase);
 
         String classpath = System.getProperty("java.class.path");
@@ -110,15 +111,15 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
                 .collect(Collectors.toList());
 
         if (libraryJars.isEmpty()) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "✗ NO library JARs found in classpath (Phase: {})", phase);
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR, "  Full classpath: {}",
+            LOGGER.logAtLevel(LogLevel.ERROR, "  Full classpath: {}",
                     classpath);
         } else {
-            LOG(AbstractLibraryLoadingDiagnostics.class, "✓ Found {} library JAR(s) (Phase: {}):",
+            LOGGER.infoLevel("✓ Found {} library JAR(s) (Phase: {}):",
                     String.valueOf(libraryJars.size()), phase);
             libraryJars.forEach(jar -> {
-                LOG(AbstractLibraryLoadingDiagnostics.class, "  - {}", jar);
+                LOGGER.infoLevel("  - {}", jar);
                 checkJarContents(jar, phase);
             });
         }
@@ -134,7 +135,7 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
                                     .startsWith(LIBRARY_PACKAGE.replace(".", "/")))
                             .count();
 
-                    LOG(AbstractLibraryLoadingDiagnostics.class,
+                    LOGGER.infoLevel(
                             "    JAR contains {} library classes",
                             String.valueOf(classCount));
 
@@ -144,20 +145,20 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
                         Attributes attrs = manifest.getMainAttributes();
                         String version = attrs.getValue("Implementation-Version");
                         String title = attrs.getValue("Implementation-Title");
-                        LOG(AbstractLibraryLoadingDiagnostics.class,
+                        LOGGER.infoLevel(
                                 "    JAR Version: {}, Title: {}", version, title);
                     }
                 }
             }
         } catch (IOException e) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.WARN,
+            LOGGER.logAtLevel(LogLevel.WARN,
                     "    Could not inspect JAR contents: {}",
                     e.getMessage());
         }
     }
 
     private void checkAllLibraryClasses(String phase) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "--- All Library Classes Check (Phase: {}) ---",
                 phase);
 
@@ -166,11 +167,11 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
             Set<String> libraryClasses = scanForLibraryClasses();
 
             if (libraryClasses.isEmpty()) {
-                LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR,
+                LOGGER.logAtLevel(LogLevel.ERROR,
                         "✗ No library classes found in package: {} (Phase: {})", LIBRARY_PACKAGE,
                         phase);
             } else {
-                LOG(AbstractLibraryLoadingDiagnostics.class,
+                LOGGER.infoLevel(
                         "✓ Found {} library classes (Phase: {})",
                         String.valueOf(libraryClasses.size()), phase);
 
@@ -180,30 +181,30 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
                 for (String className : libraryClasses) {
                     try {
                         Class<?> clazz = Class.forName(className);
-                        LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.DEBUG,
+                        LOGGER.logAtLevel(LogLevel.DEBUG,
                                 "  ✓ Loaded: {} (ClassLoader: {})",
                                 className, clazz.getClassLoader().toString());
                         loadedCount++;
                     } catch (ClassNotFoundException | NoClassDefFoundError e) {
-                        LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR,
+                        LOGGER.logAtLevel(LogLevel.ERROR,
                                 "  ✗ Failed to load: {} - {}",
                                 className, e.getMessage());
                         failedCount++;
                     }
                 }
 
-                LOG(AbstractLibraryLoadingDiagnostics.class,
+                LOGGER.infoLevel(
                         "Class loading summary (Phase: {}): {} loaded, {} failed",
                         phase, String.valueOf(loadedCount), String.valueOf(failedCount));
 
                 if (failedCount > 0) {
-                    LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR,
+                    LOGGER.logAtLevel(LogLevel.ERROR,
                             "✗ Some library classes failed to load! This indicates a serious issue.");
                 }
             }
 
         } catch (Exception e) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "✗ Error scanning for library classes (Phase: {}): {}", phase, e.getMessage());
         }
     }
@@ -217,7 +218,7 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
 
         while (resources.hasMoreElements()) {
             URL resource = resources.nextElement();
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.DEBUG, "Scanning resource: {}",
+            LOGGER.logAtLevel(LogLevel.DEBUG, "Scanning resource: {}",
                     resource.toString());
 
             if (resource.getProtocol().equals("jar")) {
@@ -265,7 +266,7 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
     }
 
     private void checkLibraryResources(String phase) {
-        LOG(AbstractLibraryLoadingDiagnostics.class, "--- Library Resources Check (Phase: {}) ---",
+        LOGGER.infoLevel("--- Library Resources Check (Phase: {}) ---",
                 phase);
 
         String[] commonResourcePaths = {
@@ -284,19 +285,19 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
                 List<URL> resourceList = Collections.list(resources);
 
                 if (!resourceList.isEmpty()) {
-                    LOG(AbstractLibraryLoadingDiagnostics.class, "  ✓ Found {} instance(s) of {}",
+                    LOGGER.infoLevel("  ✓ Found {} instance(s) of {}",
                             String.valueOf(resourceList.size()),
                             resourcePath);
                     resourceList.forEach(
-                            url -> LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.DEBUG,
+                            url -> LOGGER.logAtLevel(LogLevel.DEBUG,
                                     "    - {}",
                                     url.toString()));
                 } else {
-                    LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.DEBUG, "  - No {} found",
+                    LOGGER.logAtLevel(LogLevel.DEBUG, "  - No {} found",
                             resourcePath);
                 }
             } catch (IOException e) {
-                LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.WARN,
+                LOGGER.logAtLevel(LogLevel.WARN,
                         "  ! Error checking {}: {}", resourcePath,
                         e.getMessage());
             }
@@ -304,7 +305,7 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
     }
 
     private void checkDependencyMetadata(String phase) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "--- Dependency Metadata Check (Phase: {}) ---",
                 phase);
 
@@ -331,7 +332,7 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
             if (is != null) {
                 Properties props = new Properties();
                 props.load(is);
-                LOG(AbstractLibraryLoadingDiagnostics.class, "  ✓ Found {}: {} properties",
+                LOGGER.infoLevel("  ✓ Found {}: {} properties",
                         description,
                         String.valueOf(props.size()));
 
@@ -340,32 +341,32 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
                         .filter(entry -> entry.getKey().toString().contains("version") ||
                                 entry.getKey().toString().contains("name") ||
                                 entry.getKey().toString().contains("artifact"))
-                        .forEach(entry -> LOG(AbstractLibraryLoadingDiagnostics.class,
+                        .forEach(entry -> LOGGER.infoLevel(
                                 "    - {}: {}",
                                 entry.getKey().toString(),
                                 entry.getValue().toString()));
 
                 is.close();
             } else {
-                LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.DEBUG, "  - No {} found",
+                LOGGER.logAtLevel(LogLevel.DEBUG, "  - No {} found",
                         description);
             }
         } catch (IOException e) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.WARN, "  ! Error reading {}: {}",
+            LOGGER.logAtLevel(LogLevel.WARN, "  ! Error reading {}: {}",
                     description,
                     e.getMessage());
         }
     }
 
     private void checkClassLoaderHierarchy(String phase) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "--- ClassLoader Hierarchy Check (Phase: {}) ---", phase);
 
         ClassLoader cl = Thread.currentThread().getContextClassLoader();
         int level = 0;
 
         while (cl != null) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, "  Level {}: {} ({})",
+            LOGGER.infoLevel("  Level {}: {} ({})",
                     String.valueOf(level),
                     cl.getClass().getSimpleName(),
                     cl.toString());
@@ -374,12 +375,12 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
             try {
                 URL resource = cl.getResource(LIBRARY_PACKAGE.replace(".", "/"));
                 if (resource != null) {
-                    LOG(AbstractLibraryLoadingDiagnostics.class,
+                    LOGGER.infoLevel(
                             "    ✓ Can see library package at: {}",
                             resource.toString());
                 }
             } catch (Exception e) {
-                LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.DEBUG,
+                LOGGER.logAtLevel(LogLevel.DEBUG,
                         "    - Cannot access library package: {}",
                         e.getMessage());
             }
@@ -388,7 +389,7 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
             level++;
 
             if (level > 10) { // Prevent infinite loops
-                LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.WARN,
+                LOGGER.logAtLevel(LogLevel.WARN,
                         "    ... (stopping at level 10 to prevent infinite loop)");
                 break;
             }
@@ -396,7 +397,7 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
     }
 
     private void validateLibraryInitialization(String phase) {
-        LOG(AbstractLibraryLoadingDiagnostics.class,
+        LOGGER.infoLevel(
                 "--- Library Initialization Validation (Phase: {}) ---", phase);
 
         try {
@@ -410,7 +411,7 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
             testInstanceCreation(phase);
 
         } catch (Exception e) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "✗ Library initialization validation failed (Phase: {}): {}", phase,
                     e.getMessage());
         }
@@ -426,14 +427,14 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
             Object value = field.get(null);
 
             if (value != null) {
-                LOG(AbstractLibraryLoadingDiagnostics.class,
+                LOGGER.infoLevel(
                         "  ✓ IRumpus.rumpusForumThreads is initialized (Phase: {})", phase);
             } else {
-                LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.WARN,
+                LOGGER.logAtLevel(LogLevel.WARN,
                         "  ! IRumpus.rumpusForumThreads is null (Phase: {})", phase);
             }
         } catch (Exception e) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "  ✗ Cannot check IRumpus static fields (Phase: {}): {}", phase,
                     e.getMessage());
         }
@@ -459,12 +460,12 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
                     })
                     .sum();
 
-            LOG(AbstractLibraryLoadingDiagnostics.class,
+            LOGGER.infoLevel(
                     "  Found {} Spring component classes in library (Phase: {})",
                     String.valueOf(componentCount), phase);
 
         } catch (Exception e) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.WARN,
+            LOGGER.logAtLevel(LogLevel.WARN,
                     "  Could not scan for Spring components (Phase: {}): {}", phase,
                     e.getMessage());
         }
@@ -475,11 +476,11 @@ public class AbstractLibraryLoadingDiagnostics extends AbstractCommonObject { //
         try {
             // Example - replace with your actual classes
             ForumThreadManager manager = ForumThreadManager.create();
-            LOG(AbstractLibraryLoadingDiagnostics.class,
+            LOGGER.infoLevel(
                     "  ✓ Can create ForumThreadManager instances (Phase: {})",
                     phase);
         } catch (Exception e) {
-            LOG(AbstractLibraryLoadingDiagnostics.class, LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "  ✗ Cannot create ForumThreadManager instances (Phase: {}): {}", phase,
                     e.getMessage());
         }

@@ -1,11 +1,9 @@
 package com.rumpus.common.Cache;
 
-import com.rumpus.common.AbstractCommonObject;
-
 /**
  * CacheElement is a container for a key-value pair to be stored in a cache.
  */
-public class CacheElement<KEY, VALUE> extends AbstractCommonObject {
+public class CacheElement<KEY, VALUE> {
 
     private KEY key;
     private VALUE value;

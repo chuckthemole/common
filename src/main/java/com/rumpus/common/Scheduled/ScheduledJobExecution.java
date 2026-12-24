@@ -14,9 +14,7 @@ import com.rumpus.common.Model.IModelIdManager;
  *
  * Each execution has its own lifecycle:
  *
- * RUNNING -> SUCCESS
- * RUNNING -> FAILED
- * SKIPPED
+ * RUNNING -> SUCCESS RUNNING -> FAILED SKIPPED
  */
 public class ScheduledJobExecution extends AbstractModel<ScheduledJobExecution, UUID> {
 
@@ -25,10 +23,7 @@ public class ScheduledJobExecution extends AbstractModel<ScheduledJobExecution, 
     // =========================================================================
 
     public enum Status {
-        RUNNING,
-        SUCCESS,
-        FAILED,
-        SKIPPED
+        RUNNING, SUCCESS, FAILED, SKIPPED
     }
 
     // =========================================================================
@@ -104,8 +99,8 @@ public class ScheduledJobExecution extends AbstractModel<ScheduledJobExecution, 
     /**
      * Marks this execution as skipped.
      *
-     * Used when an execution is prevented from starting,
-     * such as when concurrent execution is disabled.
+     * Used when an execution is prevented from starting, such as when concurrent
+     * execution is disabled.
      */
     public void markSkipped(String reason) {
         if (status != Status.RUNNING) {

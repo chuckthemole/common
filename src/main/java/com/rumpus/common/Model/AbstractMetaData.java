@@ -1,8 +1,10 @@
 package com.rumpus.common.Model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Serializer.AbstractCommonSerializer;
 
 import java.io.ObjectInputStream;
@@ -28,7 +30,9 @@ public abstract class AbstractMetaData<META extends AbstractMetaData<META>> exte
         implements
             Serializable {
 
-    private static final long serialVersionUID = META_DATA_UID;
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractMetaData.class);
+
+    private static final long serialVersionUID = ICommon.META_DATA_UID;
 
     transient public static final String USER_CREATION_DATE_TIME = "user_creation_datetime";
     transient protected static final String NAME_KEY = "name";
@@ -90,7 +94,7 @@ public abstract class AbstractMetaData<META extends AbstractMetaData<META>> exte
         try {
             creationTimeLong = Long.valueOf(this.creationTime);
         } catch (NumberFormatException e) {
-            LOG("Creation time is not a number: ", this.creationTime);
+            LOGGER.infoLevel("Creation time is not a number: ", this.creationTime);
             return "Invalid creation time";
         }
         return LocalDateTime.ofInstant(
@@ -102,13 +106,13 @@ public abstract class AbstractMetaData<META extends AbstractMetaData<META>> exte
     // overriding these serializer methods here. right now just using defaults but
     // can customize
     protected void writeObject(ObjectOutputStream out) throws java.io.IOException {
-        LOG("AbstractMetaData::writeObject()");
+        LOGGER.infoLevel("AbstractMetaData::writeObject()");
         out.defaultWriteObject();
     }
 
     protected void readObject(ObjectInputStream in)
             throws java.io.IOException, ClassNotFoundException {
-        LOG("AbstractMetaData::readObject()");
+        LOGGER.infoLevel("AbstractMetaData::readObject()");
         in.defaultReadObject();
     }
 
@@ -135,7 +139,7 @@ public abstract class AbstractMetaData<META extends AbstractMetaData<META>> exte
                     " : ",
                     String.valueOf(otherAttributeMap.size()),
                     " )").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             isEqual = false;
         } else {
             for (java.util.Map.Entry<String, Object> entrySet : thisAttributeMap.entrySet()) {
@@ -146,7 +150,7 @@ public abstract class AbstractMetaData<META extends AbstractMetaData<META>> exte
                             "Meta data not equal: doesn't contain key ( ",
                             key,
                             " )").toString();
-                    LOG(log);
+                    LOGGER.infoLevel(log);
                     isEqual = false;
                 } else {
                     if (!value.equals(otherAttributeMap.get(key))) {
@@ -156,7 +160,7 @@ public abstract class AbstractMetaData<META extends AbstractMetaData<META>> exte
                                 " : ",
                                 otherAttributeMap.get(key).toString(),
                                 " )").toString();
-                        LOG(log);
+                        LOGGER.infoLevel(log);
                         isEqual = false;
                     }
                 }

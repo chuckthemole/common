@@ -1,7 +1,10 @@
 package com.rumpus.common.User;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.CommonStringBuilder;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Model.AbstractModel;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,6 +27,9 @@ public abstract class AbstractCommonUser<USER extends AbstractCommonUser<USER, U
         USER_META extends AbstractCommonUserMetaData<USER_META>>
         extends
             AbstractModel<USER, UUID> {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractCommonUser.class);
 
     /**
      * The user email
@@ -121,7 +127,7 @@ public abstract class AbstractCommonUser<USER extends AbstractCommonUser<USER, U
             return false;
         }
 
-        @SuppressWarnings(UNCHECKED)
+        @SuppressWarnings(ICommon.UNCHECKED)
         AbstractCommonUser<USER, USER_META> user = (AbstractCommonUser<USER, USER_META>) o;
 
         boolean flag = true;
@@ -131,7 +137,7 @@ public abstract class AbstractCommonUser<USER extends AbstractCommonUser<USER, U
                     this.getUsername(),
                     "\nUser 2: ",
                     user.getUsername());
-            LOG(log.toString());
+            LOGGER.infoLevel(log.toString());
             flag = false;
         }
         if (!this.getId().equals(user.getId())) {
@@ -140,7 +146,7 @@ public abstract class AbstractCommonUser<USER extends AbstractCommonUser<USER, U
                     this.getId().toString(),
                     "\nUser 2: ",
                     user.getId().toString());
-            LOG(log.toString());
+            LOGGER.infoLevel(log.toString());
             flag = false;
         }
         // TODO need to do some work with passwords. come back to this later for
@@ -158,7 +164,7 @@ public abstract class AbstractCommonUser<USER extends AbstractCommonUser<USER, U
                     this.getEmail(),
                     "\nUser 2: ",
                     user.getEmail());
-            LOG(log.toString());
+            LOGGER.infoLevel(log.toString());
             flag = false;
         }
         if (!this.userDetailsIsEqual(user)) {
@@ -168,7 +174,7 @@ public abstract class AbstractCommonUser<USER extends AbstractCommonUser<USER, U
                     this.getUserDetails().toString(),
                     "\nUser 2: ",
                     user.getUserDetails().toString());
-            LOG(log.toString());
+            LOGGER.infoLevel(log.toString());
             flag = false;
         }
         return flag;

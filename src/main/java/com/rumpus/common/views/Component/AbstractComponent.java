@@ -1,8 +1,12 @@
 package com.rumpus.common.views.Component;
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.views.Html.AbstractHtmlObject;
 
 public abstract class AbstractComponent extends AbstractHtmlObject {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractComponent.class);
 
     // TODO: look into moving these delims to AbstractHtmlObject. Should they be
     // there instead of here? Maybe can use them at a highter level?
@@ -128,13 +132,13 @@ public abstract class AbstractComponent extends AbstractHtmlObject {
 
             @Override
             protected ComponentAttributeManager initComponentAttributeManager() {
-                LOG("init() called in createEmptyComponent()");
+                LOGGER.infoLevel("init() called in createEmptyComponent()");
                 return ComponentAttributeManager.create();
             }
 
             @Override
             public void setChildrenForComponent() {
-                LOG("setChildrenForComponent() called in createEmptyComponent()");
+                LOGGER.infoLevel("setChildrenForComponent() called in createEmptyComponent()");
             }
         };
     }
@@ -153,7 +157,8 @@ public abstract class AbstractComponent extends AbstractHtmlObject {
      * </pre>
      */
     private void registerComponent() {
-        LOG("registerComponent() called in AbstractComponent: '" + this.componentName + "'");
+        LOGGER.infoLevel(
+                "registerComponent() called in AbstractComponent: '" + this.componentName + "'");
         this.componentPartManager.registerComponent(this.componentName);
     }
 

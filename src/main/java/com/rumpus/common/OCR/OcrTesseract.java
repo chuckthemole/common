@@ -1,27 +1,14 @@
 package com.rumpus.common.OCR;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.util.Language;
 
 import net.sourceforge.tess4j.Tesseract;
 import net.sourceforge.tess4j.TesseractException;
 
-public class OcrTesseract extends AbstractCommonObject {
+public class OcrTesseract {
 
     public static final String PATH_TO_DATA = "src/main/resources/tessdata";
-    public static final String DEFAULT_LANGUAGE = Language.LanguageCode.ENGLISH.getLanguage(); // TODO:
-                                                                                               // this
-                                                                                               // seems
-                                                                                               // like
-                                                                                               // a
-                                                                                               // lot
-                                                                                               // to
-                                                                                               // do
-                                                                                               // just
-                                                                                               // to
-                                                                                               // set
-                                                                                               // the
-                                                                                               // language
+    public static final String DEFAULT_LANGUAGE = Language.LanguageCode.ENGLISH.getLanguage();
 
     private OcrTesseract() {
     }
@@ -47,11 +34,5 @@ public class OcrTesseract extends AbstractCommonObject {
             e.printStackTrace();
             return null;
         }
-    }
-
-    @Override
-    public String toString() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'toString'");
     }
 }

@@ -8,8 +8,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.rumpus.common.AbstractCommonObject;
-import com.rumpus.common.Serializer.AbstractCommonSerializer;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.MappedSuperclass;
@@ -19,22 +17,14 @@ import jakarta.persistence.MappedSuperclass;
  *
  * @param <MODEL>
  *            the model type
+ * @param <ID>
+ *            the id type
  */
 @MappedSuperclass
-public abstract class AbstractModel<MODEL extends AbstractCommonObject, ID>
-        extends
-            AbstractCommonObject
+public abstract class AbstractModel<MODEL, ID>
         implements
             Serializable,
             Comparable<MODEL> {
-
-    abstract public static class AbstractModelSerializer<MODEL extends AbstractModel<MODEL, ?>>
-            extends
-                AbstractCommonSerializer<MODEL> {
-        public AbstractModelSerializer(SerializationType serializationType) {
-            super(serializationType);
-        }
-    }
 
     /**
      * The id of the model

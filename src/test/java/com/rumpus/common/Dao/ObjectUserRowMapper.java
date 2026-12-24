@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.function.Function;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Dao.jdbc.AbstractJdbcRowMapper;
 import com.rumpus.common.Model.User.TestUserModel;
 import com.rumpus.common.Model.User.TestUserModelFactory;
@@ -29,7 +30,7 @@ public class ObjectUserRowMapper extends AbstractJdbcRowMapper<TestUserModel> {
                 String username = rs.getString("username"); // Assuming "data" column exists
                 TestUserModelFactory userFactory = new TestUserModelFactory();
                 TestUserModel user = userFactory.createUser(
-                        EMPTY_UUID, username, username, username, null);
+                        ICommon.EMPTY_UUID, username, username, username, null);
                 user.setUsername(username);
                 return user;
             } catch (SQLException e) {

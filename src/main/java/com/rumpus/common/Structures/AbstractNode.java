@@ -3,12 +3,14 @@ package com.rumpus.common.Structures;
 import java.util.LinkedList;
 import java.util.List;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Builder.LogBuilder;
 import com.rumpus.common.Forum.ForumPost;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 
-abstract public class AbstractNode<OBJECT extends AbstractCommonObject,
-        NODE extends AbstractNode<OBJECT, NODE>> extends AbstractCommonObject {
+abstract public class AbstractNode<OBJECT, NODE extends AbstractNode<OBJECT, NODE>> {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractNode.class);
 
     protected OBJECT data;
     protected NODE next;
@@ -128,7 +130,7 @@ abstract public class AbstractNode<OBJECT extends AbstractCommonObject,
                     this.data.toString(),
                     " not equal to ",
                     node.data.toString()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             isEqual = false;
         }
         if (!this.next.equals(node.next)) {
@@ -137,7 +139,7 @@ abstract public class AbstractNode<OBJECT extends AbstractCommonObject,
                     this.next.toString(),
                     " not equal to ",
                     node.next.toString()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             isEqual = false;
         }
         if (!this.previous.equals(node.previous)) {
@@ -146,7 +148,7 @@ abstract public class AbstractNode<OBJECT extends AbstractCommonObject,
                     this.previous.toString(),
                     " not equal to ",
                     node.previous.toString()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             isEqual = false;
         }
         if (!this.headChild.equals(node.headChild)) {
@@ -155,7 +157,7 @@ abstract public class AbstractNode<OBJECT extends AbstractCommonObject,
                     this.headChild.toString(),
                     " not equal to ",
                     node.headChild.toString()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             isEqual = false;
         }
 

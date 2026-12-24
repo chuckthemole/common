@@ -10,9 +10,10 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 
-import com.rumpus.common.ICommon;
 import com.rumpus.common.Dao.User.IAuthorityDao;
 import com.rumpus.common.Dao.jdbc.AbstractApiDBJdbc;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.User.CommonAuthority;
 
@@ -34,6 +35,8 @@ public class AuthorityDaoJdbc
             AbstractApiDBJdbc<CommonAuthority, Integer>
         implements
             IAuthorityDao {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AuthorityDaoJdbc.class);
 
     private static final String ID_COLUMN = "id";
     private static final String AUTHORITY_COLUMN = "authority";
@@ -72,7 +75,7 @@ public class AuthorityDaoJdbc
     public Optional<CommonAuthority> findByName(
             final String authorityName) {
 
-        LOG_THIS("AuthorityDaoJdbc::findByName()");
+        LOGGER.infoLevel("AuthorityDaoJdbc::findByName()");
 
         final String sql = String.format(
                 "SELECT %s, %s FROM %s WHERE %s = ?",
@@ -98,7 +101,7 @@ public class AuthorityDaoJdbc
     @Override
     public void removeByRoleName(final String roleName) {
 
-        LOG_THIS("AuthorityDaoJdbc::removeByRoleName()");
+        LOGGER.infoLevel("AuthorityDaoJdbc::removeByRoleName()");
 
         final String sql = String.format(
                 "DELETE FROM %s WHERE %s = ?",
@@ -110,7 +113,7 @@ public class AuthorityDaoJdbc
                 roleName);
 
         if (rowsAffected == 0) {
-            LOG(
+            LOGGER.logAtLevel(
                     LogLevel.DEBUG,
                     "No authority found to remove: " + roleName);
         }
@@ -132,7 +135,7 @@ public class AuthorityDaoJdbc
     protected CommonAuthority doAdd(
             final CommonAuthority model) {
 
-        LOG_THIS("AuthorityDaoJdbc::doAdd()");
+        LOGGER.infoLevel("AuthorityDaoJdbc::doAdd()");
 
         if (model == null) {
             throw new IllegalArgumentException(
@@ -210,7 +213,7 @@ public class AuthorityDaoJdbc
             final Integer id,
             final CommonAuthority model) {
 
-        LOG_THIS("AuthorityDaoJdbc::doUpdate()");
+        LOGGER.infoLevel("AuthorityDaoJdbc::doUpdate()");
 
         if (id == null) {
             throw new IllegalArgumentException(
@@ -265,13 +268,5 @@ public class AuthorityDaoJdbc
                 + this.tables().getMain()
                 + '\''
                 + '}';
-    }
-
-    private static void LOG_THIS(String... args) {
-        ICommon.LOG(AuthorityDaoJdbc.class, args);
-    }
-
-    private static void LOG_THIS(LogLevel level, String... args) {
-        ICommon.LOG(AuthorityDaoJdbc.class, level, args);
     }
 }

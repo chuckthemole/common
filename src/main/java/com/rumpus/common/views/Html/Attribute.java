@@ -1,6 +1,8 @@
 package com.rumpus.common.views.Html;
 
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.util.StringUtil;
 import com.rumpus.common.views.Html.AbstractHtmlObject.HtmlTagType;
@@ -25,6 +27,8 @@ import com.rumpus.common.views.Html.AbstractHtmlObject.HtmlTagType;
  * }
  */
 public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(Attribute.class);
 
     // changed to enum below. may delete these in the future. keeping for now so as
     // not to break anything - chuck
@@ -189,9 +193,10 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
      */
     public String addValue(String value) {
         if (this.value.add(value)) {
-            LOG("Added value: " + value + " to attribute: " + this.propertyName);
+            LOGGER.infoLevel("Added value: " + value + " to attribute: " + this.propertyName);
         } else {
-            LOG("Value: " + value + " already exists in attribute: " + this.propertyName);
+            LOGGER.infoLevel(
+                    "Value: " + value + " already exists in attribute: " + this.propertyName);
         }
         return this.getValueAsString();
     }
@@ -199,9 +204,10 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
     public String addValues(String... values) {
         for (String value : values) {
             if (this.value.add(value.strip())) {
-                LOG("Added value: " + value + " to attribute: " + this.propertyName);
+                LOGGER.infoLevel("Added value: " + value + " to attribute: " + this.propertyName);
             } else {
-                LOG("Value: " + value + " already exists in attribute: " + this.propertyName);
+                LOGGER.infoLevel(
+                        "Value: " + value + " already exists in attribute: " + this.propertyName);
             }
         }
         return this.getValueAsString();
@@ -217,9 +223,10 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
     public String addValues(java.util.Set<String> values) {
         for (String value : values) {
             if (this.value.add(value.strip())) {
-                LOG("Added value: " + value + " to attribute: " + this.propertyName);
+                LOGGER.infoLevel("Added value: " + value + " to attribute: " + this.propertyName);
             } else {
-                LOG("Value: " + value + " already exists in attribute: " + this.propertyName);
+                LOGGER.infoLevel(
+                        "Value: " + value + " already exists in attribute: " + this.propertyName);
             }
         }
         return this.getValueAsString();
@@ -234,9 +241,10 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
      */
     public String removeValue(String value) {
         if (this.value.remove(value)) {
-            LOG("Removed value: " + value + " from attribute: " + this.propertyName);
+            LOGGER.infoLevel("Removed value: " + value + " from attribute: " + this.propertyName);
         } else {
-            LOG("Value: " + value + " does not exist in attribute: " + this.propertyName);
+            LOGGER.infoLevel(
+                    "Value: " + value + " does not exist in attribute: " + this.propertyName);
         }
         return this.getValueAsString();
     }
@@ -251,9 +259,11 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
     public String removeValues(java.util.Set<String> values) {
         for (String value : values) {
             if (this.value.remove(value)) {
-                LOG("Removed value: " + value + " from attribute: " + this.propertyName);
+                LOGGER.infoLevel(
+                        "Removed value: " + value + " from attribute: " + this.propertyName);
             } else {
-                LOG("Value: " + value + " does not exist in attribute: " + this.propertyName);
+                LOGGER.infoLevel(
+                        "Value: " + value + " does not exist in attribute: " + this.propertyName);
             }
         }
         return this.getValueAsString();
@@ -280,7 +290,7 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
             String delimiter) {
         java.util.List<Attribute> attributeList = new java.util.LinkedList<>();
         if (attributes == null || attributes.isEmpty()) {
-            LOG_THIS("attributes is null or empty, returning empty attribute list");
+            LOGGER.infoLevel("attributes is null or empty, returning empty attribute list");
             return attributeList;
         }
         String[] attributesArray = attributes.split(delimiter);
@@ -292,16 +302,16 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
                 String[] valuesArray = attributePropAndValue[1].split(" ");
                 for (String value : valuesArray) {
                     if (valueSet.add(value.strip())) {
-                        LOG_THIS("Added value: " + value + " to attribute: "
+                        LOGGER.infoLevel("Added value: " + value + " to attribute: "
                                 + attributePropAndValue[0]);
                     } else {
-                        LOG_THIS("Value: " + value + " already exists in attribute: "
+                        LOGGER.infoLevel("Value: " + value + " already exists in attribute: "
                                 + attributePropAndValue[0]);
                     }
                 }
                 attributeList.add(new Attribute(attributePropAndValue[0].strip(), valueSet));
             } else {
-                LOG_THIS(LogLevel.ERROR, "Invalid attribute: " + attribute
+                LOGGER.logAtLevel(LogLevel.ERROR, "Invalid attribute: " + attribute
                         + " (TODO: maybe this could be 1? something like 'active' or 'disabled'?)");
             }
         }
@@ -321,7 +331,7 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
      */
     public static Attribute getAttributeFromString(String attribute) {
         if (attribute == null || attribute.isEmpty()) {
-            LOG_THIS("attribute is null or empty, returning empty attribute");
+            LOGGER.infoLevel("attribute is null or empty, returning empty attribute");
             return Attribute.createEmptyAttribute(false);
         }
         String[] attributePropAndValue = attribute.split("=");
@@ -331,16 +341,16 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
             String[] valuesArray = attributePropAndValue[1].split(" ");
             for (String value : valuesArray) {
                 if (valueSet.add(value.strip())) {
-                    LOG_THIS(
+                    LOGGER.infoLevel(
                             "Added value: " + value + " to attribute: " + attributePropAndValue[0]);
                 } else {
-                    LOG_THIS("Value: " + value + " already exists in attribute: "
+                    LOGGER.infoLevel("Value: " + value + " already exists in attribute: "
                             + attributePropAndValue[0]);
                 }
             }
             return new Attribute(attributePropAndValue[0].strip(), valueSet);
         } else {
-            LOG_THIS(LogLevel.ERROR, "Invalid attribute: " + attribute
+            LOGGER.logAtLevel(LogLevel.ERROR, "Invalid attribute: " + attribute
                     + " (TODO: maybe this could be 1? something like 'active' or 'disabled'?)");
             return Attribute.createEmptyAttribute(false);
         }
@@ -350,15 +360,15 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
             String delimiter) {
         java.util.Set<String> valueSet = new java.util.HashSet<>();
         if (values == null || values.isEmpty()) {
-            LOG_THIS("values is null or empty, returning empty value set");
+            LOGGER.infoLevel("values is null or empty, returning empty value set");
             return valueSet;
         }
         String[] valuesArray = values.split(delimiter);
         for (String value : valuesArray) {
             if (valueSet.add(value.strip())) {
-                LOG_THIS("Added value: " + value + " to value set");
+                LOGGER.infoLevel("Added value: " + value + " to value set");
             } else {
-                LOG_THIS("Value: " + value + " already exists in value set");
+                LOGGER.infoLevel("Value: " + value + " already exists in value set");
             }
         }
         return valueSet;
@@ -386,9 +396,9 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
                 attributes,
                 "Delimiter: ",
                 delimiter).toString();
-        LOG_THIS(log);
+        LOGGER.infoLevel(log);
         if (attributes == null || attributes.isEmpty()) {
-            LOG_THIS("attributes is null or empty, returning empty html object");
+            LOGGER.infoLevel("attributes is null or empty, returning empty html object");
             return hTypeHtmlObject;
         }
         String[] attributesArray = attributes.split(delimiter);
@@ -398,7 +408,7 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
                 hTypeHtmlObject.addToAttribute(attributePropAndValue[0].strip(),
                         attributePropAndValue[1].strip());
             } else {
-                LOG_THIS(LogLevel.ERROR, "Invalid attribute: ", attribute);
+                LOGGER.logAtLevel(LogLevel.ERROR, "Invalid attribute: ", attribute);
             }
         }
         return hTypeHtmlObject;
@@ -424,7 +434,7 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
                 attributes,
                 "Delimiter: ",
                 delimiter).toString();
-        LOG_THIS(log);
+        LOGGER.infoLevel(log);
         return getAndSetAttributesForHtmlObject(AbstractHtmlObject.createEmptyAbstractHtmlObject(),
                 attributes, delimiter);
     }
@@ -453,7 +463,7 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
                 attributes,
                 "Delimiter: ",
                 delimiter).toString();
-        LOG_THIS(log);
+        LOGGER.infoLevel(log);
         AbstractHtmlObject hTypeHtmlObject = getEmptyHtmlObjectWithAttributes(attributes,
                 delimiter);
         hTypeHtmlObject.setHtmlTagType(htmlTagType);
@@ -554,20 +564,11 @@ public class Attribute extends com.rumpus.common.Manager.AbstractSetItem {
     @Override
     public boolean equals(Object obj) {
         if (obj == null || !(obj instanceof Attribute)) {
-            LOG("obj is null or not an instance of Attribute");
+            LOGGER.infoLevel("obj is null or not an instance of Attribute");
             return false;
         }
         Attribute attribute = (Attribute) obj;
         return this.propertyName.equals(attribute.getPropertyName())
                 && this.value.equals(attribute.getValue());
-    }
-
-    private static void LOG_THIS(String... args) {
-        com.rumpus.common.ICommon.LOG(Attribute.class, args);
-    }
-
-    private static void LOG_THIS(com.rumpus.common.Log.ICommonLogger.LogLevel level,
-            String... args) {
-        com.rumpus.common.ICommon.LOG(Attribute.class, level, args);
     }
 }

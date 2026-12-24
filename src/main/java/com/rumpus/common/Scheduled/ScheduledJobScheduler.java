@@ -21,11 +21,11 @@ import java.util.concurrent.ScheduledFuture;
 /**
  * Manages the registration and execution of configured scheduled jobs.
  *
- * This class is responsible for scheduling only.
- * Actual job logic belongs in individual ScheduledJobHandler implementations.
+ * This class is responsible for scheduling only. Actual job logic belongs in
+ * individual ScheduledJobHandler implementations.
  *
- * Job configurations can be refreshed at runtime without restarting
- * the application.
+ * Job configurations can be refreshed at runtime without restarting the
+ * application.
  */
 @Component
 public class ScheduledJobScheduler {
@@ -51,8 +51,7 @@ public class ScheduledJobScheduler {
     /**
      * Currently registered scheduled tasks.
      *
-     * Key: jobKey
-     * Value: Spring scheduled future
+     * Key: jobKey Value: Spring scheduled future
      */
     private final Map<String, ScheduledFuture<?>> scheduledJobs = new ConcurrentHashMap<>();
 
@@ -85,8 +84,8 @@ public class ScheduledJobScheduler {
      *
      * Disabled jobs are ignored.
      *
-     * This method should be called after loading job configurations
-     * from the database and whenever scheduling configuration changes.
+     * This method should be called after loading job configurations from the
+     * database and whenever scheduling configuration changes.
      */
     public synchronized void refresh(
             Collection<ScheduledJob> jobs) {
@@ -272,8 +271,8 @@ public class ScheduledJobScheduler {
     }
 
     /**
-     * Records an execution that was skipped because another execution
-     * of the same job is still running.
+     * Records an execution that was skipped because another execution of the same
+     * job is still running.
      */
     private void recordSkippedExecution(
             ScheduledJob job,

@@ -2,6 +2,8 @@ package com.rumpus.common.Test;
 
 import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 
 // import org.junit.jupiter.api.TestInstance;
@@ -107,8 +109,7 @@ abstract public class AbstractCommonTest implements ICommon {
      */
     protected void LOG(LogLevel level, Class<?> clazz, String... message) {
         final String log = LogBuilder.logBuilderFromStringArgsNoSpaces(clazz, message).toString();
-        ICommon.LOG_COMMON.setClass(clazz);
-        ICommon.LOG_COMMON.logAtLevel(level, log);
-        ICommon.LOG_COMMON.setClass(ICommon.DEFAULT_LOGGER_CLASS);
+        final ICommonLogger logger = CommonLogging.createLogger(clazz);
+        logger.logAtLevel(level, log);
     }
 }

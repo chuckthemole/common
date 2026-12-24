@@ -4,12 +4,18 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.User.AbstractCommonUserMetaData;
 
 public class TestUserModelMetaData extends AbstractCommonUserMetaData<TestUserModelMetaData> {
 
-    private static final long serialVersionUID = TEST_USER_META_DATA_UID;
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(TestUserModelMetaData.class);
+
+    private static final long serialVersionUID = ICommon.TEST_USER_META_DATA_UID;
 
     // TODO: add more member variables for specific meta data here
 
@@ -44,14 +50,14 @@ public class TestUserModelMetaData extends AbstractCommonUserMetaData<TestUserMo
         String log = LogBuilder.logBuilderFromStringArgs(
                 TestUserModelMetaData.class,
                 "TestUserModelMetaData::init()").toString();
-        LOG(log);
+        LOGGER.infoLevel(log);
         // TestUserModelMetaDataSerializer serializer = new
         // TestUserModelMetaDataSerializer();
         if (metaList == null) {
             log = LogBuilder.logBuilderFromStringArgsNoSpaces(
                     TestUserModelMetaData.class,
                     "Provided metaList is null").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
         } else if (metaList.isEmpty()) {
             log = LogBuilder.logBuilderFromStringArgsNoSpaces(
                     TestUserModelMetaData.class,
@@ -61,7 +67,7 @@ public class TestUserModelMetaData extends AbstractCommonUserMetaData<TestUserMo
                 log = LogBuilder.logBuilderFromStringArgs(
                         TestUserModelMetaData.class,
                         "New Map:").toString();
-                LOG(log);
+                LOGGER.infoLevel(log);
                 map.forEach((key, value) -> {
                     final String mapLog = LogBuilder.logBuilderFromStringArgs(
                             TestUserModelMetaData.class,
@@ -69,7 +75,7 @@ public class TestUserModelMetaData extends AbstractCommonUserMetaData<TestUserMo
                             key,
                             value,
                             "\n").toString();
-                    LOG(mapLog);
+                    LOGGER.infoLevel(mapLog);
                 });
             }
         }
@@ -78,7 +84,7 @@ public class TestUserModelMetaData extends AbstractCommonUserMetaData<TestUserMo
     // overriding these serializer methods here. right now just using defaults but
     // can customize as commented out below. 2023/6/28
     protected void writeObject(java.io.ObjectOutputStream out) throws IOException {
-        LOG("TestUserModelMetaData::writeObject()");
+        LOGGER.infoLevel("TestUserModelMetaData::writeObject()");
         out.defaultWriteObject();
         // out.writeObject(this.getCreationTime());
         // out.writeChars(this.photoLink);
@@ -87,7 +93,7 @@ public class TestUserModelMetaData extends AbstractCommonUserMetaData<TestUserMo
 
     protected void readObject(java.io.ObjectInputStream in)
             throws IOException, ClassNotFoundException {
-        LOG("TestUserModelMetaData::readObject()");
+        LOGGER.infoLevel("TestUserModelMetaData::readObject()");
         in.defaultReadObject();
         // try {
         // this.creationTime = (Instant) stream.readObject();
@@ -104,7 +110,7 @@ public class TestUserModelMetaData extends AbstractCommonUserMetaData<TestUserMo
 
     @Override
     public Map<String, Object> getMetaAttributesMap() {
-        LOG("TestUserModelMetaData::getModelAttributesMap()");
+        LOGGER.infoLevel("TestUserModelMetaData::getModelAttributesMap()");
         Map<String, Object> modelAttributesMap = Map.of(
                 USER_CREATION_DATE_TIME, (String) this.getStandardFormattedCreationTime(),
                 USER_PHOTO_LINK, (String) this.getPhotoLink(),

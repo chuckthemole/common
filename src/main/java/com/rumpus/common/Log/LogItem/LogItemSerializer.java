@@ -8,10 +8,8 @@ import com.rumpus.common.Model.AbstractModelSerializer;
 
 public class LogItemSerializer extends AbstractModelSerializer<LogItem> {
 
-    private static final String NAME = "LogItemSerializer";
-
     public LogItemSerializer() {
-        super(NAME, SerializationType.JSON);
+        super(SerializationType.JSON);
     }
 
     @Override

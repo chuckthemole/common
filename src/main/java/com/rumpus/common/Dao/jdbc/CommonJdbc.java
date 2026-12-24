@@ -16,7 +16,6 @@ import org.springframework.jdbc.core.simple.SimpleJdbcCall;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.jdbc.support.KeyHolder;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.ICommon;
 
 /**
@@ -33,7 +32,7 @@ import com.rumpus.common.ICommon;
  * `JdbcTemplate` and `NamedParameterJdbcTemplate` objects. - Ensures that the
  * `DataSource` is set once and shared across the application.
  */
-final public class CommonJdbc extends AbstractCommonObject {
+final public class CommonJdbc {
 
     /**
      * Wrapper for SimpleJdbc using the CommonJdbc instance.
@@ -297,10 +296,4 @@ final public class CommonJdbc extends AbstractCommonObject {
      * SimpleJdbcInsert class. *
      * ----------------------------------------------------------------------------
      *****************************************************************************/
-
-    @Override
-    public String toString() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'toString'");
-    }
 }

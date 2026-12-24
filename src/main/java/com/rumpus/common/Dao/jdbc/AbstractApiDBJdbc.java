@@ -13,7 +13,8 @@ import org.springframework.data.domain.Pageable;
 import com.rumpus.common.ICommon;
 import com.rumpus.common.Dao.AbstractDao;
 import com.rumpus.common.Dao.TableDefinition;
-import com.rumpus.common.Log.ICommonLogger.LogLevel;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Model.AbstractModel;
 
 import org.jooq.Condition;
@@ -23,6 +24,8 @@ import org.jooq.impl.DSL;
 
 public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
         ID> extends AbstractDao<MODEL, ID> {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractApiDBJdbc.class);
 
     /**
      * The {@link CommonJdbc} for this Dao
@@ -64,13 +67,13 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
 
     @Override
     protected boolean doRemove(ID id) {
-        LOG_THIS("remove()");
+        LOGGER.infoLevel("remove()");
 
         final Query query = this.dslContext
                 .deleteFrom(DSL.table(this.mainTable()))
                 .where(DSL.field(ICommon.ID, this.idClass).eq(id));
 
-        LOG_THIS(query.getSQL(ParamType.INLINED));
+        LOGGER.infoLevel(query.getSQL(ParamType.INLINED));
 
         final String sql = query.getSQL();
         final List<Object> params = query.getBindValues();
@@ -81,7 +84,7 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
 
     @Override
     protected Optional<MODEL> doGetById(ID id) {
-        LOG_THIS("getById()");
+        LOGGER.infoLevel("getById()");
 
         final Condition idCondition;
 
@@ -114,11 +117,11 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
         final String sql = query.getSQL();
         final Object[] params = query.getBindValues().toArray();
 
-        LOG_THIS(query.getSQL(ParamType.INLINED));
+        LOGGER.infoLevel(query.getSQL(ParamType.INLINED));
 
         List<MODEL> results = this.jdbc.query(sql, this.mapper, params);
 
-        LOG_THIS("Rows returned by getById query: " + results.size());
+        LOGGER.infoLevel("Rows returned by getById query: " + results.size());
 
         return results.stream().findFirst();
     }
@@ -126,13 +129,13 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
     @Override
     protected List<MODEL> doGetAll() {
 
-        LOG_THIS("getAll()");
+        LOGGER.infoLevel("getAll()");
 
         final Query query = this.dslContext
                 .select(DSL.asterisk())
                 .from(DSL.table(this.mainTable()));
 
-        LOG_THIS(query.getSQL(ParamType.INLINED));
+        LOGGER.infoLevel(query.getSQL(ParamType.INLINED));
 
         final String sql = query.getSQL();
         final Object[] params = query.getBindValues().toArray();
@@ -143,7 +146,7 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
     @Override
     protected Page<MODEL> doFindAll(Pageable pageable) {
 
-        LOG_THIS("doFindAll(pageable)");
+        LOGGER.infoLevel("doFindAll(pageable)");
 
         final Query query = super.dslContext
                 .select()
@@ -151,7 +154,7 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
                 .limit(pageable.getPageSize())
                 .offset((int) pageable.getOffset());
 
-        LOG_THIS(query.getSQL(ParamType.INLINED));
+        LOGGER.infoLevel(query.getSQL(ParamType.INLINED));
 
         List<MODEL> models = this.jdbc.query(
                 query.getSQL(),
@@ -167,19 +170,19 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
     @Override
     protected boolean doRemoveAll() {
 
-        LOG_THIS("removeAll()");
+        LOGGER.infoLevel("removeAll()");
 
         final Query query = this.dslContext
                 .deleteFrom(DSL.table(this.mainTable()));
 
-        LOG_THIS(query.getSQL(ParamType.INLINED));
+        LOGGER.infoLevel(query.getSQL(ParamType.INLINED));
 
         final String sql = query.getSQL();
         final Object[] params = query.getBindValues().toArray();
 
         final int rowsAffected = this.jdbc.update(sql, params);
 
-        LOG_THIS("Rows affected: " + rowsAffected);
+        LOGGER.infoLevel("Rows affected: " + rowsAffected);
 
         return rowsAffected > 0;
     }
@@ -187,13 +190,13 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
     @Override
     protected long count() {
 
-        LOG_THIS("count()");
+        LOGGER.infoLevel("count()");
 
         final Query query = this.dslContext
                 .selectCount()
                 .from(DSL.table(this.mainTable()));
 
-        LOG_THIS(query.getSQL(ParamType.INLINED));
+        LOGGER.infoLevel(query.getSQL(ParamType.INLINED));
 
         final String sql = query.getSQL();
         final Object[] params = query.getBindValues().toArray();
@@ -204,13 +207,5 @@ public abstract class AbstractApiDBJdbc<MODEL extends AbstractModel<MODEL, ID>,
                 params);
 
         return count == null ? 0L : count;
-    }
-
-    private static void LOG_THIS(String... args) {
-        LOG(AbstractApiDBJdbc.class, args);
-    }
-
-    private static void LOG_THIS(LogLevel level, String... args) {
-        LOG(AbstractApiDBJdbc.class, level, args);
     }
 }

@@ -1,9 +1,6 @@
 package com.rumpus.common.Manager;
 
-import com.rumpus.common.AbstractCommonObject;
-
-abstract public class ManageableThread<
-        MANAGEE extends AbstractCommonObject> extends Thread implements IManageable {
+abstract public class ManageableThread<MANAGEE> extends Thread implements IManageable {
 
     private MANAGEE managee;
 

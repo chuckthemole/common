@@ -1,7 +1,5 @@
 package com.rumpus.common.Controller;
 
-import com.rumpus.common.AbstractCommonObject;
-
 /**
  * Root base class for all controllers.
  *
@@ -18,8 +16,6 @@ import com.rumpus.common.AbstractCommonObject;
  * </p>
  */
 public abstract class AbstractCommonController
-        extends
-            AbstractCommonObject
         implements
             ICommonController {
 }

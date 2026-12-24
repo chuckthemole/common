@@ -2,9 +2,6 @@ package com.rumpus.common.Controller.Auth;
 
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,6 +15,8 @@ import org.springframework.web.servlet.view.RedirectView;
 
 import com.rumpus.common.Auth.OAuth2Provider;
 import com.rumpus.common.Controller.AbstractCommonController;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Service.User.IUserService;
 import com.rumpus.common.User.AbstractCommonUser;
 import com.rumpus.common.User.AbstractCommonUserMetaData;
@@ -34,7 +33,8 @@ abstract public class AbstractAuthController<USER extends AbstractCommonUser<USE
         extends
             AbstractCommonController {
 
-    private static final Logger logger = LoggerFactory.getLogger(AbstractAuthController.class);
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractAuthController.class);
 
     public static final String COMMON_REST_API_PATH = "/auth";
 
@@ -75,7 +75,7 @@ abstract public class AbstractAuthController<USER extends AbstractCommonUser<USE
 
         OAuth2Provider oauthProvider = OAuth2Provider.fromString(provider);
         String authUrl = buildAuthorizationUrl(oauthProvider, request);
-        LOG(AbstractAuthController.class, "Built authorization URL: ", authUrl);
+        LOGGER.infoLevel("Built authorization URL: ", authUrl);
 
         return new RedirectView(authUrl);
     }
@@ -95,20 +95,20 @@ abstract public class AbstractAuthController<USER extends AbstractCommonUser<USE
             @RequestParam
             Map<String, String> allParams) {
 
-        logger.info("handleCallback");
+        LOGGER.infoLevel("handleCallback");
 
         if (!OAuth2Provider.isSupported(provider)) {
             return ResponseEntity.badRequest().body("Unsupported OAuth2 provider: " + provider);
         }
 
         OAuth2Provider oauthProvider = OAuth2Provider.fromString(provider);
-        logger.info(provider);
+        LOGGER.infoLevel(provider);
 
         try {
             // Validate state parameter if present (optional)
             if (state != null && !validateState(state)) {
                 final String msg = "Invalid state parameter";
-                logger.error(msg);
+                LOGGER.errorLevel(msg);
                 return ResponseEntity.badRequest().body(msg);
             }
 
@@ -192,7 +192,7 @@ abstract public class AbstractAuthController<USER extends AbstractCommonUser<USE
     // request.getSession(false).invalidate();
     // }
 
-    // logger.info("User logged out");
+    // LOGGER.info("User logged out");
 
     // Map<String, Object> response = new HashMap<>();
     // response.put("message", "Logout successful");

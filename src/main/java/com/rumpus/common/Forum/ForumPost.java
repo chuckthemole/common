@@ -1,8 +1,11 @@
 package com.rumpus.common.Forum;
 
 import java.util.Map;
+import java.util.UUID;
 
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Model.AbstractMetaData;
 import com.rumpus.common.Model.AbstractModel;
 import com.rumpus.common.Model.IModelIdManager;
@@ -10,7 +13,9 @@ import com.rumpus.common.Model.IModelIdManager;
 /**
  * Model for a single post
  */
-public class ForumPost extends AbstractModel<ForumPost, java.util.UUID> {
+public class ForumPost extends AbstractModel<ForumPost, UUID> {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(ForumPost.class);
 
     private static final String GHOST_ID = "GHOST_ID";
     private static final String GHOST_BODY = "GHOST_BODY";
@@ -90,7 +95,7 @@ public class ForumPost extends AbstractModel<ForumPost, java.util.UUID> {
                     this.userId,
                     " not equal to ",
                     forumPost.userId).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             isEqual = false;
         }
         if (!this.body.equals(forumPost.body)) {
@@ -99,7 +104,7 @@ public class ForumPost extends AbstractModel<ForumPost, java.util.UUID> {
                     this.body,
                     " not equal to ",
                     forumPost.body).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             isEqual = false;
         }
         if (!this.metaData.equals(forumPost.metaData)) {
@@ -108,7 +113,7 @@ public class ForumPost extends AbstractModel<ForumPost, java.util.UUID> {
                     this.metaData.toString(),
                     " not equal to ",
                     forumPost.metaData.toString()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             isEqual = false;
         }
 
@@ -128,12 +133,6 @@ public class ForumPost extends AbstractModel<ForumPost, java.util.UUID> {
         public Map<String, Object> getMetaAttributesMap() {
             return Map.of(
                     AbstractMetaData.CREATION_TIME_KEY, this.getCreationTime());
-        }
-
-        @Override
-        public String toString() {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'toString'");
         }
     }
 

@@ -1,10 +1,15 @@
 package com.rumpus.common.Log.LogItem;
 
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.Manager.AbstractCommonManager;
 
 public class LogItemCollectionManager extends AbstractCommonManager<String, LogItemCollection> {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(LogItemCollectionManager.class);
 
     private static final String MAIN_LOG = "MAIN_LOG";
     private static final String ADMIN_LOG = "ADMIN_LOG";
@@ -47,18 +52,18 @@ public class LogItemCollectionManager extends AbstractCommonManager<String, LogI
                         "Adding LogItem into LogCollection '",
                         logItem.getLogName(),
                         "'").toString();
-                LOG(log);
+                LOGGER.infoLevel(log);
                 logCollection.add(logItem);
             } else {
                 final String log = LogBuilder.logBuilderFromStringArgs(
                         "No LogCollection exists with name '",
                         logItem.getLogName(),
                         "'").toString();
-                LOG(LogLevel.ERROR, log);
+                LOGGER.logAtLevel(LogLevel.ERROR, log);
             }
         } else {
             final String log = LogBuilder.logBuilderFromStringArgs("LogItem is null").toString();
-            LOG(LogLevel.ERROR, log);
+            LOGGER.logAtLevel(LogLevel.ERROR, log);
         }
     }
 

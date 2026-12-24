@@ -1,6 +1,6 @@
 package com.rumpus.common.Blob;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 
@@ -18,7 +18,9 @@ import java.sql.SQLFeatureNotSupportedException;
  * This class is designed to facilitate the conversion of Java objects to Blob
  * types (serialization) and the reverse operation (deserialization).
  */
-public abstract class AbstractBlob extends AbstractCommonObject implements IBlob {
+public abstract class AbstractBlob implements IBlob {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractBlob.class);
 
     protected Blob blob;
 
@@ -43,19 +45,6 @@ public abstract class AbstractBlob extends AbstractCommonObject implements IBlob
      */
     public AbstractBlob(Blob blob) {
 
-        this.blob = blob;
-    }
-
-    /**
-     * Constructs an AbstractBlob with a given name and Blob.
-     *
-     * @param name
-     *            The name of the blob.
-     * @param blob
-     *            The SQL Blob object.
-     */
-    public AbstractBlob(Blob blob, ICommonLogger logger) {
-        super(logger);
         this.blob = blob;
     }
 
@@ -111,7 +100,7 @@ public abstract class AbstractBlob extends AbstractCommonObject implements IBlob
             // Attempt to use the driver's implementation
             return this.blob.position(pattern, start);
         } catch (SQLFeatureNotSupportedException e) {
-            LOG(LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "Driver does not support position() for byte array. Using custom implementation.");
 
             // Fallback to custom implementation
@@ -129,7 +118,7 @@ public abstract class AbstractBlob extends AbstractCommonObject implements IBlob
             return this.blob.position(pattern, start);
         } catch (SQLFeatureNotSupportedException e) {
             // Log the exception if needed
-            LOG(LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "Driver does not support position() for Blob. Using custom implementation.");
 
             // Fallback to custom implementation

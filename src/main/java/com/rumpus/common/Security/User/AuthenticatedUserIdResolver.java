@@ -8,7 +8,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 
 /**
@@ -19,47 +20,50 @@ import com.rumpus.common.Log.ICommonLogger.LogLevel;
  * request bodies, or HTTP headers.
  */
 @Component
-public final class AuthenticatedUserIdResolver extends AbstractCommonObject
+public final class AuthenticatedUserIdResolver
         implements
             IAuthenticatedUserIdResolver {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AuthenticatedUserIdResolver.class);
 
     private static final String UNRESOLVED_IDENTITY_MESSAGE = "Unable to resolve the authenticated application user.";
 
     @Override
     public UUID resolveCurrentUserId() {
-        LOG_THIS(LogLevel.INFO,
+        LOGGER.logAtLevel(LogLevel.INFO,
                 "resolveCurrentUserId(): resolving authenticated application user.");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null) {
-            LOG_THIS(LogLevel.INFO, "resolveCurrentUserId(): authentication is null.");
+            LOGGER.logAtLevel(LogLevel.INFO, "resolveCurrentUserId(): authentication is null.");
             throw new AccessDeniedException(UNRESOLVED_IDENTITY_MESSAGE);
         }
 
-        LOG_THIS(
+        LOGGER.logAtLevel(
                 LogLevel.INFO,
                 "resolveCurrentUserId(): authentication type: ",
                 authentication.getClass().getName());
 
-        LOG_THIS(
+        LOGGER.logAtLevel(
                 LogLevel.INFO,
                 "resolveCurrentUserId(): authenticated: ",
                 String.valueOf(authentication.isAuthenticated()));
 
-        LOG_THIS(
+        LOGGER.logAtLevel(
                 LogLevel.INFO,
                 "resolveCurrentUserId(): authentication name: ",
                 authentication.getName());
 
-        LOG_THIS(
+        LOGGER.logAtLevel(
                 LogLevel.INFO,
                 "resolveCurrentUserId(): granted authorities: ",
                 authentication.getAuthorities().toString());
 
         if (!authentication.isAuthenticated()
                 || authentication instanceof AnonymousAuthenticationToken) {
-            LOG_THIS(
+            LOGGER.logAtLevel(
                     LogLevel.INFO,
                     "resolveCurrentUserId(): authentication is anonymous or unauthenticated.");
             throw new AccessDeniedException(UNRESOLVED_IDENTITY_MESSAGE);
@@ -67,13 +71,13 @@ public final class AuthenticatedUserIdResolver extends AbstractCommonObject
 
         Object principal = authentication.getPrincipal();
 
-        LOG_THIS(
+        LOGGER.logAtLevel(
                 LogLevel.INFO,
                 "resolveCurrentUserId(): principal type: ",
                 principal == null ? "null" : principal.getClass().getName());
 
         if (!(principal instanceof IUserIdPrincipal userPrincipal)) {
-            LOG_THIS(
+            LOGGER.logAtLevel(
                     LogLevel.INFO,
                     "resolveCurrentUserId(): principal does not implement IUserIdPrincipal.");
             throw new AccessDeniedException(UNRESOLVED_IDENTITY_MESSAGE);
@@ -82,13 +86,13 @@ public final class AuthenticatedUserIdResolver extends AbstractCommonObject
         UUID userId = userPrincipal.getUserId();
 
         if (userId == null) {
-            LOG_THIS(
+            LOGGER.logAtLevel(
                     LogLevel.INFO,
                     "resolveCurrentUserId(): principal returned a null application user ID.");
             throw new AccessDeniedException(UNRESOLVED_IDENTITY_MESSAGE);
         }
 
-        LOG_THIS(
+        LOGGER.logAtLevel(
                 LogLevel.INFO,
                 "resolveCurrentUserId(): successfully resolved application user ID.");
 
@@ -99,13 +103,5 @@ public final class AuthenticatedUserIdResolver extends AbstractCommonObject
     public String toString() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'toString'");
-    }
-
-    private static void LOG_THIS(String... args) {
-        LOG(AuthenticatedUserIdResolver.class, args);
-    }
-
-    private static void LOG_THIS(LogLevel level, String... args) {
-        LOG(AuthenticatedUserIdResolver.class, level, args);
     }
 }

@@ -5,7 +5,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.web.server.ConfigurableWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Server.Port.IPort;
 
 /**
@@ -61,7 +62,9 @@ import com.rumpus.common.Server.Port.IPort;
  * common configuration framework.
  */
 @Configuration
-public class ServerPortConfig extends AbstractCommonObject {
+public class ServerPortConfig {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(ServerPortConfig.class);
 
     /**
      * Creates the customizer responsible for configuring the embedded web server's
@@ -77,26 +80,26 @@ public class ServerPortConfig extends AbstractCommonObject {
 
         return factory -> {
 
-            LOG("CommonServerPortConfig::serverPortCustomizer()");
+            LOGGER.infoLevel("CommonServerPortConfig::serverPortCustomizer()");
 
             if (port == null) {
-                LOG("No IPort bean found. Leaving server port unchanged.");
+                LOGGER.infoLevel("No IPort bean found. Leaving server port unchanged.");
                 return;
             }
 
             String value = port.getPort();
 
             if (value == null) {
-                LOG("IPort returned a null port. Leaving server port unchanged.");
+                LOGGER.infoLevel("IPort returned a null port. Leaving server port unchanged.");
                 return;
             }
 
             if (IPort.NO_PORT.equals(value)) {
-                LOG("IPort is configured as NO_PORT. Leaving server port unchanged.");
+                LOGGER.infoLevel("IPort is configured as NO_PORT. Leaving server port unchanged.");
                 return;
             }
 
-            LOG("Configuring embedded server port to ", value, ".");
+            LOGGER.infoLevel("Configuring embedded server port to " + value + ".");
 
             factory.setPort(Integer.parseInt(value));
         };

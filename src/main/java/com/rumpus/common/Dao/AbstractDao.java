@@ -9,7 +9,6 @@ import org.springframework.data.domain.Page;
 
 import org.jooq.DSLContext;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Model.AbstractModel;
 
 /**
@@ -32,8 +31,6 @@ import com.rumpus.common.Model.AbstractModel;
  *            the model type managed by this DAO
  */
 public abstract class AbstractDao<MODEL extends AbstractModel<MODEL, ID>, ID>
-        extends
-            AbstractCommonObject
         implements
             IDao<MODEL, ID> {
 

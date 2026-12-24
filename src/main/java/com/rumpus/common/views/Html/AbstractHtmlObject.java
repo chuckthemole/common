@@ -1,14 +1,17 @@
 package com.rumpus.common.views.Html;
 
-import com.rumpus.common.AbstractCommonObject;
-import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.Manager.IManageable;
 import com.rumpus.common.util.StringUtil;
 import com.rumpus.common.views.AbstractView;
 
 public abstract class AbstractHtmlObject extends AbstractView implements IManageable {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractHtmlObject.class);
 
     ///////////
     // enums //
@@ -230,9 +233,9 @@ public abstract class AbstractHtmlObject extends AbstractView implements IManage
                 attributes,
                 "Delimiter: ",
                 delimiter).toString();
-        LOG_THIS(log);
+        LOGGER.infoLevel(log);
         if (attributes == null || attributes.isEmpty()) {
-            LOG_THIS("attributes is null or empty, returning empty html object");
+            LOGGER.infoLevel("attributes is null or empty, returning empty html object");
             return hTypeHtmlObject;
         }
         String[] attributesArray = attributes.split(delimiter);
@@ -242,7 +245,7 @@ public abstract class AbstractHtmlObject extends AbstractView implements IManage
                 hTypeHtmlObject.addToAttribute(attributePropAndValue[0].strip(),
                         attributePropAndValue[1].strip());
             } else {
-                LOG_THIS(LogLevel.ERROR, "Invalid attribute: ", attribute);
+                LOGGER.logAtLevel(LogLevel.ERROR, "Invalid attribute: ", attribute);
             }
         }
         return hTypeHtmlObject;
@@ -269,7 +272,7 @@ public abstract class AbstractHtmlObject extends AbstractView implements IManage
                 attributes,
                 "Delimiter: ",
                 delimiter).toString();
-        LOG_THIS(log);
+        LOGGER.infoLevel(log);
         return getAndSetAttributesForHtmlObject(AbstractHtmlObject.createEmptyAbstractHtmlObject(),
                 attributes, delimiter);
     }
@@ -298,7 +301,7 @@ public abstract class AbstractHtmlObject extends AbstractView implements IManage
                 attributes,
                 "Delimiter: ",
                 delimiter).toString();
-        LOG_THIS(log);
+        LOGGER.infoLevel(log);
         AbstractHtmlObject hTypeHtmlObject = getEmptyHtmlObjectWithAttributes(attributes,
                 delimiter);
         hTypeHtmlObject.setHtmlTagType(htmlTagType);
@@ -420,7 +423,8 @@ public abstract class AbstractHtmlObject extends AbstractView implements IManage
             return false;
         }
         if (this.htmlAttributes.containsAttributeProperty(attribute.getPropertyName())) {
-            LOG("addHtmlTagAttribute::This html objects attributes already contains the given attribute property: ",
+            LOGGER.infoLevel(
+                    "addHtmlTagAttribute::This html objects attributes already contains the given attribute property: ",
                     attribute.getPropertyName());
             return false;
         }
@@ -482,7 +486,7 @@ public abstract class AbstractHtmlObject extends AbstractView implements IManage
                 value,
                 " from attribute: ",
                 attribute.toString()).toString();
-        LOG_THIS(log);
+        LOGGER.infoLevel(log);
         return false;
     }
 
@@ -523,7 +527,7 @@ public abstract class AbstractHtmlObject extends AbstractView implements IManage
             final String log = LogBuilder.logBuilderFromStringArgsNoSpaces(
                     "The given attribute key is null, is empty, or does not exist. Returning null.")
                     .toString();
-            LOG_THIS(log);
+            LOGGER.infoLevel(log);
             return null;
         }
 
@@ -644,26 +648,18 @@ public abstract class AbstractHtmlObject extends AbstractView implements IManage
         if (attribute == null) {
             final String log = LogBuilder.logBuilderFromStringArgsNoSpaces(
                     "The given attribute is null.").toString();
-            LOG_THIS(log);
+            LOGGER.infoLevel(log);
             return true;
         }
         if (this.htmlAttributes == null) {
             final String log = LogBuilder.logBuilderFromStringArgsNoSpaces(
                     "This htmlAttributes is null. Not adding attribute: ",
                     attribute.toString()).toString();
-            LOG_THIS(log);
+            LOGGER.infoLevel(log);
             // LogBuilder.logBuilderFromStringArgsNoSpaces("Debug this AbstractHtmlObject:
             // ", this.toString()).info();
             return true;
         }
         return false;
-    }
-
-    private static void LOG_THIS(String... args) {
-        ICommon.LOG(AbstractCommonObject.class, args);
-    }
-
-    private static void LOG_THIS(LogLevel level, String... args) {
-        ICommon.LOG(AbstractCommonObject.class, level, args);
     }
 }

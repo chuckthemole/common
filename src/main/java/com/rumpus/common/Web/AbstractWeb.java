@@ -1,6 +1,5 @@
 package com.rumpus.common.Web;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Builder.LogBuilder;
 
 import java.util.ArrayList;
@@ -10,7 +9,7 @@ import com.gargoylesoftware.htmlunit.BrowserVersion;
 import com.gargoylesoftware.htmlunit.WebClient;
 import com.gargoylesoftware.htmlunit.html.HtmlPage;
 
-abstract public class AbstractWeb extends AbstractCommonObject {
+abstract public class AbstractWeb {
 
     protected WebClient client;
     protected BrowserVersion browserVersion;

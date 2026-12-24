@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import com.rumpus.common.Builder.LogBuilder;
 import com.rumpus.common.Controller.AbstractCommonController;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Service.User.IUserService;
 import com.rumpus.common.Session.CommonSession;
 import com.rumpus.common.User.AbstractCommonUser;
@@ -37,6 +39,9 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
             AbstractCommonController
         implements
             ICommonViewController {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractViewController.class);
 
     protected final AbstractViews viewLoader;
 
@@ -127,7 +132,7 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
             // @RequestBody AbstractUserTemplate<? extends AbstractCommonUser<?, ?>, ?
             // extends AbstractCommonUserMetaData<?>> userTemplate,
             HttpServletRequest request) {
-        LOG("AbstractViewController::updateCurrentUserTemplate()");
+        LOGGER.infoLevel("AbstractViewController::updateCurrentUserTemplate()");
         AbstractUserTemplate<? extends AbstractCommonUser<?, ?>, ? extends AbstractCommonUserMetaData<?>> userTemplate = viewLoader
                 .getCurrentUserTemplate();
         // check if the templateName is null or empty
@@ -135,7 +140,7 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
             final String log = LogBuilder
                     .logBuilderFromStringArgs("Can not update template, userTemplate is null")
                     .toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return new ResponseEntity<CommonSession>(
                     CommonSession.createFromHttpSession(request.getSession()),
                     HttpStatusCode.valueOf(404));
@@ -163,13 +168,13 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
             String templateName,
             HttpServletRequest request) {
 
-        LOG("AbstractViewController::getTemplate()");
+        LOGGER.infoLevel("AbstractViewController::getTemplate()");
 
         // check if the templateName is null or empty
         if (templateName == null || templateName.isEmpty()) {
             final String log = LogBuilder
                     .logBuilderFromStringArgs("templateName", " is null or empty").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return new ResponseEntity<AbstractHtmlObject>(
                     AbstractHtmlObject.createEmptyAbstractHtmlObject(),
                     HttpStatusCode.valueOf(404));
@@ -185,26 +190,26 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
         if (retrievedTemplate == null) {
             String log = LogBuilder.logBuilderFromStringArgs(templateName,
                     " not found in viewLoader: null", "  Available templates: ").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             log = LogBuilder.logBuilderFromSet(this.viewLoader.keySet()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             httpCode = HttpStatusCode.valueOf(404);
         } else if (retrievedTemplate.isEmpty()) {
             String log = LogBuilder.logBuilderFromStringArgs(templateName,
                     " not found in viewLoader: empty", "  Available templates: ").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             log = LogBuilder.logBuilderFromSet(this.viewLoader.keySet()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             httpCode = HttpStatusCode.valueOf(404);
         } else if (retrievedTemplate.getHead() == null) {
             final String log = LogBuilder
                     .logBuilderFromStringArgs(templateName,
                             " not found in viewLoader: head is null")
                     .toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             httpCode = HttpStatusCode.valueOf(404);
         } else {
-            LOG(templateName, " found in viewLoader");
+            LOGGER.infoLevel(templateName, " found in viewLoader");
         }
 
         AbstractUserTemplate<? extends AbstractCommonUser<?, ?>, ? extends AbstractCommonUserMetaData<?>> currentUserTemplate = viewLoader
@@ -214,7 +219,7 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
                 currentUserTemplate.get(AbstractUserTemplate.USERNAME_TILE_KEY).toString(),
                 " email - ",
                 currentUserTemplate.get(AbstractUserTemplate.EMAIL_TILE_KEY).toString()).toString();
-        LOG(log);
+        LOGGER.infoLevel(log);
         return new ResponseEntity<AbstractHtmlObject>(retrievedTemplate != null
                 ? retrievedTemplate.getHead()
                 : AbstractHtmlObject.createEmptyAbstractHtmlObject(), httpCode);
@@ -228,12 +233,12 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
             String templateName,
             HttpServletRequest request) {
 
-        LOG("AbstractViewController::getUserTemplate()");
+        LOGGER.infoLevel("AbstractViewController::getUserTemplate()");
         // check if the userId is null or empty
         if (userId == null || userId.isEmpty()) {
             final String log = LogBuilder.logBuilderFromStringArgs(AbstractViewController.class,
                     "userId", " is null or empty").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return new ResponseEntity<AbstractHtmlObject>(
                     AbstractHtmlObject.createEmptyAbstractHtmlObject(),
                     HttpStatusCode.valueOf(404));
@@ -242,7 +247,7 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
         if (templateName == null || templateName.isEmpty()) {
             final String log = LogBuilder.logBuilderFromStringArgs(AbstractViewController.class,
                     "templateName", " is null or empty").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return new ResponseEntity<AbstractHtmlObject>(
                     AbstractHtmlObject.createEmptyAbstractHtmlObject(),
                     HttpStatusCode.valueOf(404));
@@ -265,12 +270,12 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
         // TODO: commented out for now. This will break this method. 2026/7/30 - chuck
         // currentUserTemplate.setUser(user);
 
-        LOG("DEBUG currentUserTemplate");
+        LOGGER.infoLevel("DEBUG currentUserTemplate");
         currentUserTemplate.reload();
         final String log = LogBuilder
                 .logBuilderFromStringArgs(AbstractHtmlObject.class, currentUserTemplate.toString())
                 .toString();
-        LOG(log);
+        LOGGER.infoLevel(log);
         return new ResponseEntity<AbstractHtmlObject>(currentUserTemplate.getHead(),
                 HttpStatus.ACCEPTED);
     }
@@ -288,13 +293,13 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
         if (templateName == null || templateName.isEmpty()) {
             final String log = LogBuilder
                     .logBuilderFromStringArgs("templateName", " is null or empty").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return new ResponseEntity<AbstractComponent>(AbstractComponent.createEmptyComponent(),
                     HttpStatusCode.valueOf(404));
         } else if (componentName == null || componentName.isEmpty()) {
             final String log = LogBuilder
                     .logBuilderFromStringArgs("componentName", " is null or empty").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return new ResponseEntity<AbstractComponent>(AbstractComponent.createEmptyComponent(),
                     HttpStatusCode.valueOf(404));
         }
@@ -310,26 +315,26 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
         if (retrievedTemplate == null) {
             String log = LogBuilder.logBuilderFromStringArgs(templateName,
                     " not found in viewLoader: null", "  Available templates: ").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             log = LogBuilder.logBuilderFromSet(this.viewLoader.keySet()).toString();
             httpCode = HttpStatusCode.valueOf(404);
         } else if (retrievedTemplate.isEmpty()) {
             String log = LogBuilder.logBuilderFromStringArgs(templateName,
                     " not found in viewLoader: empty", "  Available templates: ").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             log = LogBuilder.logBuilderFromSet(this.viewLoader.keySet()).toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             httpCode = HttpStatusCode.valueOf(404);
         } else if (retrievedTemplate.getHead() == null) {
             final String log = LogBuilder
                     .logBuilderFromStringArgs(templateName,
                             " not found in viewLoader: head is null")
                     .toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             httpCode = HttpStatusCode.valueOf(404);
         } else {
             // Found template now check for component
-            LOG(templateName, " found in viewLoader");
+            LOGGER.infoLevel(templateName, " found in viewLoader");
             retrievedComponent = retrievedTemplate.get(componentName);
             if (retrievedComponent == null) {
                 String log = LogBuilder.logBuilderFromStringArgs(componentName,
@@ -337,7 +342,7 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
                 log = LogBuilder.logBuilderFromSet(retrievedTemplate.keySet()).toString();
                 httpCode = HttpStatusCode.valueOf(404);
             } else {
-                LOG(componentName, " found in template");
+                LOGGER.infoLevel(componentName, " found in template");
             }
         }
 
@@ -366,7 +371,7 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
         if (templateName == null || templateName.isEmpty()) {
             final String log = LogBuilder
                     .logBuilderFromStringArgs("templateName", " is null or empty").toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return new ResponseEntity<AbstractHtmlObject>(
                     AbstractHtmlObject.createEmptyAbstractHtmlObject(),
                     HttpStatusCode.valueOf(404));
@@ -374,7 +379,7 @@ public abstract class AbstractViewController<USER extends AbstractCommonUser<USE
         if (updatedTemplate == null) {
             final String log = LogBuilder.logBuilderFromStringArgs("template", " is null")
                     .toString();
-            LOG(log);
+            LOGGER.infoLevel(log);
             return new ResponseEntity<AbstractHtmlObject>(
                     AbstractHtmlObject.createEmptyAbstractHtmlObject(),
                     HttpStatusCode.valueOf(404));

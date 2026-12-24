@@ -1,9 +1,10 @@
 package com.rumpus.common.Controller.Integrations;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Integrations.notion.NotionIntegration;
 import com.rumpus.common.Integrations.notion.NotionIntegrationEntry;
 import com.rumpus.common.Integrations.notion.NotionIntegrationRegistry;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.util.StringUtil;
 
 import org.springframework.http.HttpStatus;
@@ -17,10 +18,13 @@ import java.util.Map;
  * Abstract controller for exposing Notion integration endpoints (CRUD) without
  * requiring databaseId or pageId in the URL.
  *
- * Provides detailed debug logging through LOG() calls for tracing execution,
- * parameter values, and API failures.
+ * Provides detailed debug logging through LOGGER.infoLevel() calls for tracing
+ * execution, parameter values, and API failures.
  */
-public abstract class AbstractNotionIntegrationController extends AbstractCommonObject {
+public abstract class AbstractNotionIntegrationController {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractNotionIntegrationController.class);
 
     // ==============================
     // URL Constants
@@ -56,14 +60,16 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
      */
     protected void debugNotionRegistry() {
         if (notionRegistry == null) {
-            LOG("debugNotionRegistry() -> WARNING: notionRegistry is null (no entries to display).");
+            LOGGER.infoLevel(
+                    "debugNotionRegistry() -> WARNING: notionRegistry is null (no entries to display).");
             return;
         }
 
-        LOG("debugNotionRegistry() -> Listing all entries in NotionIntegrationRegistry:");
+        LOGGER.infoLevel(
+                "debugNotionRegistry() -> Listing all entries in NotionIntegrationRegistry:");
         Map<String, NotionIntegrationEntry> entries = notionRegistry.getAll();
         if (entries == null || entries.isEmpty()) {
-            LOG("debugNotionRegistry() -> Registry is empty.");
+            LOGGER.infoLevel("debugNotionRegistry() -> Registry is empty.");
             return;
         }
 
@@ -71,9 +77,10 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
             String name = entry.getKey();
             NotionIntegrationEntry notionEntry = entry.getValue();
             final String id = notionEntry != null ? notionEntry.getNotionId() : "null";
-            LOG(" - Entry:", name, "Notion ID:", id, "Object:", notionEntry.toString());
+            LOGGER.infoLevel(" - Entry:", name, "Notion ID:", id, "Object:",
+                    notionEntry != null ? notionEntry.toString() : "null");
         }
-        LOG("debugNotionRegistry() -> Registry listing complete. Total entries:",
+        LOGGER.infoLevel("debugNotionRegistry() -> Registry listing complete. Total entries:",
                 String.valueOf(entries.size()));
     }
 
@@ -83,23 +90,24 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
      */
     protected void debugNotionMap() {
         if (notionMap == null) {
-            LOG("debugNotionMap() -> WARNING: notionMap is null (no integrations loaded).");
+            LOGGER.infoLevel(
+                    "debugNotionMap() -> WARNING: notionMap is null (no integrations loaded).");
             return;
         }
 
-        LOG("debugNotionMap() -> Listing all NotionIntegration instances:");
+        LOGGER.infoLevel("debugNotionMap() -> Listing all NotionIntegration instances:");
         if (notionMap.isEmpty()) {
-            LOG("debugNotionMap() -> No NotionIntegration instances found.");
+            LOGGER.infoLevel("debugNotionMap() -> No NotionIntegration instances found.");
             return;
         }
 
         for (Map.Entry<String, NotionIntegration> entry : notionMap.entrySet()) {
             String key = entry.getKey();
             NotionIntegration notion = entry.getValue();
-            LOG(" - Integration key:", key,
+            LOGGER.infoLevel(" - Integration key:", key,
                     "Object:", notion != null ? notion.toString() : "null");
         }
-        LOG("debugNotionMap() -> Integration listing complete. Total integrations:",
+        LOGGER.infoLevel("debugNotionMap() -> Integration listing complete. Total integrations:",
                 String.valueOf(notionMap.size()));
     }
 
@@ -165,7 +173,7 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
             @RequestParam(required = false, name = "excludeNames")
             String excludeNames) {
 
-        LOG("getUsers() -> called with integrationKey:", integrationKey,
+        LOGGER.infoLevel("getUsers() -> called with integrationKey:", integrationKey,
                 "include:", include, "exclude:", exclude, "excludeNames:", excludeNames);
 
         // Parse optional CSV parameters into lists
@@ -175,10 +183,12 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
 
         // Delegate API handling to a common request wrapper
         return handleRequest(integrationKey, notion -> {
-            LOG("getUsers() -> Fetching users for integrationKey:", integrationKey);
+            LOGGER.infoLevel("getUsers() -> Fetching users for integrationKey:", integrationKey);
             String response = notion.listUsers();
-            LOG("getUsers() -> Successfully fetched users for integrationKey:", integrationKey);
-            LOG("getUsers() -> Got raw response length:", String.valueOf(response.length()));
+            LOGGER.infoLevel("getUsers() -> Successfully fetched users for integrationKey:",
+                    integrationKey);
+            LOGGER.infoLevel("getUsers() -> Got raw response length:",
+                    String.valueOf(response.length()));
 
             // If no filters are specified, return the unmodified JSON from Notion
             if (includeFields.isEmpty() && excludeFields.isEmpty() && excludedNames.isEmpty()) {
@@ -205,16 +215,18 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
             @RequestParam
             String name) {
 
-        LOG("AbstractNotionIntegrationController::getDatabase() -> called with integrationKey:",
+        LOGGER.infoLevel(
+                "AbstractNotionIntegrationController::getDatabase() -> called with integrationKey:",
                 integrationKey,
                 "name:", name);
 
         return handleRequest(integrationKey, notion -> {
-            LOG("getDatabase() -> Fetching databaseId from notionRegistry for name:", name);
+            LOGGER.infoLevel("getDatabase() -> Fetching databaseId from notionRegistry for name:",
+                    name);
             String databaseId = getNotionIdSafely(name);
-            LOG("getDatabase() -> Querying database with ID:", databaseId);
+            LOGGER.infoLevel("getDatabase() -> Querying database with ID:", databaseId);
             String response = notion.queryDatabase(databaseId);
-            LOG("getDatabase() -> Query successful for database:", name);
+            LOGGER.infoLevel("getDatabase() -> Query successful for database:", name);
             return response;
         });
     }
@@ -228,18 +240,20 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
             @RequestParam
             String name) {
 
-        LOG("AbstractNotionIntegrationController::createPage() -> called with integrationKey:",
+        LOGGER.infoLevel(
+                "AbstractNotionIntegrationController::createPage() -> called with integrationKey:",
                 integrationKey,
                 "database name:", name);
-        LOG("createPage() -> Payload length:",
+        LOGGER.infoLevel("createPage() -> Payload length:",
                 String.valueOf(jsonBody != null ? jsonBody.length() : 0));
 
         return handleRequest(integrationKey, notion -> {
-            LOG("createPage() -> Fetching databaseId from notionRegistry for name:", name);
+            LOGGER.infoLevel("createPage() -> Fetching databaseId from notionRegistry for name:",
+                    name);
             String databaseId = getNotionIdSafely(name);
-            LOG("createPage() -> Creating page in databaseId:", databaseId);
+            LOGGER.infoLevel("createPage() -> Creating page in databaseId:", databaseId);
             String response = notion.createPage(databaseId, jsonBody);
-            LOG("createPage() -> Page creation successful for database:", name);
+            LOGGER.infoLevel("createPage() -> Page creation successful for database:", name);
             return response;
         });
     }
@@ -253,18 +267,19 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
             @RequestBody
             String jsonBody) {
 
-        LOG("AbstractNotionIntegrationController::updatePage() -> called with integrationKey:",
+        LOGGER.infoLevel(
+                "AbstractNotionIntegrationController::updatePage() -> called with integrationKey:",
                 integrationKey,
                 "page name:", name);
-        LOG("updatePage() -> Payload length:",
+        LOGGER.infoLevel("updatePage() -> Payload length:",
                 String.valueOf(jsonBody != null ? jsonBody.length() : 0));
 
         return handleRequest(integrationKey, notion -> {
-            LOG("updatePage() -> Fetching pageId from notionRegistry for name:", name);
+            LOGGER.infoLevel("updatePage() -> Fetching pageId from notionRegistry for name:", name);
             String pageId = getNotionIdSafely(name);
-            LOG("updatePage() -> Updating pageId:", pageId);
+            LOGGER.infoLevel("updatePage() -> Updating pageId:", pageId);
             String response = notion.updatePage(pageId, jsonBody);
-            LOG("updatePage() -> Update successful for page:", name);
+            LOGGER.infoLevel("updatePage() -> Update successful for page:", name);
             return response;
         });
     }
@@ -276,16 +291,17 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
             @RequestParam
             String name) {
 
-        LOG("AbstractNotionIntegrationController::deletePage() -> called with integrationKey:",
+        LOGGER.infoLevel(
+                "AbstractNotionIntegrationController::deletePage() -> called with integrationKey:",
                 integrationKey,
                 "page name:", name);
 
         return handleRequest(integrationKey, notion -> {
-            LOG("deletePage() -> Fetching pageId from notionRegistry for name:", name);
+            LOGGER.infoLevel("deletePage() -> Fetching pageId from notionRegistry for name:", name);
             String pageId = getNotionIdSafely(name);
-            LOG("deletePage() -> Archiving (deleting) pageId:", pageId);
+            LOGGER.infoLevel("deletePage() -> Archiving (deleting) pageId:", pageId);
             String response = notion.deletePage(pageId);
-            LOG("deletePage() -> Delete successful for page:", name);
+            LOGGER.infoLevel("deletePage() -> Delete successful for page:", name);
             return response;
         });
     }
@@ -296,49 +312,53 @@ public abstract class AbstractNotionIntegrationController extends AbstractCommon
 
     private String getNotionIdSafely(String name) {
         if (notionRegistry == null) {
-            LOG("getNotionIdSafely() -> ERROR: notionRegistry is null");
+            LOGGER.infoLevel("getNotionIdSafely() -> ERROR: notionRegistry is null");
             throw new IllegalStateException("Notion registry not initialized");
         }
 
         final NotionIntegrationEntry notionEntry = notionRegistry.get(name);
         if (notionEntry == null) {
-            LOG("getNotionIdSafely() -> ERROR: No registry entry found for name:", name);
+            LOGGER.infoLevel("getNotionIdSafely() -> ERROR: No registry entry found for name:",
+                    name);
             throw new IllegalArgumentException("No Notion registry entry for name: " + name);
         }
 
         String id = notionEntry.getNotionId();
-        LOG("getNotionIdSafely() -> Found Notion ID for name:", name, "id:", id);
+        LOGGER.infoLevel("getNotionIdSafely() -> Found Notion ID for name:", name, "id:", id);
         return id;
     }
 
     protected NotionIntegration getNotionIntegration(String key) {
-        LOG("getNotionIntegration() -> Fetching integration with key:", key);
+        LOGGER.infoLevel("getNotionIntegration() -> Fetching integration with key:", key);
         NotionIntegration notion = notionMap.get(key);
         if (notion == null) {
-            LOG("getNotionIntegration() -> WARNING: No NotionIntegration found for key:", key);
+            LOGGER.infoLevel(
+                    "getNotionIntegration() -> WARNING: No NotionIntegration found for key:", key);
         } else {
-            LOG("getNotionIntegration() -> Found NotionIntegration for key:", key);
+            LOGGER.infoLevel("getNotionIntegration() -> Found NotionIntegration for key:", key);
         }
         return notion;
     }
 
     private ResponseEntity<String> handleRequest(String integrationKey, NotionOperation operation) {
-        LOG("handleRequest() -> Starting request for integrationKey:", integrationKey);
+        LOGGER.infoLevel("handleRequest() -> Starting request for integrationKey:", integrationKey);
 
         NotionIntegration notion = notionMap.get(integrationKey);
         if (notion == null) {
-            LOG("handleRequest() -> ERROR: No NotionIntegration found for key:", integrationKey);
+            LOGGER.infoLevel("handleRequest() -> ERROR: No NotionIntegration found for key:",
+                    integrationKey);
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("No Notion integration found for key: " + integrationKey);
         }
 
         try {
-            LOG("handleRequest() -> Executing operation for key:", integrationKey);
+            LOGGER.infoLevel("handleRequest() -> Executing operation for key:", integrationKey);
             String result = operation.execute(notion);
-            LOG("handleRequest() -> Operation successful for key:", integrationKey);
+            LOGGER.infoLevel("handleRequest() -> Operation successful for key:", integrationKey);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            LOG("handleRequest() -> ERROR during Notion API call for key:", integrationKey,
+            LOGGER.infoLevel("handleRequest() -> ERROR during Notion API call for key:",
+                    integrationKey,
                     "Exception type:", e.getClass().getSimpleName(),
                     "Message:", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

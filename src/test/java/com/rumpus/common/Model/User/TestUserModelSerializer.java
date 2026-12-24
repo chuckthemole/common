@@ -18,7 +18,7 @@ import com.rumpus.common.User.AbstractCommonUserMetaData;
 public class TestUserModelSerializer extends AbstractModelSerializer<TestUserModel> {
 
     public TestUserModelSerializer() {
-        super("TestUserModelSerializer", SerializationType.JSON);
+        super(SerializationType.JSON);
     }
 
     @Override
@@ -45,7 +45,7 @@ public class TestUserModelSerializer extends AbstractModelSerializer<TestUserMod
     public TestUserModel readJson(JsonReader in) throws IOException {
         TestUserModelFactory factory = new TestUserModelFactory();
         TestUserModel user = factory.createUser(
-                EMPTY_UUID, USERNAME, EMAIL, PASSWORD, null);
+                ICommon.EMPTY_UUID, ICommon.USERNAME, ICommon.EMAIL, ICommon.PASSWORD, null);
         TestUserModelMetaData metaData = factory.createMetaData();
         in.beginObject();
         String fieldname = null;

@@ -2,10 +2,7 @@ package com.rumpus.common.Cache;
 
 import java.util.Optional;
 
-import com.rumpus.common.AbstractCommonObject;
-
-abstract public class AbstractLRUCache<KEY,
-        VALUE extends CacheElement<KEY, ?>> extends AbstractCommonObject
+abstract public class AbstractLRUCache<KEY, VALUE extends CacheElement<KEY, ?>>
         implements
             ICache<KEY, VALUE> {
 
@@ -70,14 +67,5 @@ abstract public class AbstractLRUCache<KEY,
             // sb.append(key).append(" -> ").append(this.cache.get(key)).append(", ");
         }
         return sb.toString();
-    }
-
-    private static void LOG_THIS(String... args) {
-        com.rumpus.common.ICommon.LOG(AbstractLRUCache.class, args);
-    }
-
-    private static void LOG_THIS(com.rumpus.common.Log.ICommonLogger.LogLevel level,
-            String... args) {
-        com.rumpus.common.ICommon.LOG(AbstractLRUCache.class, level, args);
     }
 }

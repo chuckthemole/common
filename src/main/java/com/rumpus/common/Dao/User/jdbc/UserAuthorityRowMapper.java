@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.UUID;
 import java.util.function.Function;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
 import com.rumpus.common.Dao.jdbc.AbstractJdbcRowMapper;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
@@ -82,7 +83,7 @@ public class UserAuthorityRowMapper
                                 e.getStackTrace())
                         .toString();
 
-                LOG(LogLevel.ERROR, log);
+                ICommon.LOG(UserAuthorityRowMapper.class, LogLevel.ERROR, log);
 
                 // Do not silently return a null model.
                 throw new IllegalStateException(

@@ -11,12 +11,16 @@ import java.util.Set;
 
 import org.springframework.session.Session;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.ICommon;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.util.Random;
 
 import jakarta.servlet.http.HttpSession;
 
-public class CommonSession extends AbstractCommonObject implements Session {
+public class CommonSession implements Session {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(CommonSession.class);
 
     private String id;
 
@@ -77,7 +81,7 @@ public class CommonSession extends AbstractCommonObject implements Session {
         try {
             tempCreationTime = Instant.parse(Long.toString(session.getCreationTime()));
         } catch (DateTimeParseException exception) {
-            LOG("Unable to parse creation time for HttpSession.");
+            LOGGER.infoLevel("Unable to parse creation time for HttpSession.");
         }
         if (tempCreationTime == Instant.MAX) {
             tempCreationTime = Instant.now();
@@ -89,7 +93,7 @@ public class CommonSession extends AbstractCommonObject implements Session {
         try {
             this.lastAccessedTime = Instant.parse(Long.toString(session.getLastAccessedTime()));
         } catch (DateTimeParseException exception) {
-            LOG("Unable to parse last accessed time for HttpSession.");
+            LOGGER.infoLevel("Unable to parse last accessed time for HttpSession.");
         }
         if (this.lastAccessedTime == Instant.MAX) {
             this.lastAccessedTime = Instant.now();
@@ -112,7 +116,7 @@ public class CommonSession extends AbstractCommonObject implements Session {
             this.maxInactiveInterval = Duration
                     .parse(Integer.toString(session.getMaxInactiveInterval()));
         } catch (DateTimeParseException exception) {
-            LOG("Unable to parse max inactive interval for HttpSession.");
+            LOGGER.infoLevel("Unable to parse max inactive interval for HttpSession.");
         }
         if (Duration.ZERO.equals(this.maxInactiveInterval)) {
             this.maxInactiveInterval = Duration.ofMinutes(DEFAULT_MAX_INACTIVE_INTERVAL);
@@ -202,7 +206,7 @@ public class CommonSession extends AbstractCommonObject implements Session {
     }
 
     @Override
-    @SuppressWarnings(UNCHECKED)
+    @SuppressWarnings(ICommon.UNCHECKED)
     public String getAttribute(String attributeName) {
         final String attribute = this.attributes.get(attributeName);
         return attribute != null ? attribute : "";

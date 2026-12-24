@@ -8,10 +8,8 @@ import com.rumpus.common.Model.AbstractModelSerializer;
 
 public class ForumPostSerializer extends AbstractModelSerializer<ForumPost> {
 
-    private static final String NAME = "ForumPostSerializer";
-
     public ForumPostSerializer() {
-        super(NAME, SerializationType.JSON);
+        super(SerializationType.JSON);
     }
 
     // TODO: started this type adapter, need to finish.

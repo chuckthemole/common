@@ -4,7 +4,8 @@ import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.core.env.Environment;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 
 import java.util.Arrays;
@@ -24,7 +25,10 @@ import java.util.Objects;
  * human-readable debug output that can later be printed or logged (e.g., from
  * a @PostConstruct).
  */
-public final class NotionIntegrationLoader extends AbstractCommonObject {
+public final class NotionIntegrationLoader {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(NotionIntegrationLoader.class);
 
     // Prevent instantiation — this is a static utility class.
     private NotionIntegrationLoader() {
@@ -56,7 +60,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
 
         // Guard against null debugOutput
         if (debugOutput == null) {
-            LOG(NotionIntegrationLoader.class, LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "NotionIntegrationLoader::load() -> debugOutput is null. Caller must pass a valid StringBuilder instance.");
             return;
         }
@@ -73,7 +77,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
                     "No Notion integration entries found for key '%s'. Skipping load.%n",
                     propertyKey);
             debugOutput.append(msg);
-            LOG_THIS(msg);
+            LOGGER.infoLevel(msg);
             return;
         }
 
@@ -81,7 +85,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
         String msg = String.format("Loading Notion integration entries for key '%s': %s%n",
                 propertyKey, joinedEntries);
         debugOutput.append(msg);
-        LOG_THIS(msg);
+        LOGGER.infoLevel(msg);
 
         // Register each entry
         entries.forEach(
@@ -91,7 +95,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
                 "Completed loading Notion integrations for '%s'. Registry now contains %d entries.%n",
                 propertyKey, registry.size());
         debugOutput.append(completeMsg);
-        LOG_THIS(completeMsg);
+        LOGGER.infoLevel(completeMsg);
     }
 
     /**
@@ -114,7 +118,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
 
         // Guard against null debugOutput
         if (debugOutput == null) {
-            LOG(NotionIntegrationLoader.class, LogLevel.ERROR,
+            LOGGER.logAtLevel(LogLevel.ERROR,
                     "NotionIntegrationLoader::load() -> debugOutput is null. Caller must pass a valid StringBuilder instance.");
             return;
         }
@@ -126,7 +130,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
         if (entries.isEmpty()) {
             String msg = "No Notion integration entries configured. Skipping load.\n";
             debugOutput.append(msg);
-            LOG_THIS(msg);
+            LOGGER.infoLevel(msg);
             return;
         }
 
@@ -135,7 +139,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
                 entries.size(),
                 entries.size() == 1 ? "y" : "ies");
         debugOutput.append(msg);
-        LOG_THIS(msg);
+        LOGGER.infoLevel(msg);
 
         entries.forEach((name, value) -> {
             try {
@@ -159,7 +163,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
                         notionEntry);
 
                 debugOutput.append(registerMsg);
-                LOG_THIS(registerMsg);
+                LOGGER.infoLevel(registerMsg);
 
             } catch (Exception e) {
                 String errMsg = String.format(
@@ -168,7 +172,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
                         e.getMessage());
 
                 debugOutput.append(errMsg);
-                LOG_THIS(errMsg);
+                LOGGER.infoLevel(errMsg);
             }
         });
 
@@ -177,7 +181,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
                 registry.size());
 
         debugOutput.append(completeMsg);
-        LOG_THIS(completeMsg);
+        LOGGER.infoLevel(completeMsg);
     }
 
     // --- Private helpers ---
@@ -196,7 +200,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
             String msg = String.format("Read property '%s' as single string: %s%n", propertyKey,
                     singleString);
             debugOutput.append(msg);
-            LOG_THIS(msg);
+            LOGGER.infoLevel(msg);
             return Arrays.asList(singleString.split(","));
         }
 
@@ -210,7 +214,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
                 String msg = String.format("Read property '%s' as YAML list: %s%n", propertyKey,
                         list);
                 debugOutput.append(msg);
-                LOG_THIS(msg);
+                LOGGER.infoLevel(msg);
             }
 
             return list;
@@ -218,7 +222,7 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
             String errMsg = String.format("Failed to read property '%s' as list: %s%n", propertyKey,
                     e.getMessage());
             debugOutput.append(errMsg);
-            LOG_THIS(errMsg);
+            LOGGER.infoLevel(errMsg);
             return Collections.emptyList();
         }
     }
@@ -248,14 +252,14 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
 
             String msg = String.format("Registered Notion integration entry: %s%n", notionEntry);
             debugOutput.append(msg);
-            LOG_THIS(msg);
+            LOGGER.infoLevel(msg);
 
         } catch (Exception e) {
             String errMsg = String.format(
                     "Failed to parse/register Notion integration entry '%s' for property '%s': %s%n",
                     entry, propertyKey, e.getMessage());
             debugOutput.append(errMsg);
-            LOG_THIS(errMsg);
+            LOGGER.infoLevel(errMsg);
         }
     }
 
@@ -267,12 +271,5 @@ public final class NotionIntegrationLoader extends AbstractCommonObject {
         return "NotionIntegrationLoader{" +
                 "class=" + this.getClass().getSimpleName() +
                 ", purpose='Utility for loading Notion integration configs from Environment'}";
-    }
-
-    /**
-     * Local helper for consistent debug-level logging.
-     */
-    private static void LOG_THIS(String message) {
-        LOG(NotionIntegrationLoader.class, LogLevel.DEBUG, message);
     }
 }

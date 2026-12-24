@@ -11,8 +11,8 @@ import com.rumpus.common.Model.IModelIdManager;
 /**
  * Represents a scheduled background job and its configuration.
  *
- * The jobKey identifies the implementation registered in the application.
- * The config map contains job-specific configuration.
+ * The jobKey identifies the implementation registered in the application. The
+ * config map contains job-specific configuration.
  *
  * Scheduling configuration is stored separately from job-specific config.
  */
@@ -23,8 +23,8 @@ public class ScheduledJob extends AbstractModel<ScheduledJob, UUID> {
     // =========================================================================
 
     /**
-     * Stable identifier used to locate the job implementation.
-     * Example: "event-log-retention"
+     * Stable identifier used to locate the job implementation. Example:
+     * "event-log-retention"
      */
     private String jobKey;
 
@@ -37,14 +37,12 @@ public class ScheduledJob extends AbstractModel<ScheduledJob, UUID> {
     private ScheduleType scheduleType = ScheduleType.CRON;
 
     /**
-     * Spring-compatible cron expression.
-     * Example: "0 0 2 * * *" (daily at 2:00 AM).
+     * Spring-compatible cron expression. Example: "0 0 2 * * *" (daily at 2:00 AM).
      */
     private String cronExpression;
 
     /**
-     * IANA timezone identifier.
-     * Example: "America/New_York".
+     * IANA timezone identifier. Example: "America/New_York".
      */
     private String timezone = "UTC";
 
@@ -56,12 +54,7 @@ public class ScheduledJob extends AbstractModel<ScheduledJob, UUID> {
     /**
      * Job-specific configuration.
      *
-     * Example:
-     * {
-     * "target": "all",
-     * "activeDays": 21,
-     * "archiveDays": 1
-     * }
+     * Example: { "target": "all", "activeDays": 21, "archiveDays": 1 }
      */
     private Map<String, Object> config = new HashMap<>();
 
@@ -100,8 +93,8 @@ public class ScheduledJob extends AbstractModel<ScheduledJob, UUID> {
     /**
      * Validates the configuration required to schedule this job.
      *
-     * Cron expression syntax is validated by Spring's CronTrigger
-     * when the scheduler registers the job.
+     * Cron expression syntax is validated by Spring's CronTrigger when the
+     * scheduler registers the job.
      */
     public void validate() {
         if (jobKey == null || jobKey.isBlank()) {

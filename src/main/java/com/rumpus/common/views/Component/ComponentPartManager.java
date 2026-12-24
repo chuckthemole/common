@@ -1,5 +1,6 @@
 package com.rumpus.common.views.Component;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Manager.AbstractCommonManager;
 import com.rumpus.common.views.Html.AbstractHtmlObject;
 import com.rumpus.common.views.Html.Attribute;
@@ -37,7 +38,7 @@ public class ComponentPartManager extends AbstractCommonManager<String, Abstract
      *            or "BulmaWelcome"
      */
     public void registerComponent(String component) {
-        LOG("Registering component: '" + component + "'");
+        ICommon.LOG(ComponentPartManager.class, "Registering component: '", component, "'");
         componentUniqueIds.createUniqueIdSetWithDefaultLength(component);
     }
 

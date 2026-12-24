@@ -1,5 +1,7 @@
 package com.rumpus.common.views.Component;
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.views.Html.AbstractHtmlObject;
 import com.rumpus.common.views.Html.Attribute;
@@ -36,6 +38,8 @@ import com.rumpus.common.views.Html.Attribute;
  * class=container, class=title, class=subtitle, class=subtitle"
  */
 public abstract class AbstractWelcome extends AbstractComponent {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractWelcome.class);
 
     public static final String SECTION_ATTRIBUTE = "section";
     public static final String DIV_ATTRIBUTE = "div";
@@ -132,13 +136,13 @@ public abstract class AbstractWelcome extends AbstractComponent {
         return new AbstractWelcome("EMPTY_WELCOM", "") {
             @Override
             protected ComponentAttributeManager initComponentAttributeManager() {
-                LOG("initComponentAttributeManager() called in createEmptyWelcome()");
+                LOGGER.infoLevel("initComponentAttributeManager() called in createEmptyWelcome()");
                 return ComponentAttributeManager.create();
             }
 
             @Override
             public void setChildrenForComponent() {
-                LOG("setChildrenForComponent() called in createEmptyWelcome()");
+                LOGGER.infoLevel("setChildrenForComponent() called in createEmptyWelcome()");
             }
         };
     }
@@ -184,7 +188,7 @@ public abstract class AbstractWelcome extends AbstractComponent {
                     htmlObject.setHtmlAttributes(
                             super.componentAttributeManager.get(SUB_SUB_HEADER_ATTRIBUTE));
                 } else {
-                    LOG(LogLevel.ERROR, "Invalid welcome component h type: ", hType);
+                    LOGGER.logAtLevel(LogLevel.ERROR, "Invalid welcome component h type: ", hType);
                     continue;
                 }
                 if (htmlObject != null) {
@@ -195,7 +199,7 @@ public abstract class AbstractWelcome extends AbstractComponent {
                     containerDiv.addChild(htmlObject);
                 }
             } else {
-                LOG("Invalid welcome component: "
+                LOGGER.infoLevel("Invalid welcome component: "
                         + welcomeComponentsArray[welcomeComponentsArrayIndex]);
                 continue;
             }

@@ -8,7 +8,8 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 
 /**
  * Configures Spring WebSocket/STOMP messaging.
@@ -42,9 +43,11 @@ import com.rumpus.common.AbstractCommonObject;
 @EnableWebSocketMessageBroker
 @EnableWebSocketSecurity
 @EnableConfigurationProperties(WebSocketProperties.class)
-public class WebSocketConfig extends AbstractCommonObject
+public class WebSocketConfig
         implements
             WebSocketMessageBrokerConfigurer {
+
+    private final ICommonLogger LOGGER = CommonLogging.createLogger(WebSocketConfig.class);
 
     private final WebSocketProperties properties;
 
@@ -55,8 +58,7 @@ public class WebSocketConfig extends AbstractCommonObject
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
 
-        LOG("Registering WebSocket endpoint: ",
-                properties.getEndpoint());
+        LOGGER.infoLevel("Registering WebSocket endpoint: ", properties.getEndpoint());
 
         registry.addEndpoint(properties.getEndpoint())
                 .setAllowedOriginPatterns(
@@ -67,7 +69,7 @@ public class WebSocketConfig extends AbstractCommonObject
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
 
-        LOG("Configuring WebSocket message broker.");
+        LOGGER.infoLevel("Configuring WebSocket message broker.");
 
         registry.setApplicationDestinationPrefixes(
                 properties.getApplicationDestinationPrefix());

@@ -7,10 +7,8 @@ import com.google.gson.stream.JsonWriter;
 
 public class TestModelSerializer extends AbstractModelSerializer<TestModel> {
 
-    private static final String NAME = "TestModelSerializer";
-
     public TestModelSerializer() {
-        super(NAME, SerializationType.JSON);
+        super(SerializationType.JSON);
     }
 
     @Override

@@ -1,8 +1,12 @@
 package com.rumpus.common.views.Component;
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.views.Html.AbstractHtmlObject;
 
 abstract public class AbstractTile extends AbstractComponent {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(AbstractTile.class);
 
     public static final String TILE_TYPE_DELIMITER = "::";
     public static final String ANCESTOR_ATTRIBUTE = "ancestor";
@@ -101,10 +105,10 @@ abstract public class AbstractTile extends AbstractComponent {
 
     @Override
     public void setChildrenForComponent() {
-        LOG("AbstractTile::setChildrenForComponent()");
+        LOGGER.infoLevel("AbstractTile::setChildrenForComponent()");
         final String[] tileTypeAndComponentArray = super.componentAsString
                 .split(TILE_TYPE_DELIMITER);
-        LOG(tileTypeAndComponentArray);
+        LOGGER.infoLevel(tileTypeAndComponentArray);
         if (tileTypeAndComponentArray.length > 0) {
             final TileType extractedTileType = TileType
                     .fromString(tileTypeAndComponentArray[0].strip());
@@ -128,12 +132,12 @@ abstract public class AbstractTile extends AbstractComponent {
                 this.setHtmlAttributes(
                         super.componentAttributeManager.get(AbstractTile.CONTAINER_ATTRIBUTE));
             } else if (extractedTileType == null) {
-                LOG("TileType is EMPTY. TileType: 'null'");
+                LOGGER.infoLevel("TileType is EMPTY. TileType: 'null'");
             } else {
-                LOG("TileType is not valid. TileType: ", extractedTileType.toString());
+                LOGGER.infoLevel("TileType is not valid. TileType: ", extractedTileType.toString());
             }
         } else {
-            LOG("tileTypeAndComponentArray.length is not greater than 0. Length: ",
+            LOGGER.infoLevel("tileTypeAndComponentArray.length is not greater than 0. Length: ",
                     String.valueOf(tileTypeAndComponentArray.length),
                     " Consider looking at delimiter.");
         }
@@ -144,7 +148,8 @@ abstract public class AbstractTile extends AbstractComponent {
         final String[] tileComponentsArray = super.componentAsString.split(super.defaultDelimiter);
         java.util.List<AbstractHtmlObject> childElementList = new java.util.ArrayList<>();
         for (int tileComponentsArrayIndex = 0; tileComponentsArrayIndex < tileComponentsArray.length; tileComponentsArrayIndex++) {
-            // LOG("Tile component: " + tileComponentsArray[tileComponentsArrayIndex]);
+            // LOGGER.infoLevel("Tile component: " +
+            // tileComponentsArray[tileComponentsArrayIndex]);
             final String[] tileComponentAndLink = tileComponentsArray[tileComponentsArrayIndex]
                     .split(AbstractComponent.DEFAULT_LINK_DELIMITER);
             AbstractHtmlObject htmlObject = null;
@@ -153,7 +158,7 @@ abstract public class AbstractTile extends AbstractComponent {
                     String[] typeAndTitleArray = tileComponentAndLink[0]
                             .split(AbstractTile.TILE_TYPE_DELIMITER);
                     if (typeAndTitleArray.length != 2) {
-                        LOG("typeAndTitleArray.length is not 2. Length: ",
+                        LOGGER.infoLevel("typeAndTitleArray.length is not 2. Length: ",
                                 String.valueOf(typeAndTitleArray.length),
                                 " Consider looking at delimiter.");
                         continue;
@@ -173,7 +178,7 @@ abstract public class AbstractTile extends AbstractComponent {
                     String[] typeAndTitleArray = tileComponentAndLink[0]
                             .split(AbstractTile.TILE_TYPE_DELIMITER);
                     if (typeAndTitleArray.length != 2) {
-                        LOG("typeAndTitleArray.length is not 2. Length: ",
+                        LOGGER.infoLevel("typeAndTitleArray.length is not 2. Length: ",
                                 String.valueOf(typeAndTitleArray.length),
                                 " Consider looking at delimiter.");
                         continue;
@@ -189,7 +194,7 @@ abstract public class AbstractTile extends AbstractComponent {
                             super.componentAttributeManager.get(AbstractTile.SUBTITLE_ATTRIBUTE));
                 }
             } else {
-                LOG("titleComponentAndLink.length is not 1 or 2. Length: ",
+                LOGGER.infoLevel("titleComponentAndLink.length is not 1 or 2. Length: ",
                         String.valueOf(tileComponentAndLink.length),
                         " Consider looking at delimiter.");
                 continue;

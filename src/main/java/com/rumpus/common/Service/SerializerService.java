@@ -6,7 +6,6 @@ import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.util.Optional;
 
-import com.rumpus.common.AbstractCommonObject;
 import com.rumpus.common.Model.AbstractModel;
 import com.rumpus.common.Serializer.ICommonSerializer;
 import com.rumpus.common.Serializer.ISerializerRegistry;
@@ -20,7 +19,7 @@ import com.rumpus.common.Serializer.ISerializerRegistry;
  * TODO: Maybe rename this? It has an important member variable being autowired.
  * Util seems wrong.
  */
-final public class SerializerService extends AbstractCommonObject implements ISerializerService {
+final public class SerializerService implements ISerializerService {
 
     /**
      * The serializer registry

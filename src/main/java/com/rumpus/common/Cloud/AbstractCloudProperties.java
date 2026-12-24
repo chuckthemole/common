@@ -3,7 +3,6 @@ package com.rumpus.common.Cloud;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.rumpus.common.AbstractCommonObject;
 
 /**
  * AbstractCloud
@@ -13,7 +12,7 @@ import com.rumpus.common.AbstractCommonObject;
  * be subclasses? If so what is the commonality between them? Think about
  * building this out further.
  */
-abstract public class AbstractCloudProperties extends AbstractCommonObject {
+abstract public class AbstractCloudProperties {
 
     public static final String DEFAULT_KEY_VALUE_DELIM = "===";
     public static final String DEFAULT_ENTRY_DELIM = ";;;";

@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.function.Function;
 
+import com.rumpus.common.ICommon;
 import com.rumpus.common.Builder.LogBuilder;
 import com.rumpus.common.Dao.jdbc.AbstractJdbcRowMapper;
 import com.rumpus.common.Log.ICommonLogger.LogLevel;
@@ -34,7 +35,7 @@ public class AuthorityRowMapper extends AbstractJdbcRowMapper<CommonAuthority> {
                                 e.getStackTrace())
                         .toString();
 
-                LOG(LogLevel.ERROR, log);
+                ICommon.LOG(AuthorityRowMapper.class, LogLevel.ERROR, log);
 
                 return null;
             }

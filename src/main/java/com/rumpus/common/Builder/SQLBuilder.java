@@ -2,9 +2,14 @@ package com.rumpus.common.Builder;
 
 import java.util.Map;
 
+import com.rumpus.common.ICommon;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.util.StringUtil;
 
 public class SQLBuilder extends AbstractBuilder {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(SQLBuilder.class);
 
     private static final String SELECT = "SELECT";
     private static final String FROM = "FROM";
@@ -91,7 +96,7 @@ public class SQLBuilder extends AbstractBuilder {
                 .append(SPACE)
                 .append(WHERE)
                 .append(SPACE)
-                .append(USERNAME)
+                .append(ICommon.USERNAME)
                 .append(EQUALS)
                 .append(StringUtil.isQuoted(username) ? username : StringUtil.singleQuote(username))
                 .append(SEMI);
@@ -115,7 +120,7 @@ public class SQLBuilder extends AbstractBuilder {
                 .append(SPACE)
                 .append(WHERE)
                 .append(SPACE)
-                .append(ID)
+                .append(ICommon.ID)
                 .append(EQUALS)
                 .append(StringUtil.isQuoted(id) ? id : StringUtil.singleQuote(id))
                 .append(SPACE)
@@ -141,7 +146,7 @@ public class SQLBuilder extends AbstractBuilder {
                 .append(SPACE)
                 .append(WHERE)
                 .append(SPACE)
-                .append(USERNAME)
+                .append(ICommon.USERNAME)
                 .append(EQUALS)
                 .append(StringUtil.isQuoted(username) ? username : StringUtil.singleQuote(username))
                 .append(SEMI);
@@ -167,7 +172,7 @@ public class SQLBuilder extends AbstractBuilder {
                 .append(SPACE)
                 .append(WHERE)
                 .append(SPACE)
-                .append(USERNAME)
+                .append(ICommon.USERNAME)
                 .append(EQUALS)
                 .append(StringUtil.isQuoted(username) ? username : StringUtil.singleQuote(username))
                 .append(SEMI);
@@ -194,7 +199,7 @@ public class SQLBuilder extends AbstractBuilder {
                 .append(SPACE)
                 .append(WHERE)
                 .append(SPACE)
-                .append(ID)
+                .append(ICommon.ID)
                 .append(EQUALS)
                 .append(StringUtil.isQuoted(id) ? id : StringUtil.singleQuote(id))
                 .append(SPACE)
@@ -241,7 +246,7 @@ public class SQLBuilder extends AbstractBuilder {
                     .append(valuesBuilder.toString())
                     .append(SEMI);
         } else {
-            LOG("Error: No values given to perform an insert.");
+            LOGGER.errorLevel("No values given to perform an insert.");
         }
     }
 
@@ -274,7 +279,7 @@ public class SQLBuilder extends AbstractBuilder {
             this.builder.deleteCharAt(this.builder.length() - 1);
             this.builder.append(SEMI);
         } else {
-            LOG("Error: No values given to perform an update.");
+            LOGGER.errorLevel("No values given to perform an update.");
         }
     }
 
@@ -310,7 +315,7 @@ public class SQLBuilder extends AbstractBuilder {
             this.builder.append(SPACE).append(WHERE).append(SPACE).append(where).append(SEMI); // WHERE
                                                                                                // clause
         } else {
-            LOG("Error: No values given to perform an update.");
+            LOGGER.errorLevel("No values given to perform an update.");
         }
     }
 }

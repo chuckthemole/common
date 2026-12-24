@@ -1,12 +1,10 @@
 package com.rumpus.common.Builder;
 
-import com.rumpus.common.AbstractCommonObject;
-
 // import static j2html.TagCreator.*;
 
 import j2html.TagCreator;
 
-abstract class AbstractHtmlBuilder extends AbstractCommonObject implements IHtmlBuilder {
+abstract class AbstractHtmlBuilder implements IHtmlBuilder {
 
     protected static TagCreator tagCreator;
     private CSS cssFramework;

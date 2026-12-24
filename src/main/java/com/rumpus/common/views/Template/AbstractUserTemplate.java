@@ -1,5 +1,7 @@
 package com.rumpus.common.views.Template;
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.User.AbstractCommonUser;
 import com.rumpus.common.User.AbstractCommonUserMetaData;
 import com.rumpus.common.User.IUserFactory;
@@ -10,6 +12,9 @@ abstract public class AbstractUserTemplate<USER extends AbstractCommonUser<USER,
             AbstractTemplate
         implements
             IUserTemplate<USER, USER_META> {
+
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(AbstractUserTemplate.class);
 
     public static final String USERNAME_TILE_KEY = "username";
     public static final String EMAIL_TILE_KEY = "email";
@@ -39,9 +44,9 @@ abstract public class AbstractUserTemplate<USER extends AbstractCommonUser<USER,
 
     @Override
     public AbstractCommonUser<USER, USER_META> getUser() {
-        LOG("AbstractUserTemplate::getUser");
+        LOGGER.infoLevel("AbstractUserTemplate::getUser");
         if (user == null) {
-            LOG("AbstractUserTemplate::getUser: user is null");
+            LOGGER.infoLevel("AbstractUserTemplate::getUser: user is null");
             return null;
         }
         return user;

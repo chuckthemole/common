@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
-import com.rumpus.common.AbstractCommonObject;
+import com.rumpus.common.ICommon;
 
 // A collection of models. creating this to sort models
 // TODO: see if we can abstract the Collections.sort() to make generating sortBy methods easier.
@@ -46,9 +46,8 @@ import com.rumpus.common.AbstractCommonObject;
  * Collections.sort(students, gradeThenNameComparator);
  * System.out.println("Sorted by grade, then by name: " + students); } }
  */
-public abstract class AbstractModelsCollection<
-        MODEL extends AbstractModel<MODEL, ?>,
-        COLLECTION extends Collection<MODEL>> extends AbstractCommonObject
+public abstract class AbstractModelsCollection<MODEL extends AbstractModel<MODEL, ?>,
+        COLLECTION extends Collection<MODEL>>
         implements
             Collection<MODEL> {
 
@@ -74,7 +73,8 @@ public abstract class AbstractModelsCollection<
             COLLECTION extends Collection<MODEL>> List<MODEL> getSortedByIdListFromCollection(
                     COLLECTION userCollection) {
         if (userCollection == null) {
-            LOG_THIS(
+            ICommon.LOG(
+                    AbstractModelsCollection.class,
                     "AbstractModelsCollection::getSortedByIdListFromCollection: userCollection is null");
             return null;
         }
@@ -168,14 +168,5 @@ public abstract class AbstractModelsCollection<
     @Override
     public void clear() {
         this.collection.clear();
-    }
-
-    private static void LOG_THIS(String... args) {
-        com.rumpus.common.ICommon.LOG(AbstractModelsCollection.class, args);
-    }
-
-    private static void LOG_THIS(com.rumpus.common.Log.ICommonLogger.LogLevel level,
-            String... args) {
-        com.rumpus.common.ICommon.LOG(AbstractModelsCollection.class, level, args);
     }
 }
