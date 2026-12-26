@@ -2,12 +2,12 @@ package com.rumpus.common.Scheduled;
 
 import jakarta.annotation.PreDestroy;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
+
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 
 import java.util.Collection;
 import java.util.Map;
@@ -30,7 +30,7 @@ import java.util.concurrent.ScheduledFuture;
 @Component
 public class ScheduledJobScheduler {
 
-    private static final Logger logger = LoggerFactory.getLogger(ScheduledJobScheduler.class);
+    public static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobScheduler.class);
 
     private static final String PREFIX = "[ScheduledJobScheduler]";
 
@@ -89,12 +89,12 @@ public class ScheduledJobScheduler {
      */
     public synchronized void refresh(
             Collection<ScheduledJob> jobs) {
-        logger.info("{} Refreshing scheduled jobs", PREFIX);
+        LOGGER.infoLevel("{} Refreshing scheduled jobs", PREFIX);
 
         cancelAll();
 
         if (jobs == null || jobs.isEmpty()) {
-            logger.info("{} No scheduled jobs to register", PREFIX);
+            LOGGER.infoLevel("{} No scheduled jobs to register", PREFIX);
             return;
         }
 
@@ -106,7 +106,7 @@ public class ScheduledJobScheduler {
             }
 
             if (!job.isEnabled()) {
-                logger.debug(
+                LOGGER.debugLevel(
                         "{} Skipping disabled job: {}",
                         PREFIX,
                         job.getJobKey());
@@ -119,19 +119,19 @@ public class ScheduledJobScheduler {
                 registered++;
 
             } catch (Exception ex) {
-                logger.error(
+                LOGGER.errorLevel(
                         "{} Failed to register job: {}",
                         PREFIX,
                         job.getJobKey(),
-                        ex);
+                        ex.toString());
             }
         }
 
-        logger.info(
+        LOGGER.infoLevel(
                 "{} Registered {} of {} configured jobs",
                 PREFIX,
-                registered,
-                jobs.size());
+                String.valueOf(registered),
+                String.valueOf(jobs.size()));
     }
 
     /**
@@ -169,7 +169,7 @@ public class ScheduledJobScheduler {
 
         scheduledJobs.put(job.getJobKey(), future);
 
-        logger.info(
+        LOGGER.infoLevel(
                 "{} Registered job '{}' with cron '{}' in timezone '{}'",
                 PREFIX,
                 job.getJobKey(),
@@ -188,7 +188,7 @@ public class ScheduledJobScheduler {
     private void execute(ScheduledJob job) {
         String jobKey = job.getJobKey();
 
-        logger.debug("{} Triggered job: {}", PREFIX, jobKey);
+        LOGGER.debugLevel("{} Triggered job: {}", PREFIX, jobKey);
 
         boolean acquiredExecutionLock = false;
 
@@ -196,7 +196,7 @@ public class ScheduledJobScheduler {
             acquiredExecutionLock = runningJobs.add(jobKey);
 
             if (!acquiredExecutionLock) {
-                logger.warn(
+                LOGGER.warnLevel(
                         "{} Skipping overlapping execution: {}",
                         PREFIX,
                         jobKey);
@@ -216,11 +216,11 @@ public class ScheduledJobScheduler {
             try {
                 executionStore.save(execution);
             } catch (Exception ex) {
-                logger.error(
+                LOGGER.errorLevel(
                         "{} Could not persist execution start: {}",
                         PREFIX,
                         jobKey,
-                        ex);
+                        ex.toString());
                 return;
             }
 
@@ -236,31 +236,31 @@ public class ScheduledJobScheduler {
 
                 execution.markSuccess(result);
 
-                logger.info(
+                LOGGER.infoLevel(
                         "{} Job completed successfully: {} ({} ms)",
                         PREFIX,
                         jobKey,
-                        execution.getDurationMs());
+                        String.valueOf(execution.getDurationMs()));
 
             } catch (Exception ex) {
                 execution.markFailed(ex);
 
-                logger.error(
+                LOGGER.errorLevel(
                         "{} Job execution failed: {}",
                         PREFIX,
                         jobKey,
-                        ex);
+                        ex.toString());
             }
 
             // Persist the final execution state.
             try {
                 executionStore.update(execution);
             } catch (Exception ex) {
-                logger.error(
+                LOGGER.errorLevel(
                         "{} Could not persist final execution state: {}",
                         PREFIX,
                         jobKey,
-                        ex);
+                        ex.toString());
             }
 
         } finally {
@@ -285,11 +285,11 @@ public class ScheduledJobScheduler {
             executionStore.save(execution);
 
         } catch (Exception ex) {
-            logger.error(
+            LOGGER.errorLevel(
                     "{} Failed to record skipped execution: {}",
                     PREFIX,
                     job.getJobKey(),
-                    ex);
+                    ex.toString());
         }
     }
 
@@ -307,16 +307,16 @@ public class ScheduledJobScheduler {
             return;
         }
 
-        logger.info(
+        LOGGER.infoLevel(
                 "{} Cancelling {} scheduled jobs",
                 PREFIX,
-                scheduledJobs.size());
+                String.valueOf(scheduledJobs.size()));
 
         scheduledJobs.forEach((jobKey, future) -> {
             if (future != null) {
                 future.cancel(false);
 
-                logger.debug(
+                LOGGER.debugLevel(
                         "{} Cancelled scheduled job: {}",
                         PREFIX,
                         jobKey);
@@ -338,7 +338,7 @@ public class ScheduledJobScheduler {
 
         future.cancel(false);
 
-        logger.info(
+        LOGGER.infoLevel(
                 "{} Cancelled scheduled job: {}",
                 PREFIX,
                 jobKey);
@@ -359,7 +359,7 @@ public class ScheduledJobScheduler {
 
     @PreDestroy
     public void shutdown() {
-        logger.info("{} Shutting down scheduler", PREFIX);
+        LOGGER.infoLevel("{} Shutting down scheduler", PREFIX);
         cancelAll();
     }
 

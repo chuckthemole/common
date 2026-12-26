@@ -5,8 +5,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.rumpus.common.Model.AbstractModel;
 import com.rumpus.common.Model.IModelIdManager;
+import com.rumpus.common.Model.SqlIdManager;
 
 /**
  * Represents a scheduled background job and its configuration.
@@ -17,6 +19,13 @@ import com.rumpus.common.Model.IModelIdManager;
  * Scheduling configuration is stored separately from job-specific config.
  */
 public class ScheduledJob extends AbstractModel<ScheduledJob, UUID> {
+
+    @JsonIgnore
+    private static SqlIdManager idManager;
+
+    static {
+        ScheduledJob.idManager = new SqlIdManager();
+    }
 
     // =========================================================================
     // Fields
@@ -243,7 +252,6 @@ public class ScheduledJob extends AbstractModel<ScheduledJob, UUID> {
 
     @Override
     public IModelIdManager<UUID> getIdManager() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getIdManager'");
+        return ScheduledJob.idManager;
     }
 }

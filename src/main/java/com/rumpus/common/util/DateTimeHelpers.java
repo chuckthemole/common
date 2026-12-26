@@ -1,16 +1,12 @@
 package com.rumpus.common.util;
 
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.Date;
 
-import com.rumpus.common.ICommon;
-
-// TODO expand this helper
-public class DateTimeHelpers implements ICommon {
-
-    private static final com.rumpus.common.Log.ICommonLogger LOG = com.rumpus.common.Log.application.JavaLogger
-            .createLogger(DateTimeHelpers.class);
+public class DateTimeHelpers {
 
     /**
      *
@@ -26,5 +22,14 @@ public class DateTimeHelpers implements ICommon {
                     .logBuilderFromStringArgsNoSpaces(DateTimeHelpers.class, exception.toString());
         }
         return dateObject;
+    }
+
+    /**
+     * Converts a JDBC Timestamp into an Instant.
+     * 
+     * @return the Instant or null if timestamp is null
+     */
+    public static Instant jdbcTimestampToInstant(Timestamp timestamp) {
+        return timestamp != null ? timestamp.toInstant() : null;
     }
 }
