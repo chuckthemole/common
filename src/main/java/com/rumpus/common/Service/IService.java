@@ -4,6 +4,8 @@ import com.rumpus.common.Manager.IManageable;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +36,15 @@ public interface IService<MODEL extends AbstractModel<MODEL, ID>, ID> extends IM
      * @return List of MODELs
      */
     public List<MODEL> getAll();
+
+    /**
+     * Get all models using pagination and sorting.
+     *
+     * @param pageable
+     *            pagination and sorting configuration
+     * @return page of models
+     */
+    Page<MODEL> getAll(Pageable pageable);
 
     /**
      * Add a MODEL using this service

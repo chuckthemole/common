@@ -1,9 +1,7 @@
 package com.rumpus.common.EventLog;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rumpus.common.Dao.jdbc.AbstractJdbcRowMapper;
+import com.rumpus.common.util.JdbcUtils;
 import com.rumpus.common.util.Pair;
 
 import java.io.ByteArrayInputStream;
@@ -11,7 +9,6 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -30,14 +27,11 @@ public class EventLogRowMapper extends AbstractJdbcRowMapper<EventLog> {
     public static final String CONTEXT = "context";
     public static final String METADATA = "metadata";
 
-    private final ObjectMapper objectMapper;
-
-    private EventLogRowMapper(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
+    private EventLogRowMapper() {
     }
 
-    public static EventLogRowMapper create(ObjectMapper objectMapper) {
-        return new EventLogRowMapper(objectMapper);
+    public static EventLogRowMapper create() {
+        return new EventLogRowMapper();
     }
 
     @Override
@@ -47,7 +41,7 @@ public class EventLogRowMapper extends AbstractJdbcRowMapper<EventLog> {
             int row = resultSetAndRow.getSecond();
 
             try {
-                UUID id = UUID.fromString(rs.getString(ID));
+                UUID id = JdbcUtils.readUuid(rs, ID);
 
                 String event = rs.getString(EVENT);
                 String component = rs.getString(COMPONENT);
@@ -57,24 +51,14 @@ public class EventLogRowMapper extends AbstractJdbcRowMapper<EventLog> {
                         ? EventAction.valueOf(actionValue)
                         : null;
 
-                String userIdValue = rs.getString(USER_ID);
-                UUID userId = userIdValue != null
-                        ? UUID.fromString(userIdValue)
-                        : null;
+                UUID userId = JdbcUtils.readUuid(rs, USER_ID);
 
-                Timestamp timestampValue = rs.getTimestamp(TIMESTAMP);
-                Instant timestamp = timestampValue != null
-                        ? timestampValue.toInstant()
-                        : null;
+                Instant timestamp = JdbcUtils.readInstant(rs, TIMESTAMP);
+                Instant updatedAt = JdbcUtils.readInstant(rs, UPDATED_AT);
 
-                Timestamp updatedAtValue = rs.getTimestamp(UPDATED_AT);
-                Instant updatedAt = updatedAtValue != null
-                        ? updatedAtValue.toInstant()
-                        : null;
+                Map<String, Object> context = JdbcUtils.readJsonMap(rs, CONTEXT);
 
-                Map<String, Object> context = this.readJsonMap(rs, CONTEXT);
-
-                Map<String, Object> metadata = this.readJsonMap(rs, METADATA);
+                Map<String, Object> metadata = JdbcUtils.readJsonMap(rs, METADATA);
 
                 EventLog eventLog = new EventLog(
                         event,
@@ -136,32 +120,5 @@ public class EventLogRowMapper extends AbstractJdbcRowMapper<EventLog> {
                             + " for event log ID: " + eventLogId,
                     e);
         }
-    }
-
-    private Map<String, Object> readJsonMap(
-            ResultSet rs,
-            String columnName) throws SQLException {
-
-        String json = rs.getString(columnName);
-
-        if (json == null || json.isBlank()) {
-            return new LinkedHashMap<>();
-        }
-
-        try {
-            return objectMapper.readValue(
-                    json,
-                    new TypeReference<Map<String, Object>>() {
-                    });
-        } catch (JsonProcessingException e) {
-            throw new SQLException(
-                    "Failed to deserialize " + columnName + " for event log",
-                    e);
-        }
-    }
-
-    @Override
-    public String toString() {
-        return "EventLogRowMapper{}";
     }
 }

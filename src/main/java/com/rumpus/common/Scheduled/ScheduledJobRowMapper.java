@@ -14,8 +14,8 @@ import java.util.function.Function;
 /**
  * Maps database rows into {@link ScheduledJob} instances.
  *
- * The config property is stored as JSON and deserialized into a
- * Map<String, Object>.
+ * The config property is stored as JSON and deserialized into a Map<String,
+ * Object>.
  *
  * @see ScheduledJob
  */

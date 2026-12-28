@@ -32,8 +32,10 @@ import com.rumpus.common.util.JsonUtils;
  * @see ScheduledJob
  */
 public class ScheduledJobDao
-        extends AbstractApiDBJdbc<ScheduledJob, UUID>
-        implements IScheduledJobDao {
+        extends
+            AbstractApiDBJdbc<ScheduledJob, UUID>
+        implements
+            IScheduledJobDao {
 
     private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobDao.class);
 
@@ -78,7 +80,8 @@ public class ScheduledJobDao
     /**
      * Retrieve a scheduled job by its unique application-level key.
      *
-     * @param jobKey stable job identifier
+     * @param jobKey
+     *            stable job identifier
      * @return matching job, if found
      */
     @Override
@@ -141,6 +144,43 @@ public class ScheduledJobDao
         return results;
     }
 
+    /**
+     * Enable or disable a scheduled job.
+     *
+     * @param id
+     *            scheduled job ID
+     * @param enabled
+     *            whether the job should be enabled
+     * @return updated scheduled job, or empty if not found
+     */
+    @Override
+    public Optional<ScheduledJob> setJobEnabled(UUID id, boolean enabled) {
+
+        LOGGER.infoLevel("ScheduledJobDao::setJobEnabled(id, enabled)");
+
+        final Condition condition = DSL.field(ID, UUID.class)
+                .eq(id);
+
+        final Query query = this.dslContext
+                .update(DSL.table(this.mainTable()))
+                .set(DSL.field(ENABLED, Boolean.class), enabled)
+                .where(condition);
+
+        LOGGER.infoLevel(query.getSQL());
+
+        final int updated = this.jdbc.update(
+                query.getSQL(),
+                query.getBindValues().toArray());
+
+        LOGGER.infoLevel("Scheduled jobs updated: " + updated);
+
+        if (updated == 0) {
+            return Optional.empty();
+        }
+
+        return this.getById(id);
+    }
+
     // =========================================================================
     // Create
     // =========================================================================
@@ -148,10 +188,10 @@ public class ScheduledJobDao
     /**
      * Insert a new scheduled job.
      *
-     * UUID and timestamps are initialized when they have not already
-     * been supplied.
+     * UUID and timestamps are initialized when they have not already been supplied.
      *
-     * @param scheduledJob scheduled job to persist
+     * @param scheduledJob
+     *            scheduled job to persist
      * @return persisted scheduled job
      */
     @Override
@@ -225,11 +265,13 @@ public class ScheduledJobDao
     /**
      * Update an existing scheduled job.
      *
-     * The supplied ID is authoritative. The original createdAt timestamp
-     * is preserved, while updatedAt is refreshed.
+     * The supplied ID is authoritative. The original createdAt timestamp is
+     * preserved, while updatedAt is refreshed.
      *
-     * @param id           scheduled job UUID
-     * @param scheduledJob updated job data
+     * @param id
+     *            scheduled job UUID
+     * @param scheduledJob
+     *            updated job data
      * @return updated scheduled job
      */
     @Override
@@ -247,8 +289,8 @@ public class ScheduledJobDao
         validateModel(scheduledJob);
 
         /*
-         * The supplied ID is authoritative. Do not allow the scheduledJob
-         * to change the persisted primary key.
+         * The supplied ID is authoritative. Do not allow the scheduledJob to change the
+         * persisted primary key.
          */
         scheduledJob.setId(id);
         scheduledJob.setUpdatedAt(Instant.now());
@@ -310,7 +352,8 @@ public class ScheduledJobDao
     /**
      * Validate required scheduled job properties.
      *
-     * @param scheduledJob scheduled job being validated
+     * @param scheduledJob
+     *            scheduled job being validated
      */
     private void validateModel(ScheduledJob scheduledJob) {
 

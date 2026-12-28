@@ -3,9 +3,7 @@ package com.rumpus.common.EventLog.Dao;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import javax.sql.DataSource;
@@ -21,14 +19,12 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import com.rumpus.common.ICommon;
 import com.rumpus.common.Dao.jdbc.AbstractApiDBJdbc;
 import com.rumpus.common.EventLog.EventLog;
 import com.rumpus.common.EventLog.EventLogRowMapper;
 import com.rumpus.common.EventLog.DTO.EventLogFilter;
+import com.rumpus.common.util.JsonUtils;
 
 /**
  * JDBC implementation of {@link IEventLogDao} for persisting and querying
@@ -85,14 +81,6 @@ public class EventLogDaoJdbc
     private static final String APPLICATION_JSON_PATH = "$.application";
 
     /**
-     * JSON serializer used for context and metadata persistence.
-     *
-     * ObjectMapper is thread-safe after configuration and can safely be shared
-     * between DAO operations.
-     */
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().findAndRegisterModules();
-
-    /**
      * Creates an EventLogDaoJdbc instance.
      *
      * @param dataSource
@@ -107,7 +95,7 @@ public class EventLogDaoJdbc
         super(
                 dataSource,
                 table,
-                EventLogRowMapper.create(EventLogDaoJdbc.OBJECT_MAPPER),
+                EventLogRowMapper.create(),
                 UUID.class);
     }
 
@@ -605,8 +593,8 @@ public class EventLogDaoJdbc
                                 String.class),
                         DSL.val(model.getTimestamp()),
                         DSL.val(model.getUpdatedAt()),
-                        DSL.val(serializeMap(model.getContext())),
-                        DSL.val(serializeMap(model.getMetadata())));
+                        DSL.val(JsonUtils.writeMap(model.getContext())),
+                        DSL.val(JsonUtils.writeMap(model.getMetadata())));
 
         LOG_THIS(query.getSQL());
 
@@ -696,10 +684,10 @@ public class EventLogDaoJdbc
                         updatedAt)
                 .set(
                         DSL.field(CONTEXT),
-                        serializeMap(model.getContext()))
+                        JsonUtils.writeMap(model.getContext()))
                 .set(
                         DSL.field(METADATA),
-                        serializeMap(model.getMetadata()))
+                        JsonUtils.writeMap(model.getMetadata()))
                 .where(
                         DSL.field(ID, String.class)
                                 .eq(id.toString()));
@@ -752,35 +740,6 @@ public class EventLogDaoJdbc
         if (model.getAction() == null) {
             throw new IllegalArgumentException(
                     "Event action must not be null.");
-        }
-    }
-
-    /**
-     * Serialize a map into its JSON representation.
-     *
-     * <p>
-     * Null maps are represented as empty JSON objects to maintain a consistent
-     * database representation.
-     * </p>
-     *
-     * @param map
-     *            map to serialize
-     * @return JSON representation
-     * @throws IllegalStateException
-     *             if serialization fails
-     */
-    private String serializeMap(Map<String, Object> map) {
-
-        try {
-            return OBJECT_MAPPER.writeValueAsString(
-                    map != null
-                            ? map
-                            : new LinkedHashMap<String, Object>());
-
-        } catch (JsonProcessingException e) {
-
-            throw new IllegalStateException(
-                    "Failed to serialize event log data.", e);
         }
     }
 

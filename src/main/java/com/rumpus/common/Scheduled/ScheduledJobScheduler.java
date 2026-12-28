@@ -30,7 +30,8 @@ import java.util.concurrent.ScheduledFuture;
 @Component
 public class ScheduledJobScheduler {
 
-    public static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobScheduler.class);
+    public static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(ScheduledJobScheduler.class);
 
     private static final String PREFIX = "[ScheduledJobScheduler]";
 

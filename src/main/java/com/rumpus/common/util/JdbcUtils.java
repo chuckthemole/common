@@ -8,14 +8,17 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 
 /**
  * Common JDBC utility methods.
  *
- * Provides reusable operations for reading and converting
- * database values.
+ * Provides reusable operations for reading and converting database values.
  */
 public final class JdbcUtils {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(JdbcUtils.class);
 
     private JdbcUtils() {
     }
@@ -29,10 +32,13 @@ public final class JdbcUtils {
      *
      * Null or blank values are represented as empty maps.
      *
-     * @param rs         database result set
-     * @param columnName database column name
+     * @param rs
+     *            database result set
+     * @param columnName
+     *            database column name
      * @return deserialized map
-     * @throws SQLException if JSON deserialization fails
+     * @throws SQLException
+     *             if JSON deserialization fails
      */
     public static Map<String, Object> readJsonMap(
             ResultSet rs,
@@ -57,10 +63,13 @@ public final class JdbcUtils {
     /**
      * Read a SQL timestamp as an Instant.
      *
-     * @param rs         database result set
-     * @param columnName database column name
+     * @param rs
+     *            database result set
+     * @param columnName
+     *            database column name
      * @return Instant, or null if the SQL value is null
-     * @throws SQLException if the column cannot be read
+     * @throws SQLException
+     *             if the column cannot be read
      */
     public static Instant readInstant(
             ResultSet rs,
@@ -76,7 +85,8 @@ public final class JdbcUtils {
     /**
      * Convert an Instant into a SQL Timestamp.
      *
-     * @param instant instant to convert
+     * @param instant
+     *            instant to convert
      * @return Timestamp, or null if the input is null
      */
     public static Timestamp toTimestamp(Instant instant) {
@@ -92,10 +102,13 @@ public final class JdbcUtils {
     /**
      * Read a SQL UUID string.
      *
-     * @param rs         database result set
-     * @param columnName database column name
+     * @param rs
+     *            database result set
+     * @param columnName
+     *            database column name
      * @return UUID, or null if the SQL value is null
-     * @throws SQLException if the UUID is invalid or cannot be read
+     * @throws SQLException
+     *             if the UUID is invalid or cannot be read
      */
     public static UUID readUuid(
             ResultSet rs,
@@ -104,6 +117,7 @@ public final class JdbcUtils {
         String value = rs.getString(columnName);
 
         if (value == null) {
+            LOGGER.infoLevel("readUuid() value `", columnName, "` returned null.");
             return null;
         }
 
@@ -126,10 +140,13 @@ public final class JdbcUtils {
      *
      * Unlike ResultSet.getLong(), this preserves SQL NULL values.
      *
-     * @param rs         database result set
-     * @param columnName database column name
+     * @param rs
+     *            database result set
+     * @param columnName
+     *            database column name
      * @return Long, or null if the SQL value is null
-     * @throws SQLException if the column cannot be read
+     * @throws SQLException
+     *             if the column cannot be read
      */
     public static Long readLong(
             ResultSet rs,

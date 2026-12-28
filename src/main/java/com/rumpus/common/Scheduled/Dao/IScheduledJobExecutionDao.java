@@ -11,17 +11,18 @@ import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
 /**
  * DAO for managing scheduled job execution records.
  *
- * Provides standard CRUD operations through IDao, along with
- * queries specific to scheduled job execution history.
+ * Provides standard CRUD operations through IDao, along with queries specific
+ * to scheduled job execution history.
  */
 public interface IScheduledJobExecutionDao
-        extends IDao<ScheduledJobExecution, UUID> {
+        extends
+            IDao<ScheduledJobExecution, UUID> {
 
     /**
      * Retrieve all executions associated with a scheduled job.
      *
      * @param jobId
-     *              identifier of the scheduled job
+     *            identifier of the scheduled job
      * @return list of executions (never null; may be empty)
      */
     List<ScheduledJobExecution> findByJobId(UUID jobId);
@@ -30,7 +31,7 @@ public interface IScheduledJobExecutionDao
      * Retrieve executions matching a particular status.
      *
      * @param status
-     *               execution status to search for
+     *            execution status to search for
      * @return list of matching executions (never null; may be empty)
      */
     List<ScheduledJobExecution> findByStatus(Status status);
@@ -38,8 +39,8 @@ public interface IScheduledJobExecutionDao
     /**
      * Retrieve executions that have not yet completed.
      *
-     * Useful for identifying executions left running after an
-     * unexpected application shutdown.
+     * Useful for identifying executions left running after an unexpected
+     * application shutdown.
      *
      * @return list of running executions (never null; may be empty)
      */

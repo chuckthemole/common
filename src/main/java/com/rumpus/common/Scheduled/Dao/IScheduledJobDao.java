@@ -10,8 +10,8 @@ import com.rumpus.common.Scheduled.ScheduledJob;
 /**
  * DAO for managing scheduled jobs.
  *
- * Provides standard CRUD operations through IDao, along with
- * queries specific to scheduled job management.
+ * Provides standard CRUD operations through IDao, along with queries specific
+ * to scheduled job management.
  */
 public interface IScheduledJobDao extends IDao<ScheduledJob, UUID> {
 
@@ -19,7 +19,7 @@ public interface IScheduledJobDao extends IDao<ScheduledJob, UUID> {
      * Retrieve a scheduled job by its unique application-level key.
      *
      * @param jobKey
-     *               stable key identifying the scheduled job
+     *            stable key identifying the scheduled job
      * @return an Optional containing the job if found, otherwise empty
      */
     Optional<ScheduledJob> getByJobKey(String jobKey);
@@ -32,4 +32,15 @@ public interface IScheduledJobDao extends IDao<ScheduledJob, UUID> {
      * @return list of enabled jobs (never null; may be empty)
      */
     List<ScheduledJob> findEnabled();
+
+    /**
+     * Enable or disable a scheduled job.
+     *
+     * @param id
+     *            scheduled job ID
+     * @param enabled
+     *            whether the job should be enabled
+     * @return updated scheduled job, or empty if not found
+     */
+    Optional<ScheduledJob> setJobEnabled(UUID id, boolean enabled);
 }

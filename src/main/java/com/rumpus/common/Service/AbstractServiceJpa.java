@@ -7,7 +7,8 @@ import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Model.AbstractModel;
 
-abstract public class AbstractServiceJpa<MODEL extends AbstractModel<MODEL, ID>, ID>
+abstract public class AbstractServiceJpa<MODEL extends AbstractModel<MODEL, ID>, ID,
+        DAO extends IDaoJpa<MODEL, ID>>
         implements
             IService<MODEL, ID> {
 
@@ -16,9 +17,9 @@ abstract public class AbstractServiceJpa<MODEL extends AbstractModel<MODEL, ID>,
     /**
      * The data access object for this service.
      */
-    private IDaoJpa<MODEL, ID> daoJpa;
+    protected DAO daoJpa;
 
-    public AbstractServiceJpa(IDaoJpa<MODEL, ID> daoJpa) {
+    public AbstractServiceJpa(DAO daoJpa) {
         this.daoJpa = daoJpa;
     }
 

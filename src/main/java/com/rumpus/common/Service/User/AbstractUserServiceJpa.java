@@ -14,7 +14,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import com.rumpus.common.ICommon;
 import com.rumpus.common.Dao.User.IUserDaoJpa;
-import com.rumpus.common.Log.ICommonLogger.LogLevel;
 import com.rumpus.common.Service.AbstractServiceJpa;
 import com.rumpus.common.User.AbstractCommonUser;
 import com.rumpus.common.User.AbstractCommonUserCollection.Sort;
@@ -26,17 +25,15 @@ import com.rumpus.common.User.Requests.CreateUserRequest;
 import jakarta.servlet.http.HttpServletRequest;
 
 abstract public class AbstractUserServiceJpa<USER extends AbstractCommonUser<USER, USER_META>,
-        USER_META extends AbstractCommonUserMetaData<USER_META>>
+        USER_META extends AbstractCommonUserMetaData<USER_META>,
+        DAO extends IUserDaoJpa<USER, USER_META>>
         extends
-            AbstractServiceJpa<USER, UUID>
+            AbstractServiceJpa<USER, UUID, DAO>
         implements
             IUserService<USER, USER_META> {
 
-    private IUserDaoJpa<USER, USER_META> userDaoJpa;
-
-    public AbstractUserServiceJpa(IUserDaoJpa<USER, USER_META> userDaoJpa) {
+    public AbstractUserServiceJpa(DAO userDaoJpa) {
         super(userDaoJpa);
-        this.userDaoJpa = userDaoJpa;
     }
 
     /**
@@ -50,7 +47,6 @@ abstract public class AbstractUserServiceJpa<USER extends AbstractCommonUser<USE
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        LOG_THIS("loadUserByUsername(username)");
         return this.getByUsername(username).getUserDetails(); // TODO: catch NoSuchElementException
     }
 
@@ -61,7 +57,7 @@ abstract public class AbstractUserServiceJpa<USER extends AbstractCommonUser<USE
                 .withIgnoreNullValues() // ignore null values
                 .withMatcher(ICommon.USERNAME, ExampleMatcher.GenericPropertyMatchers.exact());
         Example<USER> example = Example.of(exampleUser, matcher);
-        return this.userDaoJpa.findOne(example).get(); // TODO: catch NoSuchElementException
+        return this.daoJpa.findOne(example).get(); // TODO: catch NoSuchElementException
     }
 
     @Override
@@ -133,19 +129,5 @@ abstract public class AbstractUserServiceJpa<USER extends AbstractCommonUser<USE
     public void loginUser(String username, String password, HttpServletRequest request) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'loginUser'");
-    }
-
-    private static void LOG_THIS(String... args) {
-        ICommon.LOG(AbstractUserServiceJpa.class, args);
-    }
-
-    private static void LOG_THIS(LogLevel level, String... args) {
-        ICommon.LOG(AbstractUserServiceJpa.class, level, args);
-    }
-
-    @Override
-    public String toString() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'toString'");
     }
 }

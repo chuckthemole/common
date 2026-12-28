@@ -26,7 +26,7 @@ public class DateTimeHelpers {
 
     /**
      * Converts a JDBC Timestamp into an Instant.
-     * 
+     *
      * @return the Instant or null if timestamp is null
      */
     public static Instant jdbcTimestampToInstant(Timestamp timestamp) {

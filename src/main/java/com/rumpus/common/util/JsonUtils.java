@@ -45,9 +45,11 @@ public final class JsonUtils {
     /**
      * Serialize an object into JSON.
      *
-     * @param value object to serialize
+     * @param value
+     *            object to serialize
      * @return JSON representation
-     * @throws JsonProcessingException if serialization fails
+     * @throws JsonProcessingException
+     *             if serialization fails
      */
     public static String toJson(Object value)
             throws JsonProcessingException {
@@ -60,7 +62,8 @@ public final class JsonUtils {
      *
      * Null maps are represented as empty JSON objects.
      *
-     * @param map map to serialize
+     * @param map
+     *            map to serialize
      * @return JSON representation
      */
     public static String writeMap(Map<String, Object> map) {
@@ -79,10 +82,13 @@ public final class JsonUtils {
     /**
      * Deserialize JSON into the requested type.
      *
-     * @param json JSON input
-     * @param type target type reference
+     * @param json
+     *            JSON input
+     * @param type
+     *            target type reference
      * @return deserialized object
-     * @throws JsonProcessingException if deserialization fails
+     * @throws JsonProcessingException
+     *             if deserialization fails
      */
     public static <T> T fromJson(
             String json,
@@ -97,9 +103,11 @@ public final class JsonUtils {
      *
      * Null or blank JSON values are represented as empty maps.
      *
-     * @param json JSON input
+     * @param json
+     *            JSON input
      * @return deserialized map
-     * @throws JsonProcessingException if deserialization fails
+     * @throws JsonProcessingException
+     *             if deserialization fails
      */
     public static Map<String, Object> readMap(String json)
             throws JsonProcessingException {

@@ -40,16 +40,17 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, USER_META>,
-        USER_META extends AbstractCommonUserMetaData<USER_META>>
+        USER_META extends AbstractCommonUserMetaData<USER_META>,
+        DAO extends IUserDao<USER, USER_META>>
         extends
-            AbstractService<USER, UUID>
+            AbstractService<USER, UUID, DAO>
         implements
             IUserService<USER, USER_META> {
 
     private static final ICommonLogger LOGGER = CommonLogging
             .createLogger(AbstractUserService.class);
 
-    protected IUserDao<USER, USER_META> userDao; // TODO: should this be private?
+    // protected IUserDao<USER, USER_META> userDao; // TODO: should this be private?
     protected IUserAuthorityDao userAuthorityDao; // TODO: should this be private?
     protected IAuthorityDao authorityDao; // TODO: should this be private?
     protected UserSecurityService userSecurityService;
@@ -59,14 +60,14 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
     private final PasswordEncoder passwordEncoder;
 
     public AbstractUserService(
-            IUserDao<USER, USER_META> userDao,
+            DAO userDao,
             IUserAuthorityDao userAuthorityDao,
             IAuthorityDao authorityDao,
             UserSecurityService userSecurityService,
             IUserFactory<USER, USER_META> userFactory,
             PasswordEncoder passwordEncoder) {
         super(userDao);
-        this.userDao = userDao;
+        // this.userDao = userDao;
         this.userAuthorityDao = userAuthorityDao;
         this.authorityDao = authorityDao;
         this.userSecurityService = userSecurityService;
@@ -84,7 +85,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
     public USER getByUsername(String username) {
         LOGGER.infoLevel("getByUsername(username)");
 
-        USER user = this.userDao.getByUsername(username).orElseThrow(
+        USER user = this.dao.getByUsername(username).orElseThrow(
                 () -> new UsernameNotFoundException("User not found: " + username));
 
         // CommonUserDetails userDetails = CommonUserDetails
@@ -96,7 +97,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
 
     @Override
     public boolean existsByUsername(String username) {
-        return this.userDao.getByUsername(username).isPresent();
+        return this.dao.getByUsername(username).isPresent();
     }
 
     @Override
@@ -443,7 +444,7 @@ abstract public class AbstractUserService<USER extends AbstractCommonUser<USER, 
     }
 
     private String getUsernameFromId(final UUID userId) {
-        final USER user = this.userDao.getById(userId)
+        final USER user = this.dao.getById(userId)
                 .orElseThrow(() -> new UsernameNotFoundException(
                         "User not found with ID: " + userId));
 

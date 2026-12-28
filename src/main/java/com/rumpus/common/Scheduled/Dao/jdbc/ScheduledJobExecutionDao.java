@@ -23,14 +23,16 @@ import com.rumpus.common.util.JsonUtils;
 import com.rumpus.common.Scheduled.ScheduledJobExecutionRowMapper;
 
 public class ScheduledJobExecutionDao
-        extends AbstractApiDBJdbc<ScheduledJobExecution, UUID>
-        implements IScheduledJobExecutionDao {
+        extends
+        AbstractApiDBJdbc<ScheduledJobExecution, UUID>
+        implements
+        IScheduledJobExecutionDao {
 
-    private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobExecutionDao.class);
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(ScheduledJobExecutionDao.class);
 
     private static final String ID = "id";
     private static final String JOB_ID = "job_id";
-    private static final String JOB_KEY = "job_key";
     private static final String STATUS = "status";
     private static final String STARTED_AT = "started_at";
     private static final String COMPLETED_AT = "completed_at";
@@ -72,7 +74,7 @@ public class ScheduledJobExecutionDao
             return jdbc.query(
                     query.getSQL(),
                     mapper,
-                    query.getBindValues());
+                    query.getBindValues().toArray());
 
         } catch (Exception e) {
             LOGGER.errorLevel(
@@ -105,7 +107,7 @@ public class ScheduledJobExecutionDao
             return jdbc.query(
                     query.getSQL(),
                     mapper,
-                    query.getBindValues());
+                    query.getBindValues().toArray());
 
         } catch (Exception e) {
             LOGGER.errorLevel(
@@ -128,14 +130,33 @@ public class ScheduledJobExecutionDao
 
     /**
      * Inserts a new scheduled job execution.
+     *
+     * Generates missing execution identifiers and timestamps before persistence.
+     * Logs SQL and parameter diagnostics when an insertion fails.
+     *
+     * @param scheduledJobExecution execution to persist
+     * @return persisted execution
      */
     @Override
-    protected ScheduledJobExecution doAdd(ScheduledJobExecution scheduledJobExecution) {
-        Objects.requireNonNull(scheduledJobExecution, "ScheduledJobExecution cannot be null");
+    protected ScheduledJobExecution doAdd(
+            ScheduledJobExecution scheduledJobExecution) {
 
-        LOGGER.debugLevel("Adding scheduled job execution: {}", scheduledJobExecution.toString());
+        Objects.requireNonNull(
+                scheduledJobExecution,
+                "ScheduledJobExecution cannot be null");
+
+        final String operation = "ScheduledJobExecutionDao::doAdd()";
+
+        LOGGER.debugLevel("{} - Starting execution insertion.", operation);
+
+        String currentStage = "validation";
+        String sql = null;
 
         try {
+            // ------------------------------------------------------------
+            // 1. Validate required execution properties.
+            // ------------------------------------------------------------
+
             if (scheduledJobExecution.getJobId() == null) {
                 throw new IllegalArgumentException(
                         "Scheduled job execution must have a job ID");
@@ -145,6 +166,12 @@ public class ScheduledJobExecutionDao
                 throw new IllegalArgumentException(
                         "Scheduled job execution must have a status");
             }
+
+            // ------------------------------------------------------------
+            // 2. Initialize execution identity and timestamps.
+            // ------------------------------------------------------------
+
+            currentStage = "model initialization";
 
             UUID id = scheduledJobExecution.getId() != null
                     ? scheduledJobExecution.getId()
@@ -162,13 +189,42 @@ public class ScheduledJobExecutionDao
                 scheduledJobExecution.setCreatedAt(now);
             }
 
+            LOGGER.debugLevel(
+                    "{} - Execution initialized. ID: {}, Job ID: {}, Job Key: {}, Status: {}",
+                    operation,
+                    id.toString(),
+                    scheduledJobExecution.getJobId().toString(),
+                    scheduledJobExecution.getJobKey(),
+                    scheduledJobExecution.getStatus().name());
+
+            // ------------------------------------------------------------
+            // 3. Serialize the execution result.
+            // ------------------------------------------------------------
+
+            currentStage = "result serialization";
+
+            String serializedResult = JsonUtils.writeMap(
+                    scheduledJobExecution.getResult());
+
+            LOGGER.debugLevel(
+                    "{} - Result serialization completed. Is null: {}, Length: {}",
+                    operation,
+                    String.valueOf(serializedResult == null),
+                    serializedResult == null ? String.valueOf(0) : String.valueOf(serializedResult.length()));
+
+            // ------------------------------------------------------------
+            // 4. Construct the SQL insert.
+            // ------------------------------------------------------------
+
+            currentStage = "SQL construction";
+
             DSLContext dsl = DSL.using(dslContext.configuration());
 
-            Query query = dsl.insertInto(DSL.table(DSL.name(mainTable())))
+            Query query = dsl.insertInto(
+                    DSL.table(DSL.name(mainTable())))
                     .columns(
                             DSL.field(DSL.name(ID)),
                             DSL.field(DSL.name(JOB_ID)),
-                            DSL.field(DSL.name(JOB_KEY)),
                             DSL.field(DSL.name(STATUS)),
                             DSL.field(DSL.name(STARTED_AT)),
                             DSL.field(DSL.name(COMPLETED_AT)),
@@ -179,32 +235,91 @@ public class ScheduledJobExecutionDao
                     .values(
                             id.toString(),
                             scheduledJobExecution.getJobId().toString(),
-                            scheduledJobExecution.getJobKey(),
                             scheduledJobExecution.getStatus().name(),
                             toTimestamp(scheduledJobExecution.getStartedAt()),
                             toTimestamp(scheduledJobExecution.getCompletedAt()),
                             toTimestamp(scheduledJobExecution.getCreatedAt()),
-                            JsonUtils.writeMap(scheduledJobExecution.getResult()),
+                            serializedResult,
                             scheduledJobExecution.getErrorMessage(),
                             scheduledJobExecution.getDurationMs());
 
-            int rows = jdbc.update(query.getSQL(), query.getBindValues());
+            sql = query.getSQL();
+
+            List<Object> bindValues = query.getBindValues();
+
+            LOGGER.debugLevel(
+                    "{} - SQL constructed for table: {}",
+                    operation,
+                    mainTable());
+
+            LOGGER.debugLevel(
+                    "{} - Generated SQL: {}",
+                    operation,
+                    sql);
+
+            LOGGER.debugLevel(
+                    "{} - Bind parameter count: {}",
+                    operation,
+                    String.valueOf(bindValues.size()));
+
+            // ------------------------------------------------------------
+            // 5. Execute the insert.
+            // ------------------------------------------------------------
+
+            currentStage = "database insertion";
+
+            LOGGER.debugLevel(
+                    "{} - Executing insert for execution ID: {}",
+                    operation,
+                    id.toString());
+
+            int rows = jdbc.update(
+                    sql,
+                    bindValues.toArray());
+
+            LOGGER.debugLevel(
+                    "{} - Insert completed. Rows affected: {}",
+                    operation,
+                    String.valueOf(rows));
 
             if (rows != 1) {
                 throw new IllegalStateException(
-                        "Failed to insert scheduled job execution. Rows affected: "
-                                + rows);
+                        "Expected one inserted scheduled job execution, but "
+                                + rows + " rows were affected.");
             }
 
-            LOGGER.debugLevel("Successfully added scheduled job execution: {}", id.toString());
+            // ------------------------------------------------------------
+            // 6. Return the persisted execution.
+            // ------------------------------------------------------------
+
+            LOGGER.debugLevel(
+                    "{} - Successfully inserted execution. ID: {}",
+                    operation,
+                    id.toString());
 
             return scheduledJobExecution;
 
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
+
             LOGGER.errorLevel(
-                    "Failed to add scheduled job execution: {}",
-                    scheduledJobExecution.toString(),
-                    e.toString());
+                    "{} - Execution insertion failed. Stage: {}, Table: {}, "
+                            + "Execution ID: {}, Job ID: {}, Job Key: {}, Status: {}",
+                    operation,
+                    currentStage,
+                    mainTable(),
+                    scheduledJobExecution.getId().toString(),
+                    scheduledJobExecution.getJobId().toString(),
+                    scheduledJobExecution.getJobKey(),
+                    scheduledJobExecution.getStatus().toString());
+
+            LOGGER.errorLevel(
+                    "{} - Generated SQL: {}",
+                    operation,
+                    sql == null ? "<SQL not generated>" : sql);
+
+            // Log the underlying exception and any nested SQL exceptions.
+            logDatabaseException(operation, e);
+
             throw e;
         }
     }
@@ -267,7 +382,8 @@ public class ScheduledJobExecutionDao
             return scheduledJobExecution;
 
         } catch (Exception e) {
-            LOGGER.errorLevel("Failed to update scheduled job execution: {}", id.toString(), e.toString());
+            LOGGER.errorLevel("Failed to update scheduled job execution: {}", id.toString(),
+                    e.toString());
             throw e;
         }
     }
@@ -277,6 +393,48 @@ public class ScheduledJobExecutionDao
      */
     private Timestamp toTimestamp(Instant instant) {
         return instant == null ? null : Timestamp.from(instant);
+    }
+
+    /**
+     * Logs the exception chain associated with a database operation.
+     *
+     * Includes SQLState and vendor error codes when the underlying
+     * exception is a SQLException.
+     *
+     * Does not suppress or replace the original exception.
+     *
+     * @param operation operation that failed
+     * @param exception exception thrown during the operation
+     */
+    private void logDatabaseException(
+            String operation,
+            Throwable exception) {
+
+        Throwable current = exception;
+        int depth = 0;
+
+        while (current != null && depth < 10) {
+
+            LOGGER.errorLevel(
+                    "{} - Exception [{}]: {} - {}",
+                    operation,
+                    String.valueOf(depth),
+                    current.getClass().getName(),
+                    current.getMessage());
+
+            if (current instanceof java.sql.SQLException sqlException) {
+
+                LOGGER.errorLevel(
+                        "{} - SQL diagnostics: SQLState={}, ErrorCode={}, Message={}",
+                        operation,
+                        sqlException.getSQLState(),
+                        String.valueOf(sqlException.getErrorCode()),
+                        sqlException.getMessage());
+            }
+
+            current = current.getCause();
+            depth++;
+        }
     }
 
     @Override

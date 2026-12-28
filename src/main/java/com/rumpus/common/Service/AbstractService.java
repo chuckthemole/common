@@ -2,12 +2,16 @@ package com.rumpus.common.Service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.rumpus.common.Dao.IDao;
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Model.AbstractModel;
 
-abstract public class AbstractService<MODEL extends AbstractModel<MODEL, ID>, ID>
+abstract public class AbstractService<MODEL extends AbstractModel<MODEL, ID>, ID,
+        DAO extends IDao<MODEL, ID>>
         implements
             IService<MODEL, ID> {
 
@@ -16,9 +20,9 @@ abstract public class AbstractService<MODEL extends AbstractModel<MODEL, ID>, ID
     /**
      * The data access object for this service.
      */
-    final protected IDao<MODEL, ID> dao;
+    final protected DAO dao;
 
-    public AbstractService(IDao<MODEL, ID> dao) {
+    public AbstractService(DAO dao) {
         this.dao = dao;
     }
 
@@ -37,6 +41,12 @@ abstract public class AbstractService<MODEL extends AbstractModel<MODEL, ID>, ID
         return models == null
                 ? List.of()
                 : models;
+    }
+
+    @Override
+    public Page<MODEL> getAll(Pageable pageable) {
+        LOGGER.infoLevel("getAll(pageable)");
+        return dao.findAll(pageable);
     }
 
     @Override
