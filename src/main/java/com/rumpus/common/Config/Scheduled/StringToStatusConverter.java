@@ -4,7 +4,7 @@ import java.util.Locale;
 
 import org.springframework.core.convert.converter.Converter;
 
-import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 
 public class StringToStatusConverter implements Converter<String, Status> {
 

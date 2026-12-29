@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobResponse;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobUpdateRequest;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionResponse;
 
 import io.swagger.v3.oas.annotations.Operation;

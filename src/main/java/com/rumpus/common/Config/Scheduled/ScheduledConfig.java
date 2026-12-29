@@ -5,10 +5,13 @@ import javax.sql.DataSource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import com.rumpus.common.Config.Database.DatabaseConfig;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobDao;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobExecutionDao;
 import com.rumpus.common.Scheduled.Dao.jdbc.ScheduledJobDao;
@@ -21,11 +24,15 @@ import com.rumpus.common.Scheduled.Service.ScheduledJobService;
 @Configuration
 @EnableConfigurationProperties({
         ScheduledTableProperties.class,
+        ScheduledProperties.class
 })
 @Import({
         DatabaseConfig.class
 })
 public class ScheduledConfig {
+
+    private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledConfig.class);
+
     @Bean
     IScheduledJobDao scheduledJobDao(
             DataSource dataSource,
@@ -34,7 +41,6 @@ public class ScheduledConfig {
     }
 
     @Bean
-    @DependsOn("scheduledJobDao")
     IScheduledJobService scheduledJobService(IScheduledJobDao scheduledJobDao) {
         return new ScheduledJobService(scheduledJobDao);
     }
@@ -48,10 +54,32 @@ public class ScheduledConfig {
     }
 
     @Bean
-    @DependsOn("scheduledJobExecutionDao")
     IScheduledJobExecutionService scheduledJobExecutionService(
             IScheduledJobExecutionDao scheduledJobExecutionDao,
             IScheduledJobDao scheduledJobDao) {
         return new ScheduledJobExecutionService(scheduledJobExecutionDao, scheduledJobDao);
+    }
+
+    @Bean
+    TaskScheduler taskScheduler(ScheduledProperties properties) {
+        LOGGER.infoLevel("Configuring scheduled job TaskScheduler");
+
+        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+
+        scheduler.setPoolSize(properties.getPoolSize());
+        scheduler.setThreadNamePrefix(properties.getThreadNamePrefix());
+
+        // Wait for currently executing jobs during application shutdown.
+        scheduler.setWaitForTasksToCompleteOnShutdown(true);
+        scheduler.setAwaitTerminationSeconds(properties.getShutdownWaitSeconds());
+
+        // Remove cancelled tasks from the scheduler queue.
+        scheduler.setRemoveOnCancelPolicy(true);
+
+        // Prevent scheduler execution errors from terminating future scheduling.
+        scheduler.setErrorHandler(
+                throwable -> LOGGER.errorLevel("Unhandled scheduled task error: {}", throwable.toString()));
+
+        return scheduler;
     }
 }

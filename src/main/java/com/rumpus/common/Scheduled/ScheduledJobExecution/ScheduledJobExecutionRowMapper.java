@@ -1,4 +1,4 @@
-package com.rumpus.common.Scheduled;
+package com.rumpus.common.Scheduled.ScheduledJobExecution;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -9,7 +9,7 @@ import java.util.UUID;
 import java.util.function.Function;
 
 import com.rumpus.common.Dao.jdbc.AbstractJdbcRowMapper;
-import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 import com.rumpus.common.util.Pair;
 import com.rumpus.common.util.JdbcUtils;
 

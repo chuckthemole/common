@@ -1,4 +1,4 @@
-package com.rumpus.common.Scheduled;
+package com.rumpus.common.Scheduled.ScheduledJobExecution;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.rumpus.common.Model.AbstractModel;
 import com.rumpus.common.Model.IModelIdManager;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 
 /**
  * Represents an individual execution of a scheduled job.

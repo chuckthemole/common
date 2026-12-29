@@ -6,8 +6,13 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
+import com.rumpus.common.Config.Scheduled.ScheduledProperties;
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduleType;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
+import com.rumpus.common.Scheduled.Service.IScheduledJobExecutionService;
 
 import java.util.Collection;
 import java.util.Map;
@@ -22,7 +27,7 @@ import java.util.concurrent.ScheduledFuture;
  * Manages the registration and execution of configured scheduled jobs.
  *
  * This class is responsible for scheduling only. Actual job logic belongs in
- * individual ScheduledJobHandler implementations.
+ * individual IScheduledJobHandler implementations.
  *
  * Job configurations can be refreshed at runtime without restarting the
  * application.
@@ -41,9 +46,11 @@ public class ScheduledJobScheduler {
 
     private final TaskScheduler taskScheduler;
 
-    private final JobHandlerRegistry handlerRegistry;
+    private final ScheduledJobRegistry handlerRegistry;
 
-    private final ExecutionStore executionStore;
+    private final IScheduledJobExecutionService executionService;
+
+    private final ScheduledProperties properties;
 
     // =========================================================================
     // State
@@ -69,11 +76,13 @@ public class ScheduledJobScheduler {
 
     public ScheduledJobScheduler(
             TaskScheduler taskScheduler,
-            JobHandlerRegistry handlerRegistry,
-            ExecutionStore executionStore) {
+            ScheduledJobRegistry handlerRegistry,
+            IScheduledJobExecutionService executionService,
+            ScheduledProperties properties) {
         this.taskScheduler = taskScheduler;
         this.handlerRegistry = handlerRegistry;
-        this.executionStore = executionStore;
+        this.executionService = executionService;
+        this.properties = properties;
     }
 
     // =========================================================================
@@ -91,6 +100,11 @@ public class ScheduledJobScheduler {
     public synchronized void refresh(
             Collection<ScheduledJob> jobs) {
         LOGGER.infoLevel("{} Refreshing scheduled jobs", PREFIX);
+
+        if (!properties.isEnabled()) {
+            LOGGER.infoLevel("Scheduled jobs are disabled; skipping registration");
+            return;
+        }
 
         cancelAll();
 
@@ -185,18 +199,21 @@ public class ScheduledJobScheduler {
     /**
      * Executes a registered job and records its outcome.
      */
-
     private void execute(ScheduledJob job) {
+
         String jobKey = job.getJobKey();
 
         LOGGER.debugLevel("{} Triggered job: {}", PREFIX, jobKey);
 
         boolean acquiredExecutionLock = false;
 
+        // Prevent overlapping executions when concurrency is disabled.
         if (!job.isAllowConcurrent()) {
+
             acquiredExecutionLock = runningJobs.add(jobKey);
 
             if (!acquiredExecutionLock) {
+
                 LOGGER.warnLevel(
                         "{} Skipping overlapping execution: {}",
                         PREFIX,
@@ -208,25 +225,43 @@ public class ScheduledJobScheduler {
 
                 return;
             }
+
+            LOGGER.debugLevel(
+                    "{} Acquired execution lock for job: {}",
+                    PREFIX,
+                    jobKey);
         }
 
         try {
+
             ScheduledJobExecution execution = new ScheduledJobExecution(job);
 
-            // Persist the execution before attempting to run it.
+            // Persist the initial execution state before running the handler.
             try {
-                executionStore.save(execution);
+
+                executionService.createExecution(execution);
+
+                if (execution.getId() == null) {
+                    throw new IllegalStateException(
+                            "Execution was persisted without receiving an ID: "
+                                    + jobKey);
+                }
+
             } catch (Exception ex) {
+
                 LOGGER.errorLevel(
                         "{} Could not persist execution start: {}",
                         PREFIX,
                         jobKey,
                         ex.toString());
+
                 return;
             }
 
+            // Execute the registered handler.
             try {
-                ScheduledJobHandler handler = handlerRegistry.getHandler(jobKey);
+
+                IScheduledJobHandler handler = handlerRegistry.getHandler(jobKey);
 
                 if (handler == null) {
                     throw new IllegalStateException(
@@ -244,6 +279,7 @@ public class ScheduledJobScheduler {
                         String.valueOf(execution.getDurationMs()));
 
             } catch (Exception ex) {
+
                 execution.markFailed(ex);
 
                 LOGGER.errorLevel(
@@ -255,8 +291,11 @@ public class ScheduledJobScheduler {
 
             // Persist the final execution state.
             try {
-                executionStore.update(execution);
+
+                executionService.updateExecution(execution);
+
             } catch (Exception ex) {
+
                 LOGGER.errorLevel(
                         "{} Could not persist final execution state: {}",
                         PREFIX,
@@ -265,8 +304,16 @@ public class ScheduledJobScheduler {
             }
 
         } finally {
+
+            // Always release the lock, including when persistence or execution fails.
             if (acquiredExecutionLock) {
+
                 runningJobs.remove(jobKey);
+
+                LOGGER.debugLevel(
+                        "{} Released execution lock for job: {}",
+                        PREFIX,
+                        jobKey);
             }
         }
     }
@@ -274,18 +321,28 @@ public class ScheduledJobScheduler {
     /**
      * Records an execution that was skipped because another execution of the same
      * job is still running.
+     *
+     * Skipped executions are persisted immediately in their final state.
      */
     private void recordSkippedExecution(
             ScheduledJob job,
             String reason) {
+
         ScheduledJobExecution execution = new ScheduledJobExecution(job);
 
         execution.markSkipped(reason);
 
         try {
-            executionStore.save(execution);
+
+            executionService.createExecution(execution);
+
+            LOGGER.debugLevel(
+                    "{} Recorded skipped execution for job: {}",
+                    PREFIX,
+                    job.getJobKey());
 
         } catch (Exception ex) {
+
             LOGGER.errorLevel(
                     "{} Failed to record skipped execution: {}",
                     PREFIX,
@@ -362,40 +419,5 @@ public class ScheduledJobScheduler {
     public void shutdown() {
         LOGGER.infoLevel("{} Shutting down scheduler", PREFIX);
         cancelAll();
-    }
-
-    // =========================================================================
-    // Contracts
-    // =========================================================================
-
-    /**
-     * Contract implemented by individual scheduled jobs.
-     *
-     * Implementations should return a structured summary of their work.
-     */
-    @FunctionalInterface
-    public interface ScheduledJobHandler {
-
-        Map<String, Object> execute(ScheduledJob job) throws Exception;
-    }
-
-    /**
-     * Resolves a job implementation using its stable jobKey.
-     */
-    public interface JobHandlerRegistry {
-
-        ScheduledJobHandler getHandler(String jobKey);
-    }
-
-    /**
-     * Persistence contract for execution history.
-     *
-     * The implementation will eventually use ScheduledJobExecutionDao.
-     */
-    public interface ExecutionStore {
-
-        void save(ScheduledJobExecution execution);
-
-        void update(ScheduledJobExecution execution);
     }
 }

@@ -11,11 +11,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobResponse;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobUpdateRequest;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionResponse;
 import com.rumpus.common.Scheduled.Service.IScheduledJobService;
 import com.rumpus.common.Scheduled.Service.IScheduledJobExecutionService;

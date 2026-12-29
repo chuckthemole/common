@@ -1,4 +1,4 @@
-package com.rumpus.common.Scheduled;
+package com.rumpus.common.Scheduled.ScheduledJob;
 
 import java.time.Instant;
 import java.util.HashMap;

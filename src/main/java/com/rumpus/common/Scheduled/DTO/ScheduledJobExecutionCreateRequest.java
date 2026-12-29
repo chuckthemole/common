@@ -4,7 +4,7 @@ package com.rumpus.common.Scheduled.DTO;
 import java.util.UUID;
 
 import com.rumpus.common.DTO.ICreateRequest;
-import com.rumpus.common.Scheduled.ScheduledJobExecution;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
 
 /**
  * Request DTO for manually triggering a scheduled job.
@@ -15,7 +15,7 @@ import com.rumpus.common.Scheduled.ScheduledJobExecution;
 public record ScheduledJobExecutionCreateRequest(
         UUID jobId)
         implements
-            ICreateRequest<ScheduledJobExecution> {
+        ICreateRequest<ScheduledJobExecution> {
 
     @Override
     public ScheduledJobExecution toModel() {

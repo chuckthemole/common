@@ -6,15 +6,15 @@ import java.util.UUID;
 
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
-import com.rumpus.common.Scheduled.ScheduledJob;
-import com.rumpus.common.Scheduled.ScheduledJobExecution;
-import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionResponse;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionUpdateRequest;
 import com.rumpus.common.Scheduled.DTO.Factory.ScheduledJobExecutionResponseFactory;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobDao;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobExecutionDao;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 import com.rumpus.common.Service.DtoService.AbstractDtoService;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -41,6 +41,18 @@ public class ScheduledJobExecutionService
 
         super(scheduledJobExecutionDao, RESPONSE_FACTORY);
         this.scheduledJobDao = scheduledJobDao;
+    }
+
+    @Override
+    public ScheduledJobExecutionResponse createExecution(ScheduledJobExecution execution) {
+        LOGGER.infoLevel("ScheduledJobExecutionService::createExecution()");
+        return this.createFromModel(execution);
+    }
+
+    @Override
+    public ScheduledJobExecutionResponse updateExecution(ScheduledJobExecution execution) {
+        LOGGER.infoLevel("ScheduledJobExecutionService::updateExecution()");
+        return this.updateFromModel(execution.getId(), execution);
     }
 
     @Override

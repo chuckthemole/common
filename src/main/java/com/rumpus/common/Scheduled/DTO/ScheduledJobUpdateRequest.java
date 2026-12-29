@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.rumpus.common.DTO.IUpdateRequest;
-import com.rumpus.common.Scheduled.ScheduleType;
-import com.rumpus.common.Scheduled.ScheduledJob;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduleType;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 
 /**
  * Request DTO for updating an existing scheduled job.
@@ -24,7 +24,7 @@ public record ScheduledJobUpdateRequest(
         boolean allowConcurrent,
         Map<String, Object> config)
         implements
-            IUpdateRequest<ScheduledJob> {
+        IUpdateRequest<ScheduledJob> {
 
     /**
      * Converts this request into an updated ScheduledJob model.
@@ -33,7 +33,7 @@ public record ScheduledJobUpdateRequest(
      * are preserved.
      *
      * @param existingJob
-     *            existing scheduled job
+     *                    existing scheduled job
      * @return updated scheduled job model
      */
     @Override

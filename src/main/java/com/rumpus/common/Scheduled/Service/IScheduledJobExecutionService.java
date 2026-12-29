@@ -3,16 +3,31 @@ package com.rumpus.common.Scheduled.Service;
 import java.util.List;
 import java.util.UUID;
 
-import com.rumpus.common.Scheduled.ScheduledJobExecution;
-import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionResponse;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionUpdateRequest;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 import com.rumpus.common.Service.DtoService.IDtoService;
 
 public interface IScheduledJobExecutionService
         extends
         IDtoService<ScheduledJobExecution, UUID, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse> {
+
+    /**
+     * 
+     * @param execution
+     * @return response
+     */
+    ScheduledJobExecutionResponse createExecution(ScheduledJobExecution execution);
+
+    /**
+     * 
+     * @param execution
+     * @return response
+     */
+    ScheduledJobExecutionResponse updateExecution(ScheduledJobExecution execution);
 
     /**
      * 

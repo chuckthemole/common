@@ -41,6 +41,38 @@ public abstract class AbstractDtoService<MODEL extends AbstractModel<MODEL, ID>,
     }
 
     /**
+     * Persists a new model and converts it to its response DTO.
+     *
+     * Intended for internal workflows where a model has already been
+     * constructed and initialized.
+     *
+     * @param model model to persist
+     * @return persisted model as a response DTO
+     */
+    protected RESPONSE createFromModel(MODEL model) {
+        Objects.requireNonNull(model, "Model cannot be null");
+
+        return this.toResponse(super.add(model));
+    }
+
+    /**
+     * Updates an existing model and converts it to its response DTO.
+     *
+     * Intended for internal workflows where a model has already been
+     * constructed and initialized.
+     *
+     * @param id    model identifier
+     * @param model updated model
+     * @return updated model as a response DTO
+     */
+    protected RESPONSE updateFromModel(ID id, MODEL model) {
+        Objects.requireNonNull(id, "Model ID cannot be null");
+        Objects.requireNonNull(model, "Model cannot be null");
+
+        return this.toResponse(super.update(id, model));
+    }
+
+    /**
      * Convert a model into a response DTO.
      */
     protected RESPONSE toResponse(MODEL model) {

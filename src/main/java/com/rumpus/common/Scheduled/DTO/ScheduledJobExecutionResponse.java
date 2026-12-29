@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.rumpus.common.DTO.IResponse;
-import com.rumpus.common.Scheduled.ScheduledJobExecution;
-import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 
 /**
  * Response DTO representing a scheduled job execution.
@@ -31,7 +31,7 @@ public record ScheduledJobExecutionResponse(
      * Creates a response DTO from a scheduled job execution model.
      *
      * @param execution
-     *            scheduled job execution model
+     *                  scheduled job execution model
      */
     public ScheduledJobExecutionResponse(ScheduledJobExecution execution) {
         this(

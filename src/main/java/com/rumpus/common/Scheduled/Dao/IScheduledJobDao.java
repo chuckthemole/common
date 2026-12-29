@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.rumpus.common.Dao.IDao;
-import com.rumpus.common.Scheduled.ScheduledJob;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 
 /**
  * DAO for managing scheduled jobs.
@@ -19,7 +19,7 @@ public interface IScheduledJobDao extends IDao<ScheduledJob, UUID> {
      * Retrieve a scheduled job by its unique application-level key.
      *
      * @param jobKey
-     *            stable key identifying the scheduled job
+     *               stable key identifying the scheduled job
      * @return an Optional containing the job if found, otherwise empty
      */
     Optional<ScheduledJob> getByJobKey(String jobKey);
@@ -37,9 +37,9 @@ public interface IScheduledJobDao extends IDao<ScheduledJob, UUID> {
      * Enable or disable a scheduled job.
      *
      * @param id
-     *            scheduled job ID
+     *                scheduled job ID
      * @param enabled
-     *            whether the job should be enabled
+     *                whether the job should be enabled
      * @return updated scheduled job, or empty if not found
      */
     Optional<ScheduledJob> setJobEnabled(UUID id, boolean enabled);

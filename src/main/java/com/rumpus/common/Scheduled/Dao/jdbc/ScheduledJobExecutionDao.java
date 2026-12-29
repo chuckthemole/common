@@ -16,11 +16,11 @@ import org.jooq.impl.DSL;
 import com.rumpus.common.Dao.jdbc.AbstractApiDBJdbc;
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
-import com.rumpus.common.Scheduled.ScheduledJobExecution;
-import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobExecutionDao;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecutionRowMapper;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 import com.rumpus.common.util.JsonUtils;
-import com.rumpus.common.Scheduled.ScheduledJobExecutionRowMapper;
 
 public class ScheduledJobExecutionDao
         extends

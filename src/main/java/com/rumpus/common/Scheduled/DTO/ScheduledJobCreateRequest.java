@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.rumpus.common.DTO.ICreateRequest;
-import com.rumpus.common.Scheduled.ScheduleType;
-import com.rumpus.common.Scheduled.ScheduledJob;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduleType;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 
 /**
  * Request DTO for creating a scheduled job.
@@ -25,7 +25,7 @@ public record ScheduledJobCreateRequest(
         boolean allowConcurrent,
         Map<String, Object> config)
         implements
-            ICreateRequest<ScheduledJob> {
+        ICreateRequest<ScheduledJob> {
 
     /**
      * Converts this request into a ScheduledJob model.

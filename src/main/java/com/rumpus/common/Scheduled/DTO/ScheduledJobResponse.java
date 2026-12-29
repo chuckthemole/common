@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.rumpus.common.DTO.IResponse;
-import com.rumpus.common.Scheduled.ScheduleType;
-import com.rumpus.common.Scheduled.ScheduledJob;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduleType;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 
 /**
  * Response DTO representing a scheduled job.
@@ -33,7 +33,7 @@ public record ScheduledJobResponse(
      * Creates a response DTO from a scheduled job model.
      *
      * @param scheduledJob
-     *            scheduled job model
+     *                     scheduled job model
      */
     public ScheduledJobResponse(ScheduledJob scheduledJob) {
         this(

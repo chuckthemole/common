@@ -1,4 +1,4 @@
-package com.rumpus.common.Scheduled;
+package com.rumpus.common.Scheduled.ScheduledJob;
 
 import com.rumpus.common.Dao.jdbc.AbstractJdbcRowMapper;
 import com.rumpus.common.util.JdbcUtils;

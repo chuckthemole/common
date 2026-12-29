@@ -16,9 +16,9 @@ import com.rumpus.common.Dao.TableDefinition;
 import com.rumpus.common.Dao.jdbc.AbstractApiDBJdbc;
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
-import com.rumpus.common.Scheduled.ScheduledJob;
-import com.rumpus.common.Scheduled.ScheduledJobRowMapper;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobDao;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
+import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJobRowMapper;
 import com.rumpus.common.util.JsonUtils;
 
 /**
@@ -33,9 +33,9 @@ import com.rumpus.common.util.JsonUtils;
  */
 public class ScheduledJobDao
         extends
-            AbstractApiDBJdbc<ScheduledJob, UUID>
+        AbstractApiDBJdbc<ScheduledJob, UUID>
         implements
-            IScheduledJobDao {
+        IScheduledJobDao {
 
     private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobDao.class);
 
@@ -81,7 +81,7 @@ public class ScheduledJobDao
      * Retrieve a scheduled job by its unique application-level key.
      *
      * @param jobKey
-     *            stable job identifier
+     *               stable job identifier
      * @return matching job, if found
      */
     @Override
@@ -148,9 +148,9 @@ public class ScheduledJobDao
      * Enable or disable a scheduled job.
      *
      * @param id
-     *            scheduled job ID
+     *                scheduled job ID
      * @param enabled
-     *            whether the job should be enabled
+     *                whether the job should be enabled
      * @return updated scheduled job, or empty if not found
      */
     @Override
@@ -191,7 +191,7 @@ public class ScheduledJobDao
      * UUID and timestamps are initialized when they have not already been supplied.
      *
      * @param scheduledJob
-     *            scheduled job to persist
+     *                     scheduled job to persist
      * @return persisted scheduled job
      */
     @Override
@@ -269,9 +269,9 @@ public class ScheduledJobDao
      * preserved, while updatedAt is refreshed.
      *
      * @param id
-     *            scheduled job UUID
+     *                     scheduled job UUID
      * @param scheduledJob
-     *            updated job data
+     *                     updated job data
      * @return updated scheduled job
      */
     @Override
@@ -353,7 +353,7 @@ public class ScheduledJobDao
      * Validate required scheduled job properties.
      *
      * @param scheduledJob
-     *            scheduled job being validated
+     *                     scheduled job being validated
      */
     private void validateModel(ScheduledJob scheduledJob) {
 
