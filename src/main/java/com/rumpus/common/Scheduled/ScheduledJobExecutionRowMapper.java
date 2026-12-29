@@ -15,7 +15,7 @@ import com.rumpus.common.util.JdbcUtils;
 
 public class ScheduledJobExecutionRowMapper
         extends
-            AbstractJdbcRowMapper<ScheduledJobExecution> {
+        AbstractJdbcRowMapper<ScheduledJobExecution> {
 
     // =========================================================================
     // Database Columns
@@ -23,7 +23,7 @@ public class ScheduledJobExecutionRowMapper
 
     private static final String ID = "id";
     private static final String JOB_ID = "job_id";
-    private static final String JOB_KEY = "job_key";
+    // private static final String JOB_KEY = "job_key";
     private static final String STATUS = "status";
     private static final String STARTED_AT = "started_at";
     private static final String COMPLETED_AT = "completed_at";
@@ -57,7 +57,7 @@ public class ScheduledJobExecutionRowMapper
                 UUID jobId = JdbcUtils.readUuid(rs, JOB_ID);
 
                 // Job information
-                String jobKey = rs.getString(JOB_KEY);
+                // String jobKey = rs.getString(JOB_KEY);
 
                 // Execution status
                 String statusValue = rs.getString(STATUS);
@@ -82,7 +82,7 @@ public class ScheduledJobExecutionRowMapper
 
                 scheduledJobExecution.setId(id);
                 scheduledJobExecution.setJobId(jobId);
-                scheduledJobExecution.setJobKey(jobKey);
+                // scheduledJobExecution.setJobKey(jobKey);
                 scheduledJobExecution.setStatus(status);
                 scheduledJobExecution.setStartedAt(startedAt);
                 scheduledJobExecution.setCompletedAt(completedAt);

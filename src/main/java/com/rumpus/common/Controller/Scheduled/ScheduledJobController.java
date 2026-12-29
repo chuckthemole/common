@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.rumpus.common.Scheduled.ScheduledJobExecution.Status;
-import com.rumpus.common.Scheduled.ScheduledJobExecution;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobResponse;
