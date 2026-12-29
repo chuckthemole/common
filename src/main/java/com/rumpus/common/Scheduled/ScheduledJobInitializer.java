@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.stereotype.Component;
 
 import com.rumpus.common.Config.Scheduled.ScheduledProperties;
 import com.rumpus.common.Log.CommonLogging;
@@ -18,7 +17,6 @@ import com.rumpus.common.Scheduled.Service.IScheduledJobService;
  * Loads persisted job configurations and registers them with
  * ScheduledJobScheduler when scheduled jobs are enabled.
  */
-@Component
 public class ScheduledJobInitializer {
 
     private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobInitializer.class);

@@ -5,8 +5,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.springframework.stereotype.Component;
-
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
 
@@ -16,7 +14,6 @@ import com.rumpus.common.Log.ICommonLogger;
  * Automatically discovers Spring-managed IScheduledJobHandler implementations
  * and resolves them using their stable job keys.
  */
-@Component
 public class ScheduledJobRegistry {
 
     private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobRegistry.class);

@@ -4,7 +4,6 @@ import jakarta.annotation.PreDestroy;
 
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
-import org.springframework.stereotype.Component;
 
 import com.rumpus.common.Config.Scheduled.ScheduledProperties;
 import com.rumpus.common.Log.CommonLogging;
@@ -16,6 +15,7 @@ import com.rumpus.common.Scheduled.Service.IScheduledJobExecutionService;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TimeZone;
 import java.time.ZoneId;
@@ -32,7 +32,6 @@ import java.util.concurrent.ScheduledFuture;
  * Job configurations can be refreshed at runtime without restarting the
  * application.
  */
-@Component
 public class ScheduledJobScheduler {
 
     public static final ICommonLogger LOGGER = CommonLogging
@@ -190,6 +189,38 @@ public class ScheduledJobScheduler {
                 job.getJobKey(),
                 job.getCronExpression(),
                 job.getTimezone());
+    }
+
+    /**
+     * Replaces an existing scheduled job registration.
+     *
+     * Cancels the previous registration before registering
+     * the updated job configuration.
+     *
+     * @param job updated scheduled job
+     */
+    public synchronized void update(ScheduledJob job) {
+        Objects.requireNonNull(job, "Scheduled job cannot be null");
+
+        String jobKey = job.getJobKey();
+
+        LOGGER.infoLevel(
+                "Updating scheduled job registration: {",
+                jobKey, "}");
+
+        // Cancel the previous registration.
+        this.cancel(jobKey);
+
+        // Only register enabled jobs.
+        if (!job.isEnabled()) {
+            LOGGER.infoLevel(
+                    "Scheduled job is disabled; registration removed: {",
+                    jobKey, "}");
+            return;
+        }
+
+        // Register using the updated configuration.
+        this.register(job);
     }
 
     // =========================================================================

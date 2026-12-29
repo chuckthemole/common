@@ -12,6 +12,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import com.rumpus.common.Config.Database.DatabaseConfig;
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
+import com.rumpus.common.Scheduled.ScheduledJobScheduler;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobDao;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobExecutionDao;
 import com.rumpus.common.Scheduled.Dao.jdbc.ScheduledJobDao;
@@ -41,8 +42,10 @@ public class ScheduledConfig {
     }
 
     @Bean
-    IScheduledJobService scheduledJobService(IScheduledJobDao scheduledJobDao) {
-        return new ScheduledJobService(scheduledJobDao);
+    IScheduledJobService scheduledJobService(
+            IScheduledJobDao scheduledJobDao,
+            ScheduledJobScheduler scheduler) {
+        return new ScheduledJobService(scheduledJobDao, scheduler);
     }
 
     @Bean

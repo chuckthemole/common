@@ -335,17 +335,52 @@ public class ScheduledJobExecutionDao
             ScheduledJobExecution scheduledJobExecution) {
 
         Objects.requireNonNull(id, "Execution ID cannot be null");
-        Objects.requireNonNull(scheduledJobExecution, "ScheduledJobExecution cannot be null");
+        Objects.requireNonNull(
+                scheduledJobExecution,
+                "ScheduledJobExecution cannot be null");
 
-        LOGGER.debugLevel("Updating scheduled job execution: {}", id.toString());
+        final String operation = "ScheduledJobExecutionDao::doUpdate()";
+
+        String currentStage = "validation";
+        String sql = null;
+
+        LOGGER.debugLevel("{} - Starting execution update. ID: {}",
+                operation, id.toString());
 
         try {
+            // ------------------------------------------------------------
+            // 1. Validate required properties.
+            // ------------------------------------------------------------
+
             if (scheduledJobExecution.getStatus() == null) {
                 throw new IllegalArgumentException(
                         "Scheduled job execution must have a status");
             }
 
+            // Preserve the existing execution identity.
             scheduledJobExecution.setId(id);
+
+            // ------------------------------------------------------------
+            // 2. Serialize result.
+            // ------------------------------------------------------------
+
+            currentStage = "result serialization";
+
+            String serializedResult = JsonUtils.writeMap(
+                    scheduledJobExecution.getResult());
+
+            LOGGER.debugLevel(
+                    "{} - Result serialized. Is null: {}, Length: {}",
+                    operation,
+                    String.valueOf(serializedResult == null),
+                    String.valueOf(
+                            serializedResult == null ? 0 : serializedResult.length()));
+
+            // ------------------------------------------------------------
+            // 3. Construct SQL.
+            // ------------------------------------------------------------
+
+            currentStage = "SQL construction";
 
             DSLContext dsl = DSL.using(dslContext.configuration());
 
@@ -358,7 +393,7 @@ public class ScheduledJobExecutionDao
                             toTimestamp(scheduledJobExecution.getCompletedAt()))
                     .set(
                             DSL.field(DSL.name(RESULT)),
-                            JsonUtils.writeMap(scheduledJobExecution.getResult()))
+                            serializedResult)
                     .set(
                             DSL.field(DSL.name(ERROR_MESSAGE)),
                             scheduledJobExecution.getErrorMessage())
@@ -369,21 +404,78 @@ public class ScheduledJobExecutionDao
                             DSL.field(DSL.name(ID), String.class)
                                     .eq(id.toString()));
 
-            int rows = jdbc.update(query.getSQL(), query.getBindValues());
+            sql = query.getSQL();
+
+            List<Object> bindValues = query.getBindValues();
+
+            LOGGER.debugLevel("{} - Table: {}", operation, mainTable());
+            LOGGER.debugLevel("{} - Generated SQL: {}", operation, sql);
+            LOGGER.debugLevel("{} - Bind parameter count: {}",
+                    operation, String.valueOf(bindValues.size()));
+
+            // Log parameter types without exposing potentially sensitive
+            // result or error-message contents.
+            for (int i = 0; i < bindValues.size(); i++) {
+                Object value = bindValues.get(i);
+
+                LOGGER.debugLevel(
+                        "{} - Parameter [{}]: type={}, isNull={}",
+                        operation,
+                        String.valueOf(i + 1),
+                        value == null ? "null" : value.getClass().getName(),
+                        String.valueOf(value == null));
+            }
+
+            // ------------------------------------------------------------
+            // 4. Execute update.
+            // ------------------------------------------------------------
+
+            currentStage = "database update";
+
+            LOGGER.debugLevel("{} - Executing update. ID: {}",
+                    operation, id.toString());
+
+            int rows = jdbc.update(
+                    sql,
+                    bindValues.toArray());
+
+            LOGGER.debugLevel("{} - Update completed. Rows affected: {}",
+                    operation, String.valueOf(rows));
 
             if (rows != 1) {
                 throw new IllegalStateException(
-                        "Failed to update scheduled job execution " + id
-                                + ". Rows affected: " + rows);
+                        "Expected one updated scheduled job execution, but "
+                                + rows + " rows were affected. Execution ID: " + id);
             }
 
-            LOGGER.debugLevel("Successfully updated scheduled job execution: {}", id.toString());
+            // ------------------------------------------------------------
+            // 5. Return updated model.
+            // ------------------------------------------------------------
+
+            LOGGER.debugLevel("{} - Successfully updated execution: {}",
+                    operation, id.toString());
 
             return scheduledJobExecution;
 
-        } catch (Exception e) {
-            LOGGER.errorLevel("Failed to update scheduled job execution: {}", id.toString(),
-                    e.toString());
+        } catch (RuntimeException e) {
+
+            LOGGER.errorLevel(
+                    "{} - Execution update failed. Stage: {}, Table: {}, ID: {}, "
+                            + "Job ID: {}, Status: {}",
+                    operation,
+                    currentStage,
+                    mainTable(),
+                    id.toString(),
+                    String.valueOf(scheduledJobExecution.getJobId()),
+                    String.valueOf(scheduledJobExecution.getStatus()));
+
+            LOGGER.errorLevel(
+                    "{} - Generated SQL: {}",
+                    operation,
+                    sql == null ? "<SQL not generated>" : sql);
+
+            logDatabaseException(operation, e);
+
             throw e;
         }
     }
