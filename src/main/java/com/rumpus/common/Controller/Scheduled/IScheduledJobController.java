@@ -194,12 +194,12 @@ public interface IScheduledJobController {
      * Administratively creates a scheduled job execution.
      *
      * Intended for administrative operations, testing, and manual execution
-     * management. This endpoint creates an execution record associated with
-     * the scheduled job identified in the request. It does not itself execute
-     * the job's underlying task.
+     * management. This endpoint creates an execution record associated with the
+     * scheduled job identified in the request. It does not itself execute the job's
+     * underlying task.
      *
-     * Normal execution records should be created by the scheduler when a
-     * scheduled job is triggered.
+     * Normal execution records should be created by the scheduler when a scheduled
+     * job is triggered.
      *
      * @param request
      *                execution creation request
@@ -218,6 +218,22 @@ public interface IScheduledJobController {
     @PostMapping("/executions")
     ResponseEntity<ScheduledJobExecutionResponse> createExecution(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Execution details to create administratively.", required = true, content = @Content(schema = @Schema(implementation = ScheduledJobExecutionCreateRequest.class))) @Valid @RequestBody ScheduledJobExecutionCreateRequest request);
+
+    /**
+     * Retrieves scheduled job executions using pagination and sorting.
+     *
+     * @param pageable pagination and sorting configuration
+     * @return a page of scheduled job executions
+     */
+    @Operation(summary = "Retrieve all scheduled job executions", description = "Retrieves scheduled job execution history using pagination and sorting.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Scheduled job executions successfully retrieved."),
+            @ApiResponse(responseCode = "400", description = "Invalid pagination or sorting parameters."),
+            @ApiResponse(responseCode = "500", description = "An unexpected server error occurred.")
+    })
+    @GetMapping("/executions")
+    ResponseEntity<Page<ScheduledJobExecutionResponse>> getAllExecutions(
+            @ParameterObject @PageableDefault(size = 50, sort = "startedAt", direction = Sort.Direction.DESC) Pageable pageable);
 
     /**
      * Retrieves execution history for a scheduled job.

@@ -33,7 +33,7 @@ public record ScheduledJobResponse(
      * Creates a response DTO from a scheduled job model.
      *
      * @param scheduledJob
-     *                     scheduled job model
+     *            scheduled job model
      */
     public ScheduledJobResponse(ScheduledJob scheduledJob) {
         this(

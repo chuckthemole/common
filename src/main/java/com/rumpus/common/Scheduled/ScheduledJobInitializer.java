@@ -19,7 +19,8 @@ import com.rumpus.common.Scheduled.Service.IScheduledJobService;
  */
 public class ScheduledJobInitializer {
 
-    private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobInitializer.class);
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(ScheduledJobInitializer.class);
 
     private final IScheduledJobService scheduledJobService;
     private final ScheduledJobScheduler scheduler;

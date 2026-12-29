@@ -163,7 +163,8 @@ public class ScheduledJobController implements IScheduledJobController {
     public ResponseEntity<ScheduledJobExecutionResponse> createExecution(
             @Valid ScheduledJobExecutionCreateRequest request) {
 
-        ScheduledJobExecutionResponse response = scheduledJobExecutionService.createForJob(request.jobId());
+        ScheduledJobExecutionResponse response = scheduledJobExecutionService
+                .createForJob(request.jobId());
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
@@ -172,6 +173,16 @@ public class ScheduledJobController implements IScheduledJobController {
                 .toUri();
 
         return ResponseEntity.created(location).body(response);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ResponseEntity<Page<ScheduledJobExecutionResponse>> getAllExecutions(Pageable pageable) {
+
+        return ResponseEntity.ok(
+                scheduledJobExecutionService.getAllResponses(pageable));
     }
 
     /**

@@ -15,7 +15,7 @@ import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
 public record ScheduledJobExecutionCreateRequest(
         UUID jobId)
         implements
-        ICreateRequest<ScheduledJobExecution> {
+            ICreateRequest<ScheduledJobExecution> {
 
     @Override
     public ScheduledJobExecution toModel() {

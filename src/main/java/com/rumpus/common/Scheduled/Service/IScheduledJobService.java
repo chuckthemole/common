@@ -12,7 +12,7 @@ import com.rumpus.common.Service.DtoService.IDtoService;
 
 public interface IScheduledJobService
         extends
-        IDtoService<ScheduledJob, UUID, ScheduledJobCreateRequest, ScheduledJobUpdateRequest, ScheduledJobResponse> {
+            IDtoService<ScheduledJob, UUID, ScheduledJobCreateRequest, ScheduledJobUpdateRequest, ScheduledJobResponse> {
 
     /**
      * Retrieve enabled scheduled jobs.
@@ -23,7 +23,7 @@ public interface IScheduledJobService
 
     /**
      * Retrieve enabled scheduled jobs as models.
-     * 
+     *
      * @return enabled scheduled jobs models
      */
     List<ScheduledJob> getEnabledJobsAsModels();
@@ -32,7 +32,7 @@ public interface IScheduledJobService
      * Retrieve a scheduled job by its unique application-level job key.
      *
      * @param jobKey
-     *               unique job key
+     *            unique job key
      * @return matching scheduled job
      */
     ScheduledJobResponse getJobByJobKey(String jobKey);
@@ -41,9 +41,9 @@ public interface IScheduledJobService
      * Enable or disable a scheduled job.
      *
      * @param id
-     *                scheduled job ID
+     *            scheduled job ID
      * @param enabled
-     *                whether the job should be enabled
+     *            whether the job should be enabled
      * @return updated scheduled job
      */
     ScheduledJobResponse setJobEnabled(UUID id, boolean enabled);

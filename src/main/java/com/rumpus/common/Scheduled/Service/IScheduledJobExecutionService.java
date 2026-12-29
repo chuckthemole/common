@@ -13,25 +13,26 @@ import com.rumpus.common.Service.DtoService.IDtoService;
 
 public interface IScheduledJobExecutionService
         extends
-        IDtoService<ScheduledJobExecution, UUID, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse> {
+            IDtoService<ScheduledJobExecution, UUID, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse> {
 
     /**
-     * 
+     *
      * @param execution
      * @return response
      */
     ScheduledJobExecutionResponse createExecution(ScheduledJobExecution execution);
 
     /**
-     * 
+     *
      * @param execution
      * @return response
      */
     ScheduledJobExecutionResponse updateExecution(ScheduledJobExecution execution);
 
     /**
-     * 
-     * @param jobId {@link ScheduledJob} id
+     *
+     * @param jobId
+     *            {@link ScheduledJob} id
      * @return execution response associate with the scheduled job
      */
     ScheduledJobExecutionResponse createForJob(UUID jobId);
@@ -40,7 +41,7 @@ public interface IScheduledJobExecutionService
      * Retrieve all executions for a scheduled job.
      *
      * @param jobId
-     *              scheduled job ID
+     *            scheduled job ID
      * @return executions associated with the job
      */
     List<ScheduledJobExecutionResponse> findByJobId(UUID jobId);
@@ -49,7 +50,7 @@ public interface IScheduledJobExecutionService
      * Retrieve all executions with the specified status.
      *
      * @param status
-     *               execution status
+     *            execution status
      * @return executions matching the status
      */
     List<ScheduledJobExecutionResponse> findByStatus(Status status);

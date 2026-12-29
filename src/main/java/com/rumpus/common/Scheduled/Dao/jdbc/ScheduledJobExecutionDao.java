@@ -24,9 +24,9 @@ import com.rumpus.common.util.JsonUtils;
 
 public class ScheduledJobExecutionDao
         extends
-        AbstractApiDBJdbc<ScheduledJobExecution, UUID>
+            AbstractApiDBJdbc<ScheduledJobExecution, UUID>
         implements
-        IScheduledJobExecutionDao {
+            IScheduledJobExecutionDao {
 
     private static final ICommonLogger LOGGER = CommonLogging
             .createLogger(ScheduledJobExecutionDao.class);
@@ -134,7 +134,8 @@ public class ScheduledJobExecutionDao
      * Generates missing execution identifiers and timestamps before persistence.
      * Logs SQL and parameter diagnostics when an insertion fails.
      *
-     * @param scheduledJobExecution execution to persist
+     * @param scheduledJobExecution
+     *            execution to persist
      * @return persisted execution
      */
     @Override
@@ -210,7 +211,9 @@ public class ScheduledJobExecutionDao
                     "{} - Result serialization completed. Is null: {}, Length: {}",
                     operation,
                     String.valueOf(serializedResult == null),
-                    serializedResult == null ? String.valueOf(0) : String.valueOf(serializedResult.length()));
+                    serializedResult == null
+                            ? String.valueOf(0)
+                            : String.valueOf(serializedResult.length()));
 
             // ------------------------------------------------------------
             // 4. Construct the SQL insert.
@@ -490,13 +493,15 @@ public class ScheduledJobExecutionDao
     /**
      * Logs the exception chain associated with a database operation.
      *
-     * Includes SQLState and vendor error codes when the underlying
-     * exception is a SQLException.
+     * Includes SQLState and vendor error codes when the underlying exception is a
+     * SQLException.
      *
      * Does not suppress or replace the original exception.
      *
-     * @param operation operation that failed
-     * @param exception exception thrown during the operation
+     * @param operation
+     *            operation that failed
+     * @param exception
+     *            exception thrown during the operation
      */
     private void logDatabaseException(
             String operation,

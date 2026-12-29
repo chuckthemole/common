@@ -31,7 +31,7 @@ public record ScheduledJobExecutionResponse(
      * Creates a response DTO from a scheduled job execution model.
      *
      * @param execution
-     *                  scheduled job execution model
+     *            scheduled job execution model
      */
     public ScheduledJobExecutionResponse(ScheduledJobExecution execution) {
         this(

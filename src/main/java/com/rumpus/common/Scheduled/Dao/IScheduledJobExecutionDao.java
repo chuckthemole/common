@@ -16,13 +16,13 @@ import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.S
  */
 public interface IScheduledJobExecutionDao
         extends
-        IDao<ScheduledJobExecution, UUID> {
+            IDao<ScheduledJobExecution, UUID> {
 
     /**
      * Retrieve all executions associated with a scheduled job.
      *
      * @param jobId
-     *              identifier of the scheduled job
+     *            identifier of the scheduled job
      * @return list of executions (never null; may be empty)
      */
     List<ScheduledJobExecution> findByJobId(UUID jobId);
@@ -31,7 +31,7 @@ public interface IScheduledJobExecutionDao
      * Retrieve executions matching a particular status.
      *
      * @param status
-     *               execution status to search for
+     *            execution status to search for
      * @return list of matching executions (never null; may be empty)
      */
     List<ScheduledJobExecution> findByStatus(Status status);

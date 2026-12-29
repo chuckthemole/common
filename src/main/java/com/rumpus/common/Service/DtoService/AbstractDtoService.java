@@ -17,11 +17,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
-public abstract class AbstractDtoService<MODEL extends AbstractModel<MODEL, ID>, ID, DAO extends IDao<MODEL, ID>, CREATE extends ICreateRequest<MODEL>, UPDATE extends IUpdateRequest<MODEL>, RESPONSE extends IResponse<MODEL>>
+public abstract class AbstractDtoService<MODEL extends AbstractModel<MODEL, ID>, ID,
+        DAO extends IDao<MODEL, ID>, CREATE extends ICreateRequest<MODEL>,
+        UPDATE extends IUpdateRequest<MODEL>, RESPONSE extends IResponse<MODEL>>
         extends
-        AbstractService<MODEL, ID, DAO>
+            AbstractService<MODEL, ID, DAO>
         implements
-        IDtoService<MODEL, ID, CREATE, UPDATE, RESPONSE> {
+            IDtoService<MODEL, ID, CREATE, UPDATE, RESPONSE> {
 
     private static final ICommonLogger LOGGER = CommonLogging
             .createLogger(AbstractDtoService.class);
@@ -43,10 +45,11 @@ public abstract class AbstractDtoService<MODEL extends AbstractModel<MODEL, ID>,
     /**
      * Persists a new model and converts it to its response DTO.
      *
-     * Intended for internal workflows where a model has already been
-     * constructed and initialized.
+     * Intended for internal workflows where a model has already been constructed
+     * and initialized.
      *
-     * @param model model to persist
+     * @param model
+     *            model to persist
      * @return persisted model as a response DTO
      */
     protected RESPONSE createFromModel(MODEL model) {
@@ -58,11 +61,13 @@ public abstract class AbstractDtoService<MODEL extends AbstractModel<MODEL, ID>,
     /**
      * Updates an existing model and converts it to its response DTO.
      *
-     * Intended for internal workflows where a model has already been
-     * constructed and initialized.
+     * Intended for internal workflows where a model has already been constructed
+     * and initialized.
      *
-     * @param id    model identifier
-     * @param model updated model
+     * @param id
+     *            model identifier
+     * @param model
+     *            updated model
      * @return updated model as a response DTO
      */
     protected RESPONSE updateFromModel(ID id, MODEL model) {
@@ -104,11 +109,13 @@ public abstract class AbstractDtoService<MODEL extends AbstractModel<MODEL, ID>,
     /**
      * Performs additional initialization of a model before persistence.
      *
-     * Subclasses may override this method when model creation requires
-     * additional information that is not supplied by the create request.
+     * Subclasses may override this method when model creation requires additional
+     * information that is not supplied by the create request.
      *
-     * @param model   model created from the request
-     * @param request original create request
+     * @param model
+     *            model created from the request
+     * @param request
+     *            original create request
      */
     protected void initializeForCreate(MODEL model, CREATE request) {
         // Default implementation intentionally does nothing.

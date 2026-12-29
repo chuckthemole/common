@@ -15,7 +15,7 @@ import com.rumpus.common.util.JdbcUtils;
 
 public class ScheduledJobExecutionRowMapper
         extends
-        AbstractJdbcRowMapper<ScheduledJobExecution> {
+            AbstractJdbcRowMapper<ScheduledJobExecution> {
 
     // =========================================================================
     // Database Columns

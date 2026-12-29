@@ -12,13 +12,13 @@ import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 /**
  * Test scheduled job handler.
  *
- * Executes a simple test operation and returns execution metadata.
- * Intended for validating scheduled job registration, execution,
- * and persistence.
+ * Executes a simple test operation and returns execution metadata. Intended for
+ * validating scheduled job registration, execution, and persistence.
  */
 public class TestScheduledJobHandler implements IScheduledJobHandler {
 
-    private static final ICommonLogger LOGGER = CommonLogging.createLogger(TestScheduledJobHandler.class);
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(TestScheduledJobHandler.class);
 
     private static final String JOB_KEY = "test-job";
 

@@ -20,9 +20,11 @@ public interface IScheduledJobHandler {
     /**
      * Executes the scheduled job.
      *
-     * @param job scheduled job configuration
+     * @param job
+     *            scheduled job configuration
      * @return structured execution result
-     * @throws Exception if execution fails
+     * @throws Exception
+     *             if execution fails
      */
     Map<String, Object> execute(ScheduledJob job) throws Exception;
 }

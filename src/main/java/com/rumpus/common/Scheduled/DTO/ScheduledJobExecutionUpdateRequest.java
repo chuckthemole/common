@@ -15,15 +15,15 @@ import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.S
  * and creation time are preserved from the existing model.
  *
  * @param status
- *                     final execution status
+ *            final execution status
  * @param completedAt
- *                     execution completion timestamp
+ *            execution completion timestamp
  * @param result
- *                     execution result data
+ *            execution result data
  * @param errorMessage
- *                     execution error message, if any
+ *            execution error message, if any
  * @param durationMs
- *                     total execution duration in milliseconds
+ *            total execution duration in milliseconds
  */
 public record ScheduledJobExecutionUpdateRequest(
         Status status,
@@ -36,7 +36,7 @@ public record ScheduledJobExecutionUpdateRequest(
      * Applies the requested execution outcome to an existing execution.
      *
      * @param existingModel
-     *                      existing execution to update
+     *            existing execution to update
      * @return updated execution model
      */
     @Override

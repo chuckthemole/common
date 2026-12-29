@@ -28,7 +28,8 @@ import com.rumpus.common.Scheduled.Service.ScheduledJobService;
         ScheduledProperties.class
 })
 @Import({
-        DatabaseConfig.class
+        DatabaseConfig.class,
+        StringToStatusConverter.class
 })
 public class ScheduledConfig {
 
@@ -81,7 +82,8 @@ public class ScheduledConfig {
 
         // Prevent scheduler execution errors from terminating future scheduling.
         scheduler.setErrorHandler(
-                throwable -> LOGGER.errorLevel("Unhandled scheduled task error: {}", throwable.toString()));
+                throwable -> LOGGER.errorLevel("Unhandled scheduled task error: {}",
+                        throwable.toString()));
 
         return scheduler;
     }

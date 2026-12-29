@@ -25,7 +25,7 @@ public record ScheduledJobCreateRequest(
         boolean allowConcurrent,
         Map<String, Object> config)
         implements
-        ICreateRequest<ScheduledJob> {
+            ICreateRequest<ScheduledJob> {
 
     /**
      * Converts this request into a ScheduledJob model.

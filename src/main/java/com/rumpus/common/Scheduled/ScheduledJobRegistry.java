@@ -16,7 +16,8 @@ import com.rumpus.common.Log.ICommonLogger;
  */
 public class ScheduledJobRegistry {
 
-    private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobRegistry.class);
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(ScheduledJobRegistry.class);
 
     private final Map<String, IScheduledJobHandler> handlers = new ConcurrentHashMap<>();
 

@@ -24,9 +24,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class ScheduledJobExecutionService
         extends
-        AbstractDtoService<ScheduledJobExecution, UUID, IScheduledJobExecutionDao, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse>
+            AbstractDtoService<ScheduledJobExecution, UUID, IScheduledJobExecutionDao, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse>
         implements
-        IScheduledJobExecutionService {
+            IScheduledJobExecutionService {
 
     private static final ICommonLogger LOGGER = CommonLogging
             .createLogger(ScheduledJobExecutionService.class);
@@ -75,7 +75,7 @@ public class ScheduledJobExecutionService
      * Finds executions associated with a scheduled job.
      *
      * @param jobId
-     *              scheduled job ID
+     *            scheduled job ID
      * @return execution responses associated with the job
      */
     @Override
@@ -89,7 +89,7 @@ public class ScheduledJobExecutionService
      * Finds executions matching the specified status.
      *
      * @param status
-     *               execution status
+     *            execution status
      * @return matching execution responses
      */
     @Override
