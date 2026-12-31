@@ -1,11 +1,10 @@
-package com.rumpus.common.Scheduled.Job;
+package com.rumpus.common.Scheduled.JobHandler;
 
 import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
-import com.rumpus.common.Scheduled.IScheduledJobHandler;
 import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 
 /**

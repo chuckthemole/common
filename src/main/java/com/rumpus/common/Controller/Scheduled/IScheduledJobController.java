@@ -220,6 +220,35 @@ public interface IScheduledJobController {
             @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Execution details to create administratively.", required = true, content = @Content(schema = @Schema(implementation = ScheduledJobExecutionCreateRequest.class))) @Valid @RequestBody ScheduledJobExecutionCreateRequest request);
 
     /**
+     * 
+     * @param jobId
+     * @return the newly created scheduled job execution
+     */
+    @Operation(summary = "Run a scheduled job", description = "Manually triggers a scheduled job immediately.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "202", description = "Job execution accepted."),
+            @ApiResponse(responseCode = "404", description = "Scheduled job not found."),
+            @ApiResponse(responseCode = "409", description = "Job cannot currently be executed."),
+            @ApiResponse(responseCode = "500", description = "Unexpected server error.")
+    })
+    @PostMapping("/{jobId}/run")
+    ResponseEntity<ScheduledJobExecutionResponse> runJob(@PathVariable UUID jobId);
+
+    /**
+     * 
+     * @param executionId
+     * @return the execution response
+     */
+    @Operation(summary = "Cancel a scheduled job execution", description = "Requests cancellation of a currently running job execution.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Cancellation request accepted."),
+            @ApiResponse(responseCode = "404", description = "Execution not found."),
+            @ApiResponse(responseCode = "409", description = "Execution cannot be cancelled.")
+    })
+    @PostMapping("/executions/{executionId}/cancel")
+    ResponseEntity<ScheduledJobExecutionResponse> cancelExecution(@PathVariable UUID executionId);
+
+    /**
      * Retrieves scheduled job executions using pagination and sorting.
      *
      * @param pageable pagination and sorting configuration

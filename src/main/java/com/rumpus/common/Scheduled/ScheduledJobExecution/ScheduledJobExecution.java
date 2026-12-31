@@ -24,7 +24,7 @@ public class ScheduledJobExecution extends AbstractModel<ScheduledJobExecution, 
     // =========================================================================
 
     public enum Status {
-        RUNNING, SUCCESS, FAILED, SKIPPED
+        RUNNING, SUCCESS, FAILED, SKIPPED, CANCEL_REQUESTED, CANCELLED, ABANDONED
     }
 
     // =========================================================================
@@ -116,13 +116,50 @@ public class ScheduledJobExecution extends AbstractModel<ScheduledJobExecution, 
     }
 
     /**
+     * Marks this execution as having received a cancellation request.
+     */
+    public void markCancellationRequested() {
+        if (this.status != Status.RUNNING) {
+            throw new IllegalStateException(
+                    "Only running executions can receive a cancellation request");
+        }
+
+        this.status = Status.CANCEL_REQUESTED;
+    }
+
+    /**
+     * Marks this execution as cancelled.
+     */
+    public void markCancelled() {
+        this.markCancelled("Execution cancelled");
+    }
+
+    /**
+     * Marks this execution as cancelled.
+     */
+    public void markCancelled(String message) {
+        if (this.status != Status.RUNNING
+                && this.status != Status.CANCEL_REQUESTED) {
+            throw new IllegalStateException(
+                    "Only running or cancellation-requested executions can be cancelled");
+        }
+
+        this.status = Status.CANCELLED;
+        this.errorMessage = message;
+        this.completedAt = Instant.now();
+
+        calculateDuration();
+    }
+
+    /**
      * Completes the execution and records its outcome.
      */
     private void complete(
             Status status,
             Map<String, Object> result,
             String errorMessage) {
-        if (this.status != Status.RUNNING) {
+        if (this.status != Status.RUNNING
+                && this.status != Status.CANCEL_REQUESTED) {
             throw new IllegalStateException(
                     "Execution has already completed");
         }

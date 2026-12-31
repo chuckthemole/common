@@ -1,5 +1,7 @@
 package com.rumpus.common.Config.Scheduled;
 
+import java.util.List;
+
 import javax.sql.DataSource;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -7,16 +9,23 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import com.rumpus.common.Config.Database.DatabaseConfig;
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
+import com.rumpus.common.Scheduled.ScheduledJobRegistry;
 import com.rumpus.common.Scheduled.ScheduledJobScheduler;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobDao;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobExecutionDao;
 import com.rumpus.common.Scheduled.Dao.jdbc.ScheduledJobDao;
 import com.rumpus.common.Scheduled.Dao.jdbc.ScheduledJobExecutionDao;
+import com.rumpus.common.Scheduled.JobHandler.IScheduledJobHandler;
+import com.rumpus.common.Scheduled.ScheduledJobExecutor.IScheduledJobExecutionTracker;
+import com.rumpus.common.Scheduled.ScheduledJobExecutor.IScheduledJobExecutor;
+import com.rumpus.common.Scheduled.ScheduledJobExecutor.ScheduledJobExecutionTracker;
+import com.rumpus.common.Scheduled.ScheduledJobExecutor.ScheduledJobExecutor;
 import com.rumpus.common.Scheduled.Service.IScheduledJobExecutionService;
 import com.rumpus.common.Scheduled.Service.IScheduledJobService;
 import com.rumpus.common.Scheduled.Service.ScheduledJobExecutionService;
@@ -25,7 +34,8 @@ import com.rumpus.common.Scheduled.Service.ScheduledJobService;
 @Configuration
 @EnableConfigurationProperties({
         ScheduledTableProperties.class,
-        ScheduledProperties.class
+        ScheduledProperties.class,
+        ExecutorProperties.class
 })
 @Import({
         DatabaseConfig.class,
@@ -58,10 +68,38 @@ public class ScheduledConfig {
     }
 
     @Bean
+    IScheduledJobExecutionTracker scheduledJobExecutionTracker() {
+        return new ScheduledJobExecutionTracker();
+    }
+
+    @Bean
     IScheduledJobExecutionService scheduledJobExecutionService(
             IScheduledJobExecutionDao scheduledJobExecutionDao,
-            IScheduledJobDao scheduledJobDao) {
-        return new ScheduledJobExecutionService(scheduledJobExecutionDao, scheduledJobDao);
+            IScheduledJobDao scheduledJobDao,
+            IScheduledJobExecutor executor,
+            IScheduledJobExecutionTracker tracker) {
+        return new ScheduledJobExecutionService(
+                scheduledJobExecutionDao,
+                scheduledJobDao,
+                executor,
+                tracker);
+    }
+
+    // @Bean
+    // ScheduledJobRegistry scheduledJobRegistry(
+    // List<IScheduledJobHandler> registeredHandlers) {
+    // return new ScheduledJobRegistry(registeredHandlers);
+    // }
+
+    @Bean
+    IScheduledJobExecutor scheduledJobExecutor(
+            ThreadPoolTaskExecutor executor,
+            ScheduledJobRegistry registry,
+            IScheduledJobExecutionTracker tracker) {
+        return new ScheduledJobExecutor(
+                executor,
+                registry,
+                tracker);
     }
 
     @Bean
@@ -86,5 +124,22 @@ public class ScheduledConfig {
                         throwable.toString()));
 
         return scheduler;
+    }
+
+    @Bean
+    public ThreadPoolTaskExecutor scheduledJobExecutorPool(ExecutorProperties properties) {
+
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+
+        executor.setCorePoolSize(properties.getCorePoolSize());
+        executor.setMaxPoolSize(properties.getMaxPoolSize());
+        executor.setQueueCapacity(properties.getQueueCapacity());
+        executor.setThreadNamePrefix(properties.getThreadNamePrefix());
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(properties.getAwaitTerminationSeconds());
+
+        executor.initialize();
+
+        return executor;
     }
 }

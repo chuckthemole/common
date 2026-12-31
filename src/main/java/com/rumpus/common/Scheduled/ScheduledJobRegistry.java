@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
+import com.rumpus.common.Scheduled.JobHandler.IScheduledJobHandler;
 
 /**
  * Registry of available scheduled job handlers.

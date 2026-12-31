@@ -179,6 +179,29 @@ public class ScheduledJobController implements IScheduledJobController {
      * {@inheritDoc}
      */
     @Override
+    public ResponseEntity<ScheduledJobExecutionResponse> runJob(UUID jobId) {
+
+        ScheduledJobExecutionResponse response = scheduledJobExecutionService.runJob(jobId);
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ResponseEntity<ScheduledJobExecutionResponse> cancelExecution(
+            UUID executionId) {
+
+        ScheduledJobExecutionResponse response = scheduledJobExecutionService.cancelExecution(executionId);
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public ResponseEntity<Page<ScheduledJobExecutionResponse>> getAllExecutions(Pageable pageable) {
 
         return ResponseEntity.ok(

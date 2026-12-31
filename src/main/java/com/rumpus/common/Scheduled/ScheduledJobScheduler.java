@@ -8,6 +8,7 @@ import org.springframework.scheduling.support.CronTrigger;
 import com.rumpus.common.Config.Scheduled.ScheduledProperties;
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
+import com.rumpus.common.Scheduled.JobHandler.IScheduledJobHandler;
 import com.rumpus.common.Scheduled.ScheduledJob.ScheduleType;
 import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;

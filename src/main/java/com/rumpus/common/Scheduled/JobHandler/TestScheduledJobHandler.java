@@ -1,4 +1,4 @@
-package com.rumpus.common.Scheduled.Job;
+package com.rumpus.common.Scheduled.JobHandler;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -6,7 +6,6 @@ import java.util.Map;
 
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
-import com.rumpus.common.Scheduled.IScheduledJobHandler;
 import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 
 /**
@@ -33,8 +32,8 @@ public class TestScheduledJobHandler implements IScheduledJobHandler {
         Instant startedAt = Instant.now();
 
         LOGGER.infoLevel(
-                "Executing test scheduled job: {",
-                job.getJobKey(), "}");
+                "Executing test scheduled job: ",
+                job.getJobKey());
 
         Map<String, Object> result = new LinkedHashMap<>();
 
@@ -45,8 +44,8 @@ public class TestScheduledJobHandler implements IScheduledJobHandler {
         result.put("successful", true);
 
         LOGGER.infoLevel(
-                "Test scheduled job completed successfully: {",
-                job.getJobKey(), "}");
+                "Test scheduled job completed successfully: ",
+                job.getJobKey());
 
         return result;
     }

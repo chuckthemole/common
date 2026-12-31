@@ -1,6 +1,8 @@
 package com.rumpus.common.Scheduled.Service;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
@@ -13,7 +15,7 @@ import com.rumpus.common.Service.DtoService.IDtoService;
 
 public interface IScheduledJobExecutionService
         extends
-            IDtoService<ScheduledJobExecution, UUID, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse> {
+        IDtoService<ScheduledJobExecution, UUID, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse> {
 
     /**
      *
@@ -32,16 +34,67 @@ public interface IScheduledJobExecutionService
     /**
      *
      * @param jobId
-     *            {@link ScheduledJob} id
+     *              {@link ScheduledJob} id
      * @return execution response associate with the scheduled job
      */
     ScheduledJobExecutionResponse createForJob(UUID jobId);
 
     /**
+     * Manually trigger a scheduled job immediately.
+     *
+     * Creates an execution record and submits the job for execution.
+     *
+     * @param jobId scheduled job ID
+     * @return execution response
+     */
+    ScheduledJobExecutionResponse runJob(UUID jobId);
+
+    /**
+     * Request cancellation of a scheduled job execution.
+     *
+     * Cancellation may be cooperative and is not necessarily immediate.
+     *
+     * @param executionId execution ID
+     * @return updated execution response
+     */
+    ScheduledJobExecutionResponse cancelExecution(UUID executionId);
+
+    /**
+     * Identifies and recovers scheduled job executions that remain marked as
+     * {@link Status#RUNNING} but are no longer tracked by the current executor.
+     *
+     * <p>
+     * An execution is considered stale when:
+     * <ul>
+     * <li>Its persisted status is {@code RUNNING}.</li>
+     * <li>It is not registered with the execution tracker.</li>
+     * <li>Its start time (or creation time, if the start time is unavailable)
+     * is older than the supplied stale threshold.</li>
+     * </ul>
+     *
+     * <p>
+     * Recovered executions are marked {@code CANCELLED}, assigned a completion
+     * timestamp and duration, and persisted with an explanatory error message.
+     *
+     * <p>
+     * The threshold provides a grace period for executions that have been
+     * persisted but have not yet been registered with the executor.
+     *
+     * @param staleThreshold minimum age an untracked execution must reach before
+     *                       it is considered stale; must not be null, zero,
+     *                       or negative
+     * @return a summary containing execution counts, recovered execution IDs,
+     *         failed execution IDs, recovery timestamps, and an overall
+     *         success indicator
+     * @throws IllegalArgumentException if the stale threshold is null or invalid
+     */
+    Map<String, Object> recoverStaleExecutions(Duration staleThreshold);
+
+    /**
      * Retrieve all executions for a scheduled job.
      *
      * @param jobId
-     *            scheduled job ID
+     *              scheduled job ID
      * @return executions associated with the job
      */
     List<ScheduledJobExecutionResponse> findByJobId(UUID jobId);
@@ -50,7 +103,7 @@ public interface IScheduledJobExecutionService
      * Retrieve all executions with the specified status.
      *
      * @param status
-     *            execution status
+     *               execution status
      * @return executions matching the status
      */
     List<ScheduledJobExecutionResponse> findByStatus(Status status);
