@@ -22,7 +22,8 @@ import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
 
 public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
-    private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobExecutor.class);
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(ScheduledJobExecutor.class);
 
     private static final String PREFIX = "[ScheduledJobExecutor]";
 
@@ -42,7 +43,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
     private final Map<UUID, TrackedExecution> runningExecutions = new ConcurrentHashMap<>();
 
     public ScheduledJobExecutor(
-            @Qualifier("scheduledJobExecutorPool") AsyncTaskExecutor taskExecutor,
+            @Qualifier("scheduledJobExecutorPool")
+            AsyncTaskExecutor taskExecutor,
             ScheduledJobRegistry handlerRegistry,
             IScheduledJobExecutionTracker executionTracker) {
 
@@ -95,8 +97,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
         /*
          * Create the tracked execution and its FutureTask before submission.
          *
-         * This is important: the execution must be registered before the
-         * executor can begin running it.
+         * This is important: the execution must be registered before the executor can
+         * begin running it.
          */
         TrackedExecution trackedExecution = new TrackedExecution(
                 job,
@@ -219,8 +221,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
     }
 
     /**
-     * Determines whether an execution is currently running or has received
-     * a cancellation request.
+     * Determines whether an execution is currently running or has received a
+     * cancellation request.
      *
      * Queued executions are not considered running.
      */
@@ -237,8 +239,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
     }
 
     /**
-     * Determines whether an execution is currently tracked, including
-     * executions waiting in the executor queue.
+     * Determines whether an execution is currently tracked, including executions
+     * waiting in the executor queue.
      */
     public boolean isTracked(UUID executionId) {
         return this.executionTracker.isTracked(executionId);
@@ -253,10 +255,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
      *
      * This class coordinates:
      *
-     * - Queued execution cancellation.
-     * - Running execution interruption.
-     * - Completion callback invocation.
-     * - Removal from the tracking map.
+     * - Queued execution cancellation. - Running execution interruption. -
+     * Completion callback invocation. - Removal from the tracking map.
      *
      * Completion is processed exactly once.
      */
@@ -272,7 +272,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
         private final String jobKey;
 
-        private final AtomicReference<ExecutionState> state = new AtomicReference<>(ExecutionState.QUEUED);
+        private final AtomicReference<ExecutionState> state = new AtomicReference<>(
+                ExecutionState.QUEUED);
 
         private final AtomicBoolean completionInvoked = new AtomicBoolean(false);
 
@@ -309,8 +310,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
         public void run() {
 
             /*
-             * If cancellation won the race while this task was queued,
-             * do not execute the handler.
+             * If cancellation won the race while this task was queued, do not execute the
+             * handler.
              */
             if (!this.state.compareAndSet(
                     ExecutionState.QUEUED,
@@ -343,11 +344,11 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
                 Map<String, Object> result = handler.execute(this.job);
 
                 /*
-                 * A handler that completes normally is considered successful,
-                 * even if a cancellation request was made while it ran.
+                 * A handler that completes normally is considered successful, even if a
+                 * cancellation request was made while it ran.
                  *
-                 * The handler may have ignored interruption or completed
-                 * before it observed the interrupt.
+                 * The handler may have ignored interruption or completed before it observed the
+                 * interrupt.
                  */
                 this.execution.markSuccess(result);
 
@@ -359,8 +360,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
             } catch (InterruptedException ex) {
 
                 /*
-                 * Restore the interrupt flag so downstream code and the
-                 * executor thread can observe the interruption.
+                 * Restore the interrupt flag so downstream code and the executor thread can
+                 * observe the interruption.
                  */
                 Thread.currentThread().interrupt();
 
@@ -395,8 +396,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
             } catch (Error error) {
 
                 /*
-                 * Record fatal errors before allowing them to propagate.
-                 * FutureTask will capture the thrown error.
+                 * Record fatal errors before allowing them to propagate. FutureTask will
+                 * capture the thrown error.
                  */
                 this.execution.markFailed(error);
 
@@ -421,11 +422,11 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
         /**
          * Requests cancellation of this execution.
          *
-         * Queued executions are cancelled immediately because their handler
-         * has not started.
+         * Queued executions are cancelled immediately because their handler has not
+         * started.
          *
-         * Running executions are interrupted. Their completion callback
-         * executes only after the worker actually exits.
+         * Running executions are interrupted. Their completion callback executes only
+         * after the worker actually exits.
          */
         private boolean cancel() {
 
@@ -435,7 +436,7 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
                 switch (currentState) {
 
-                    case QUEUED:
+                    case QUEUED :
 
                         /*
                          * Win the race against the worker starting.
@@ -453,9 +454,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
                                 this.executionId.toString());
 
                         /*
-                         * Prevent FutureTask from invoking the worker.
-                         * Completion must be handled manually because
-                         * the worker's finally block will not run.
+                         * Prevent FutureTask from invoking the worker. Completion must be handled
+                         * manually because the worker's finally block will not run.
                          */
                         this.future.cancel(false);
 
@@ -466,11 +466,10 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
                         return true;
 
-                    case RUNNING:
+                    case RUNNING :
 
                         /*
-                         * Record the cancellation request before interrupting
-                         * the worker.
+                         * Record the cancellation request before interrupting the worker.
                          */
                         if (!this.state.compareAndSet(
                                 ExecutionState.RUNNING,
@@ -500,7 +499,7 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
                          */
                         return true;
 
-                    case CANCEL_REQUESTED:
+                    case CANCEL_REQUESTED :
 
                         LOGGER.debugLevel(
                                 PREFIX,
@@ -509,12 +508,12 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
                         return false;
 
-                    case CANCELLED_BEFORE_START:
-                    case COMPLETED:
+                    case CANCELLED_BEFORE_START :
+                    case COMPLETED :
 
                         return false;
 
-                    default:
+                    default :
 
                         LOGGER.warnLevel(
                                 PREFIX,
@@ -544,8 +543,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
                         ex.toString());
 
                 /*
-                 * Do not silently lose the original lifecycle error.
-                 * The completion callback will still be attempted.
+                 * Do not silently lose the original lifecycle error. The completion callback
+                 * will still be attempted.
                  */
             }
         }
@@ -557,8 +556,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
         /**
          * Handles a failure occurring before the worker starts.
          *
-         * For example, the executor may reject a submission because its
-         * thread pool or queue is full.
+         * For example, the executor may reject a submission because its thread pool or
+         * queue is full.
          */
         private void failBeforeStart(Exception exception) {
 
@@ -600,8 +599,8 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
         }
 
         /**
-         * Removes the execution from tracking and invokes the completion
-         * callback exactly once.
+         * Removes the execution from tracking and invokes the completion callback
+         * exactly once.
          */
         private void invokeCompletionCallback() {
 

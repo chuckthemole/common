@@ -24,7 +24,7 @@ public interface IScheduledJobHandler {
      *            scheduled job configuration
      * @return structured execution result
      * @throws Exception
-     *                   if execution fails
+     *             if execution fails
      */
     Map<String, Object> execute(ScheduledJob job) throws Exception;
 }

@@ -23,9 +23,9 @@ import jakarta.persistence.EntityNotFoundException;
 
 public class ScheduledJobService
         extends
-            AbstractDtoService<ScheduledJob, UUID, IScheduledJobDao, ScheduledJobCreateRequest, ScheduledJobUpdateRequest, ScheduledJobResponse>
+        AbstractDtoService<ScheduledJob, UUID, IScheduledJobDao, ScheduledJobCreateRequest, ScheduledJobUpdateRequest, ScheduledJobResponse>
         implements
-            IScheduledJobService {
+        IScheduledJobService {
 
     private static final ICommonLogger LOGGER = CommonLogging
             .createLogger(ScheduledJobService.class);
@@ -72,6 +72,7 @@ public class ScheduledJobService
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public ScheduledJobResponse setJobEnabled(UUID id, boolean enabled) {
         LOGGER.infoLevel("setJobEnabled()");
         final ScheduledJob job = this.dao.setJobEnabled(id, enabled)

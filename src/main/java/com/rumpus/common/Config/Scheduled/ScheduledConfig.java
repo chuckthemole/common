@@ -1,7 +1,5 @@
 package com.rumpus.common.Config.Scheduled;
 
-import java.util.List;
-
 import javax.sql.DataSource;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -21,7 +19,6 @@ import com.rumpus.common.Scheduled.Dao.IScheduledJobDao;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobExecutionDao;
 import com.rumpus.common.Scheduled.Dao.jdbc.ScheduledJobDao;
 import com.rumpus.common.Scheduled.Dao.jdbc.ScheduledJobExecutionDao;
-import com.rumpus.common.Scheduled.JobHandler.IScheduledJobHandler;
 import com.rumpus.common.Scheduled.ScheduledJobExecutor.IScheduledJobExecutionTracker;
 import com.rumpus.common.Scheduled.ScheduledJobExecutor.IScheduledJobExecutor;
 import com.rumpus.common.Scheduled.ScheduledJobExecutor.ScheduledJobExecutionTracker;

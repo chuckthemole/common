@@ -59,7 +59,7 @@ public interface IScheduledJobController {
      * Creates a new scheduled job.
      *
      * @param request
-     *                scheduled job creation request
+     *            scheduled job creation request
      * @return the created scheduled job
      */
     @Operation(summary = "Create a scheduled job", description = "Registers a new scheduled job and returns the created resource.")
@@ -71,13 +71,16 @@ public interface IScheduledJobController {
     })
     @PostMapping
     ResponseEntity<ScheduledJobResponse> createJob(
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Scheduled job details to create.", required = true, content = @Content(schema = @Schema(implementation = ScheduledJobCreateRequest.class))) @Valid @RequestBody ScheduledJobCreateRequest request);
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Scheduled job details to create.", required = true, content = @Content(schema = @Schema(implementation = ScheduledJobCreateRequest.class)))
+            @Valid
+            @RequestBody
+            ScheduledJobCreateRequest request);
 
     /**
      * Retrieves scheduled jobs using pagination and sorting.
      *
      * @param pageable
-     *                 pagination and sorting configuration
+     *            pagination and sorting configuration
      * @return a page of scheduled job responses
      */
     @Operation(summary = "Retrieve scheduled jobs", description = "Retrieves scheduled jobs using pagination and sorting.")
@@ -88,13 +91,15 @@ public interface IScheduledJobController {
     })
     @GetMapping
     ResponseEntity<Page<ScheduledJobResponse>> getAllJobs(
-            @ParameterObject @PageableDefault(size = 50, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable);
+            @ParameterObject
+            @PageableDefault(size = 50, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable);
 
     /**
      * Retrieves a scheduled job by its UUID.
      *
      * @param id
-     *           scheduled job UUID
+     *            scheduled job UUID
      * @return the requested scheduled job
      */
     @Operation(summary = "Retrieve a scheduled job", description = "Retrieves a scheduled job using its UUID.")
@@ -106,13 +111,15 @@ public interface IScheduledJobController {
     })
     @GetMapping("/{id}")
     ResponseEntity<ScheduledJobResponse> getJobById(
-            @Parameter(description = "UUID of the scheduled job.", required = true, in = ParameterIn.PATH, example = "550e8400-e29b-41d4-a716-446655440000") @PathVariable UUID id);
+            @Parameter(description = "UUID of the scheduled job.", required = true, in = ParameterIn.PATH, example = "550e8400-e29b-41d4-a716-446655440000")
+            @PathVariable
+            UUID id);
 
     /**
      * Retrieves a scheduled job using its application-level job key.
      *
      * @param jobKey
-     *               stable scheduled job identifier
+     *            stable scheduled job identifier
      * @return the requested scheduled job
      */
     @Operation(summary = "Retrieve a scheduled job by job key", description = "Retrieves a scheduled job using its unique application-level job key.")
@@ -123,15 +130,17 @@ public interface IScheduledJobController {
     })
     @GetMapping("/key/{jobKey}")
     ResponseEntity<ScheduledJobResponse> getJobByJobKey(
-            @Parameter(description = "Stable application-level job key.", required = true, in = ParameterIn.PATH, example = "event-log-archive") @PathVariable String jobKey);
+            @Parameter(description = "Stable application-level job key.", required = true, in = ParameterIn.PATH, example = "event-log-archive")
+            @PathVariable
+            String jobKey);
 
     /**
      * Updates mutable properties of an existing scheduled job.
      *
      * @param id
-     *                scheduled job UUID
+     *            scheduled job UUID
      * @param request
-     *                scheduled job update request
+     *            scheduled job update request
      * @return the updated scheduled job
      */
     @Operation(summary = "Update a scheduled job", description = "Partially updates the mutable properties of an existing scheduled job.")
@@ -143,17 +152,22 @@ public interface IScheduledJobController {
     })
     @PatchMapping("/{id}")
     ResponseEntity<ScheduledJobResponse> updateJob(
-            @Parameter(description = "UUID of the scheduled job to update.", required = true, in = ParameterIn.PATH) @PathVariable UUID id,
+            @Parameter(description = "UUID of the scheduled job to update.", required = true, in = ParameterIn.PATH)
+            @PathVariable
+            UUID id,
 
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Mutable scheduled job properties to update.", required = true, content = @Content(schema = @Schema(implementation = ScheduledJobUpdateRequest.class))) @Valid @RequestBody ScheduledJobUpdateRequest request);
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Mutable scheduled job properties to update.", required = true, content = @Content(schema = @Schema(implementation = ScheduledJobUpdateRequest.class)))
+            @Valid
+            @RequestBody
+            ScheduledJobUpdateRequest request);
 
     /**
      * Enables or disables a scheduled job.
      *
      * @param id
-     *                scheduled job UUID
+     *            scheduled job UUID
      * @param enabled
-     *                whether the job should be enabled
+     *            whether the job should be enabled
      * @return the updated scheduled job
      */
     @Operation(summary = "Enable or disable a scheduled job", description = "Changes whether a scheduled job is eligible for execution.")
@@ -165,15 +179,19 @@ public interface IScheduledJobController {
     })
     @PatchMapping("/{id}/enabled")
     ResponseEntity<ScheduledJobResponse> setJobEnabled(
-            @Parameter(description = "UUID of the scheduled job.", required = true, in = ParameterIn.PATH) @PathVariable UUID id,
+            @Parameter(description = "UUID of the scheduled job.", required = true, in = ParameterIn.PATH)
+            @PathVariable
+            UUID id,
 
-            @Parameter(description = "Whether the scheduled job should be enabled.", required = true, in = ParameterIn.QUERY, example = "true") @RequestParam boolean enabled);
+            @Parameter(description = "Whether the scheduled job should be enabled.", required = true, in = ParameterIn.QUERY, example = "true")
+            @RequestParam
+            boolean enabled);
 
     /**
      * Deletes a scheduled job.
      *
      * @param id
-     *           scheduled job UUID
+     *            scheduled job UUID
      * @return HTTP 204 if deleted
      */
     @Operation(summary = "Delete a scheduled job", description = "Deletes a scheduled job using its UUID.")
@@ -184,7 +202,9 @@ public interface IScheduledJobController {
     })
     @DeleteMapping("/{id}")
     ResponseEntity<Void> deleteJob(
-            @Parameter(description = "UUID of the scheduled job.", required = true, in = ParameterIn.PATH) @PathVariable UUID id);
+            @Parameter(description = "UUID of the scheduled job.", required = true, in = ParameterIn.PATH)
+            @PathVariable
+            UUID id);
 
     // -------------------------------------------------------------------------
     // Scheduled Job Executions
@@ -202,7 +222,7 @@ public interface IScheduledJobController {
      * job is triggered.
      *
      * @param request
-     *                execution creation request
+     *            execution creation request
      * @return the newly created scheduled job execution
      */
     @Operation(summary = "Administratively create a scheduled job execution", description = "Creates a scheduled job execution record for an existing job. "
@@ -217,10 +237,13 @@ public interface IScheduledJobController {
     })
     @PostMapping("/executions")
     ResponseEntity<ScheduledJobExecutionResponse> createExecution(
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Execution details to create administratively.", required = true, content = @Content(schema = @Schema(implementation = ScheduledJobExecutionCreateRequest.class))) @Valid @RequestBody ScheduledJobExecutionCreateRequest request);
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Execution details to create administratively.", required = true, content = @Content(schema = @Schema(implementation = ScheduledJobExecutionCreateRequest.class)))
+            @Valid
+            @RequestBody
+            ScheduledJobExecutionCreateRequest request);
 
     /**
-     * 
+     *
      * @param jobId
      * @return the newly created scheduled job execution
      */
@@ -232,10 +255,11 @@ public interface IScheduledJobController {
             @ApiResponse(responseCode = "500", description = "Unexpected server error.")
     })
     @PostMapping("/{jobId}/run")
-    ResponseEntity<ScheduledJobExecutionResponse> runJob(@PathVariable UUID jobId);
+    ResponseEntity<ScheduledJobExecutionResponse> runJob(@PathVariable
+    UUID jobId);
 
     /**
-     * 
+     *
      * @param executionId
      * @return the execution response
      */
@@ -246,12 +270,14 @@ public interface IScheduledJobController {
             @ApiResponse(responseCode = "409", description = "Execution cannot be cancelled.")
     })
     @PostMapping("/executions/{executionId}/cancel")
-    ResponseEntity<ScheduledJobExecutionResponse> cancelExecution(@PathVariable UUID executionId);
+    ResponseEntity<ScheduledJobExecutionResponse> cancelExecution(@PathVariable
+    UUID executionId);
 
     /**
      * Retrieves scheduled job executions using pagination and sorting.
      *
-     * @param pageable pagination and sorting configuration
+     * @param pageable
+     *            pagination and sorting configuration
      * @return a page of scheduled job executions
      */
     @Operation(summary = "Retrieve all scheduled job executions", description = "Retrieves scheduled job execution history using pagination and sorting.")
@@ -262,13 +288,15 @@ public interface IScheduledJobController {
     })
     @GetMapping("/executions")
     ResponseEntity<Page<ScheduledJobExecutionResponse>> getAllExecutions(
-            @ParameterObject @PageableDefault(size = 50, sort = "startedAt", direction = Sort.Direction.DESC) Pageable pageable);
+            @ParameterObject
+            @PageableDefault(size = 50, sort = "startedAt", direction = Sort.Direction.DESC)
+            Pageable pageable);
 
     /**
      * Retrieves execution history for a scheduled job.
      *
      * @param jobId
-     *              scheduled job UUID
+     *            scheduled job UUID
      * @return executions associated with the scheduled job
      */
     @Operation(summary = "Retrieve scheduled job executions", description = "Retrieves execution history associated with a specific scheduled job.")
@@ -279,13 +307,15 @@ public interface IScheduledJobController {
     })
     @GetMapping("/{jobId}/executions")
     ResponseEntity<List<ScheduledJobExecutionResponse>> getExecutionsByJobId(
-            @Parameter(description = "UUID of the scheduled job.", required = true, in = ParameterIn.PATH) @PathVariable UUID jobId);
+            @Parameter(description = "UUID of the scheduled job.", required = true, in = ParameterIn.PATH)
+            @PathVariable
+            UUID jobId);
 
     /**
      * Retrieves executions matching a particular status.
      *
      * @param status
-     *               execution status
+     *            execution status
      * @return matching executions
      */
     @Operation(summary = "Retrieve executions by status", description = "Retrieves scheduled job executions matching the specified execution status.")
@@ -296,7 +326,9 @@ public interface IScheduledJobController {
     })
     @GetMapping("/executions/status/{status}")
     ResponseEntity<List<ScheduledJobExecutionResponse>> getExecutionsByStatus(
-            @Parameter(description = "Execution status.", required = true, in = ParameterIn.PATH) @PathVariable Status status);
+            @Parameter(description = "Execution status.", required = true, in = ParameterIn.PATH)
+            @PathVariable
+            Status status);
 
     /**
      * Retrieves all currently running executions.
@@ -315,7 +347,7 @@ public interface IScheduledJobController {
      * Retrieves a scheduled job execution by its UUID.
      *
      * @param executionId
-     *                    execution UUID
+     *            execution UUID
      * @return the requested execution
      */
     @Operation(summary = "Retrieve a scheduled job execution", description = "Retrieves an individual scheduled job execution using its UUID.")
@@ -326,5 +358,7 @@ public interface IScheduledJobController {
     })
     @GetMapping("/executions/{executionId}")
     ResponseEntity<ScheduledJobExecutionResponse> getExecutionById(
-            @Parameter(description = "UUID of the execution.", required = true, in = ParameterIn.PATH) @PathVariable UUID executionId);
+            @Parameter(description = "UUID of the execution.", required = true, in = ParameterIn.PATH)
+            @PathVariable
+            UUID executionId);
 }

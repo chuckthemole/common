@@ -5,7 +5,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ScheduledJobExecutionTracker
-        implements IScheduledJobExecutionTracker {
+        implements
+            IScheduledJobExecutionTracker {
 
     private final Map<UUID, String> trackedExecutions = new ConcurrentHashMap<>();
 

@@ -32,10 +32,12 @@ import jakarta.persistence.EntityNotFoundException;
 @Service
 public class ScheduledJobExecutionService
         extends
-        AbstractDtoService<ScheduledJobExecution, UUID, IScheduledJobExecutionDao, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse>
-        implements IScheduledJobExecutionService {
+            AbstractDtoService<ScheduledJobExecution, UUID, IScheduledJobExecutionDao, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse>
+        implements
+            IScheduledJobExecutionService {
 
-    private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobExecutionService.class);
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(ScheduledJobExecutionService.class);
 
     private static final String PREFIX = "[ScheduledJobExecutionService]";
 
@@ -113,10 +115,11 @@ public class ScheduledJobExecutionService
     /**
      * Creates an execution record and submits the job to the executor.
      *
-     * The execution is persisted before submission so it has a database ID
-     * and can be tracked independently of the worker thread.
+     * The execution is persisted before submission so it has a database ID and can
+     * be tracked independently of the worker thread.
      *
-     * @param jobId scheduled job ID
+     * @param jobId
+     *            scheduled job ID
      * @return initial execution response
      */
     @Override
@@ -148,8 +151,8 @@ public class ScheduledJobExecutionService
             /*
              * Submit the persisted execution to the executor.
              *
-             * The callback is invoked when the worker finishes, and is
-             * responsible for persisting the final execution state.
+             * The callback is invoked when the worker finishes, and is responsible for
+             * persisting the final execution state.
              */
             this.executionExecutor.execute(
                     job,
@@ -167,11 +170,11 @@ public class ScheduledJobExecutionService
         } catch (TaskRejectedException ex) {
 
             /*
-             * The executor records submission failure and invokes the
-             * completion callback before propagating this exception.
+             * The executor records submission failure and invokes the completion callback
+             * before propagating this exception.
              *
-             * Return the persisted failed execution instead of losing
-             * the execution ID behind an HTTP error.
+             * Return the persisted failed execution instead of losing the execution ID
+             * behind an HTTP error.
              */
             LOGGER.warnLevel(
                     PREFIX,
@@ -186,10 +189,11 @@ public class ScheduledJobExecutionService
     /**
      * Requests cancellation of an active execution.
      *
-     * Cancellation is delegated to the executor. The worker is responsible
-     * for recording its final CANCELLED status when it actually exits.
+     * Cancellation is delegated to the executor. The worker is responsible for
+     * recording its final CANCELLED status when it actually exits.
      *
-     * @param executionId execution ID
+     * @param executionId
+     *            execution ID
      * @return current execution response
      */
     @Override
@@ -244,8 +248,8 @@ public class ScheduledJobExecutionService
         /*
          * Do not mark the entity CANCELLED here.
          *
-         * The worker may still be executing. Its completion callback will
-         * persist CANCELLED after the worker actually exits.
+         * The worker may still be executing. Its completion callback will persist
+         * CANCELLED after the worker actually exits.
          */
         return this.toResponse(execution);
     }
@@ -312,8 +316,8 @@ public class ScheduledJobExecutionService
             }
 
             /*
-             * First check whether the execution is still registered
-             * with the current application's executor.
+             * First check whether the execution is still registered with the current
+             * application's executor.
              */
             if (this.executionTracker.isTracked(executionId)) {
 
@@ -339,8 +343,8 @@ public class ScheduledJobExecutionService
             }
 
             /*
-             * Without a timestamp, we cannot safely determine whether
-             * the execution is stale.
+             * Without a timestamp, we cannot safely determine whether the execution is
+             * stale.
              */
             if (executionStartedAt == null) {
 
@@ -355,8 +359,7 @@ public class ScheduledJobExecutionService
             }
 
             /*
-             * Do not recover executions that are still within the
-             * grace period.
+             * Do not recover executions that are still within the grace period.
              */
             if (executionStartedAt.isAfter(staleCutoff)) {
 
@@ -371,10 +374,8 @@ public class ScheduledJobExecutionService
             }
 
             /*
-             * At this point:
-             * - The database says RUNNING.
-             * - The execution is not registered with this executor.
-             * - The execution is older than the grace period.
+             * At this point: - The database says RUNNING. - The execution is not registered
+             * with this executor. - The execution is older than the grace period.
              *
              * It is considered stale and can be recovered.
              */

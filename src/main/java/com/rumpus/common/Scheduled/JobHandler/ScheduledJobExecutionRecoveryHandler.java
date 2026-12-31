@@ -11,7 +11,8 @@ import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 import com.rumpus.common.Scheduled.Service.IScheduledJobExecutionService;
 
 public class ScheduledJobExecutionRecoveryHandler
-        implements IScheduledJobHandler {
+        implements
+            IScheduledJobHandler {
 
     private static final ICommonLogger LOGGER = CommonLogging.createLogger(
             ScheduledJobExecutionRecoveryHandler.class);
@@ -50,7 +51,8 @@ public class ScheduledJobExecutionRecoveryHandler
 
         try {
 
-            Map<String, Object> recoveryResults = this.recoveryService.recoverStaleExecutions(STALE_THRESHOLD);
+            Map<String, Object> recoveryResults = this.recoveryService
+                    .recoverStaleExecutions(STALE_THRESHOLD);
 
             result.putAll(recoveryResults);
 

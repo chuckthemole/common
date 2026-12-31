@@ -33,9 +33,9 @@ import com.rumpus.common.util.JsonUtils;
  */
 public class ScheduledJobDao
         extends
-            AbstractApiDBJdbc<ScheduledJob, UUID>
+        AbstractApiDBJdbc<ScheduledJob, UUID>
         implements
-            IScheduledJobDao {
+        IScheduledJobDao {
 
     private static final ICommonLogger LOGGER = CommonLogging.createLogger(ScheduledJobDao.class);
 
@@ -81,7 +81,7 @@ public class ScheduledJobDao
      * Retrieve a scheduled job by its unique application-level key.
      *
      * @param jobKey
-     *            stable job identifier
+     *               stable job identifier
      * @return matching job, if found
      */
     @Override
@@ -148,9 +148,9 @@ public class ScheduledJobDao
      * Enable or disable a scheduled job.
      *
      * @param id
-     *            scheduled job ID
+     *                scheduled job ID
      * @param enabled
-     *            whether the job should be enabled
+     *                whether the job should be enabled
      * @return updated scheduled job, or empty if not found
      */
     @Override
@@ -166,19 +166,40 @@ public class ScheduledJobDao
                 .set(DSL.field(ENABLED, Boolean.class), enabled)
                 .where(condition);
 
-        LOGGER.infoLevel(query.getSQL());
+        LOGGER.debugLevel("Scheduled job enabled-state update SQL: "
+                + query.getSQL());
+
+        // Keep JdbcTemplate, but bind the UUID as a CHAR(36) string.
+        final Object[] params = {
+                enabled,
+                id.toString()
+        };
 
         final int updated = this.jdbc.update(
                 query.getSQL(),
-                query.getBindValues().toArray());
+                params);
 
-        LOGGER.infoLevel("Scheduled jobs updated: " + updated);
+        LOGGER.infoLevel("Scheduled job update affected rows: " + updated);
 
-        if (updated == 0) {
+        // MySQL can return 0 when the row exists but already has this value.
+        // Therefore, verify existence independently of the update count.
+        final Optional<ScheduledJob> scheduledJob = this.getById(id);
+
+        if (scheduledJob.isEmpty()) {
+            LOGGER.warnLevel("Scheduled job not found after enabled-state update: "
+                    + id);
             return Optional.empty();
         }
 
-        return this.getById(id);
+        if (updated == 0) {
+            LOGGER.debugLevel("Scheduled job exists, but its enabled state "
+                    + "was already " + enabled);
+        }
+
+        LOGGER.infoLevel("Scheduled job enabled state verified: "
+                + id + ", enabled=" + enabled);
+
+        return scheduledJob;
     }
 
     // =========================================================================
@@ -191,7 +212,7 @@ public class ScheduledJobDao
      * UUID and timestamps are initialized when they have not already been supplied.
      *
      * @param scheduledJob
-     *            scheduled job to persist
+     *                     scheduled job to persist
      * @return persisted scheduled job
      */
     @Override
@@ -269,9 +290,9 @@ public class ScheduledJobDao
      * preserved, while updatedAt is refreshed.
      *
      * @param id
-     *            scheduled job UUID
+     *                     scheduled job UUID
      * @param scheduledJob
-     *            updated job data
+     *                     updated job data
      * @return updated scheduled job
      */
     @Override
@@ -353,7 +374,7 @@ public class ScheduledJobDao
      * Validate required scheduled job properties.
      *
      * @param scheduledJob
-     *            scheduled job being validated
+     *                     scheduled job being validated
      */
     private void validateModel(ScheduledJob scheduledJob) {
 

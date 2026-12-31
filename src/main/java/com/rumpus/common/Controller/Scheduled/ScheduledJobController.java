@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobResponse;
@@ -35,6 +37,9 @@ import jakarta.validation.Valid;
 @RestController
 public class ScheduledJobController implements IScheduledJobController {
 
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(ScheduledJobController.class);
+
     private final IScheduledJobService scheduledJobService;
 
     private final IScheduledJobExecutionService scheduledJobExecutionService;
@@ -43,11 +48,9 @@ public class ScheduledJobController implements IScheduledJobController {
      * Creates the scheduled job controller.
      *
      * @param scheduledJobService
-     *                                     service responsible for scheduled job
-     *                                     operations
+     *            service responsible for scheduled job operations
      * @param scheduledJobExecutionService
-     *                                     service responsible for scheduled job
-     *                                     execution operations
+     *            service responsible for scheduled job execution operations
      */
     public ScheduledJobController(
             IScheduledJobService scheduledJobService,
@@ -66,7 +69,8 @@ public class ScheduledJobController implements IScheduledJobController {
      */
     @Override
     public ResponseEntity<ScheduledJobResponse> createJob(
-            @Valid ScheduledJobCreateRequest request) {
+            @Valid
+            ScheduledJobCreateRequest request) {
 
         ScheduledJobResponse response = scheduledJobService.create(request);
 
@@ -119,10 +123,33 @@ public class ScheduledJobController implements IScheduledJobController {
     @Override
     public ResponseEntity<ScheduledJobResponse> updateJob(
             UUID id,
-            @Valid ScheduledJobUpdateRequest request) {
+            @Valid
+            ScheduledJobUpdateRequest request) {
 
-        return ResponseEntity.ok(
-                scheduledJobService.updateResponse(id, request));
+        LOGGER.infoLevel(
+                "Updating scheduled job",
+                "id", String.valueOf(id),
+                "request", request.toString());
+
+        try {
+            ScheduledJobResponse response = scheduledJobService.updateResponse(id, request);
+
+            LOGGER.infoLevel(
+                    "Successfully updated scheduled job",
+                    "id", String.valueOf(id));
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception ex) {
+
+            LOGGER.errorLevel(
+                    "Failed to update scheduled job",
+                    "id", String.valueOf(id),
+                    "request", request.toString(),
+                    "exception", ex.toString());
+
+            throw ex;
+        }
     }
 
     /**
@@ -161,7 +188,8 @@ public class ScheduledJobController implements IScheduledJobController {
      */
     @Override
     public ResponseEntity<ScheduledJobExecutionResponse> createExecution(
-            @Valid ScheduledJobExecutionCreateRequest request) {
+            @Valid
+            ScheduledJobExecutionCreateRequest request) {
 
         ScheduledJobExecutionResponse response = scheduledJobExecutionService
                 .createForJob(request.jobId());
@@ -193,7 +221,8 @@ public class ScheduledJobController implements IScheduledJobController {
     public ResponseEntity<ScheduledJobExecutionResponse> cancelExecution(
             UUID executionId) {
 
-        ScheduledJobExecutionResponse response = scheduledJobExecutionService.cancelExecution(executionId);
+        ScheduledJobExecutionResponse response = scheduledJobExecutionService
+                .cancelExecution(executionId);
 
         return ResponseEntity.ok(response);
     }

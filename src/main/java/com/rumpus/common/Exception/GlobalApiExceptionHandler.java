@@ -2,9 +2,6 @@ package com.rumpus.common.Exception;
 
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -17,6 +14,8 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 import com.rumpus.common.Exception.User.UserAlreadyExistsException;
 import com.rumpus.common.Exception.User.UserCreationException;
+import com.rumpus.common.Log.CommonLogging;
+import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Exception.DTO.ApiErrorResponse;
 
 /**
@@ -31,7 +30,8 @@ import com.rumpus.common.Exception.DTO.ApiErrorResponse;
 @RestControllerAdvice
 public class GlobalApiExceptionHandler {
 
-    private static final Logger logger = LoggerFactory.getLogger(GlobalApiExceptionHandler.class);
+    private static final ICommonLogger LOGGER = CommonLogging
+            .createLogger(GlobalApiExceptionHandler.class);
 
     /**
      * Builds a standardized API error response.
@@ -65,7 +65,7 @@ public class GlobalApiExceptionHandler {
             UserAlreadyExistsException ex,
             WebRequest request) {
 
-        logger.warn("User already exists: {}", ex.getMessage());
+        LOGGER.warnLevel("User already exists: {}", ex.getMessage());
 
         return buildResponse(
                 HttpStatus.CONFLICT,
@@ -82,7 +82,7 @@ public class GlobalApiExceptionHandler {
             UserCreationException ex,
             WebRequest request) {
 
-        logger.error("User creation failed", ex);
+        LOGGER.errorLevel("User creation failed", ex.toString());
 
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
@@ -130,7 +130,7 @@ public class GlobalApiExceptionHandler {
             code = "INVALID_FIELD_VALUE";
         }
 
-        logger.warn("Request deserialization failed: {}", message, ex);
+        LOGGER.warnLevel("Request deserialization failed: {}", message, ex.toString());
 
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
@@ -159,7 +159,7 @@ public class GlobalApiExceptionHandler {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining("; "));
 
-        logger.warn("Request validation failed: {}", message);
+        LOGGER.warnLevel("Request validation failed: {}", message);
 
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
@@ -182,7 +182,7 @@ public class GlobalApiExceptionHandler {
             Exception ex,
             WebRequest request) {
 
-        logger.error("Unexpected application exception", ex);
+        LOGGER.errorLevel("Unexpected application exception", ex.toString());
 
         return buildResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,

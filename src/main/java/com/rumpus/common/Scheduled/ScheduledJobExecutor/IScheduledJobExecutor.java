@@ -11,9 +11,12 @@ public interface IScheduledJobExecutor {
     /**
      * Submit a scheduled job for asynchronous execution.
      *
-     * @param job          scheduled job configuration
-     * @param execution    execution record
-     * @param onCompletion callback invoked when execution completes
+     * @param job
+     *            scheduled job configuration
+     * @param execution
+     *            execution record
+     * @param onCompletion
+     *            callback invoked when execution completes
      */
     void execute(
             ScheduledJob job,
@@ -23,7 +26,8 @@ public interface IScheduledJobExecutor {
     /**
      * Request cancellation of an active execution.
      *
-     * @param executionId execution ID
+     * @param executionId
+     *            execution ID
      * @return true if cancellation was requested
      */
     boolean cancelExecution(UUID executionId);

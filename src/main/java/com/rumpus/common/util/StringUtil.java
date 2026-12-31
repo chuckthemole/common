@@ -19,7 +19,7 @@ import com.rumpus.common.Builder.LogBuilder;
  *
  * @brief String utilities
  */
-public class StringUtil implements com.rumpus.common.ICommon {
+public class StringUtil implements ICommon {
 
     /**
      * Build a string from args
