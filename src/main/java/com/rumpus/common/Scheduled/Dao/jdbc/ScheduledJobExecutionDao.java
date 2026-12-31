@@ -3,6 +3,7 @@ package com.rumpus.common.Scheduled.Dao.jdbc;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -24,9 +25,9 @@ import com.rumpus.common.util.JsonUtils;
 
 public class ScheduledJobExecutionDao
         extends
-            AbstractApiDBJdbc<ScheduledJobExecution, UUID>
+        AbstractApiDBJdbc<ScheduledJobExecution, UUID>
         implements
-            IScheduledJobExecutionDao {
+        IScheduledJobExecutionDao {
 
     private static final ICommonLogger LOGGER = CommonLogging
             .createLogger(ScheduledJobExecutionDao.class);
@@ -129,13 +130,101 @@ public class ScheduledJobExecutionDao
     }
 
     /**
+     * Deletes completed executions matching a status and retention cutoff.
+     *
+     * Deletion is limited to a specified batch size to avoid large database
+     * operations during scheduled cleanup.
+     *
+     * Executions without a completion timestamp are never deleted.
+     *
+     * @param status
+     *                        execution status to delete
+     * @param completedBefore
+     *                        completion timestamp cutoff
+     * @param batchSize
+     *                        maximum number of records to delete
+     * @return number of deleted records
+     */
+    @Override
+    public int deleteExpired(
+            Status status,
+            LocalDateTime completedBefore,
+            int batchSize) {
+
+        Objects.requireNonNull(
+                status,
+                "status cannot be null");
+        Objects.requireNonNull(
+                completedBefore,
+                "completedBefore cannot be null");
+
+        if (batchSize <= 0) {
+            throw new IllegalArgumentException(
+                    "batchSize must be greater than zero");
+        }
+
+        final String operation = "ScheduledJobExecutionDao::deleteExpired()";
+
+        LOGGER.debugLevel(
+                operation,
+                " - Starting expired execution cleanup. Status: {}, Cutoff: {}, Batch size: {}",
+                status.name(),
+                completedBefore.toString(),
+                String.valueOf(batchSize));
+
+        final String sql = "DELETE FROM " + mainTable()
+                + " WHERE status = ?"
+                + " AND completed_at IS NOT NULL"
+                + " AND completed_at < ?"
+                + " LIMIT ?";
+
+        try {
+
+            LOGGER.debugLevel(
+                    operation,
+                    " - Executing cleanup SQL: ",
+                    sql);
+
+            int deleted = jdbc.update(
+                    sql,
+                    status.name(),
+                    Timestamp.valueOf(completedBefore),
+                    batchSize);
+
+            LOGGER.infoLevel(
+                    operation,
+                    " - Cleanup batch completed. Status: ",
+                    status.name(),
+                    ", Deleted: ",
+                    String.valueOf(deleted));
+
+            return deleted;
+
+        } catch (RuntimeException e) {
+
+            LOGGER.errorLevel(
+                    operation,
+                    " - Failed to delete expired executions. Status: ",
+                    status.name(),
+                    ", Cutoff: ",
+                    completedBefore.toString(),
+                    ", Batch size: ",
+                    String.valueOf(batchSize));
+
+            logDatabaseException(operation, e);
+
+            throw e;
+        }
+    }
+
+    /**
      * Inserts a new scheduled job execution.
      *
      * Generates missing execution identifiers and timestamps before persistence.
      * Logs SQL and parameter diagnostics when an insertion fails.
      *
      * @param scheduledJobExecution
-     *            execution to persist
+     *                              execution to persist
      * @return persisted execution
      */
     @Override
@@ -499,9 +588,9 @@ public class ScheduledJobExecutionDao
      * Does not suppress or replace the original exception.
      *
      * @param operation
-     *            operation that failed
+     *                  operation that failed
      * @param exception
-     *            exception thrown during the operation
+     *                  exception thrown during the operation
      */
     private void logDatabaseException(
             String operation,

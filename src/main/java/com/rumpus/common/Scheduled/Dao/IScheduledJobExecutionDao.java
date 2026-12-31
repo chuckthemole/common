@@ -1,6 +1,7 @@
 
 package com.rumpus.common.Scheduled.Dao;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,13 +17,13 @@ import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.S
  */
 public interface IScheduledJobExecutionDao
         extends
-            IDao<ScheduledJobExecution, UUID> {
+        IDao<ScheduledJobExecution, UUID> {
 
     /**
      * Retrieve all executions associated with a scheduled job.
      *
      * @param jobId
-     *            identifier of the scheduled job
+     *              identifier of the scheduled job
      * @return list of executions (never null; may be empty)
      */
     List<ScheduledJobExecution> findByJobId(UUID jobId);
@@ -31,7 +32,7 @@ public interface IScheduledJobExecutionDao
      * Retrieve executions matching a particular status.
      *
      * @param status
-     *            execution status to search for
+     *               execution status to search for
      * @return list of matching executions (never null; may be empty)
      */
     List<ScheduledJobExecution> findByStatus(Status status);
@@ -45,4 +46,23 @@ public interface IScheduledJobExecutionDao
      * @return list of running executions (never null; may be empty)
      */
     List<ScheduledJobExecution> findRunning();
+
+    /**
+     * Deletes completed executions matching a status and retention cutoff.
+     *
+     * Only executions with a non-null completed_at timestamp older than
+     * the supplied cutoff are eligible for deletion.
+     *
+     * @param status
+     *                        execution status to delete
+     * @param completedBefore
+     *                        completion timestamp cutoff
+     * @param batchSize
+     *                        maximum number of records to delete
+     * @return number of deleted records
+     */
+    int deleteExpired(
+            Status status,
+            LocalDateTime completedBefore,
+            int batchSize);
 }

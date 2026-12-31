@@ -15,7 +15,7 @@ import com.rumpus.common.Service.DtoService.IDtoService;
 
 public interface IScheduledJobExecutionService
         extends
-            IDtoService<ScheduledJobExecution, UUID, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse> {
+        IDtoService<ScheduledJobExecution, UUID, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse> {
 
     /**
      *
@@ -34,7 +34,7 @@ public interface IScheduledJobExecutionService
     /**
      *
      * @param jobId
-     *            {@link ScheduledJob} id
+     *              {@link ScheduledJob} id
      * @return execution response associate with the scheduled job
      */
     ScheduledJobExecutionResponse createForJob(UUID jobId);
@@ -45,7 +45,7 @@ public interface IScheduledJobExecutionService
      * Creates an execution record and submits the job for execution.
      *
      * @param jobId
-     *            scheduled job ID
+     *              scheduled job ID
      * @return execution response
      */
     ScheduledJobExecutionResponse runJob(UUID jobId);
@@ -56,7 +56,7 @@ public interface IScheduledJobExecutionService
      * Cancellation may be cooperative and is not necessarily immediate.
      *
      * @param executionId
-     *            execution ID
+     *                    execution ID
      * @return updated execution response
      */
     ScheduledJobExecutionResponse cancelExecution(UUID executionId);
@@ -83,21 +83,33 @@ public interface IScheduledJobExecutionService
      * but have not yet been registered with the executor.
      *
      * @param staleThreshold
-     *            minimum age an untracked execution must reach before it is
-     *            considered stale; must not be null, zero, or negative
+     *                       minimum age an untracked execution must reach before it
+     *                       is
+     *                       considered stale; must not be null, zero, or negative
      * @return a summary containing execution counts, recovered execution IDs,
      *         failed execution IDs, recovery timestamps, and an overall success
      *         indicator
      * @throws IllegalArgumentException
-     *             if the stale threshold is null or invalid
+     *                                  if the stale threshold is null or invalid
      */
     Map<String, Object> recoverStaleExecutions(Duration staleThreshold);
+
+    /**
+     * Deletes completed executions older than the configured retention period.
+     *
+     * @param retentionDays retention period in days, keyed by execution status
+     * @param batchSize     maximum number of records deleted per batch
+     * @return total number of executions deleted, keyed by status
+     */
+    Map<Status, Integer> deleteExpired(
+            Map<Status, Integer> retentionDays,
+            int batchSize);
 
     /**
      * Retrieve all executions for a scheduled job.
      *
      * @param jobId
-     *            scheduled job ID
+     *              scheduled job ID
      * @return executions associated with the job
      */
     List<ScheduledJobExecutionResponse> findByJobId(UUID jobId);
@@ -106,7 +118,7 @@ public interface IScheduledJobExecutionService
      * Retrieve all executions with the specified status.
      *
      * @param status
-     *            execution status
+     *               execution status
      * @return executions matching the status
      */
     List<ScheduledJobExecutionResponse> findByStatus(Status status);

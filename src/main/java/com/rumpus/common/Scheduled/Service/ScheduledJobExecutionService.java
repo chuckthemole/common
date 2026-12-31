@@ -2,7 +2,9 @@ package com.rumpus.common.Scheduled.Service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +13,7 @@ import java.util.UUID;
 
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
@@ -32,9 +35,9 @@ import jakarta.persistence.EntityNotFoundException;
 @Service
 public class ScheduledJobExecutionService
         extends
-            AbstractDtoService<ScheduledJobExecution, UUID, IScheduledJobExecutionDao, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse>
+        AbstractDtoService<ScheduledJobExecution, UUID, IScheduledJobExecutionDao, ScheduledJobExecutionCreateRequest, ScheduledJobExecutionUpdateRequest, ScheduledJobExecutionResponse>
         implements
-            IScheduledJobExecutionService {
+        IScheduledJobExecutionService {
 
     private static final ICommonLogger LOGGER = CommonLogging
             .createLogger(ScheduledJobExecutionService.class);
@@ -119,7 +122,7 @@ public class ScheduledJobExecutionService
      * be tracked independently of the worker thread.
      *
      * @param jobId
-     *            scheduled job ID
+     *              scheduled job ID
      * @return initial execution response
      */
     @Override
@@ -193,7 +196,7 @@ public class ScheduledJobExecutionService
      * recording its final CANCELLED status when it actually exits.
      *
      * @param executionId
-     *            execution ID
+     *                    execution ID
      * @return current execution response
      */
     @Override
@@ -453,6 +456,96 @@ public class ScheduledJobExecutionService
                 String.valueOf(failedCount));
 
         return result;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<Status, Integer> deleteExpired(
+            Map<Status, Integer> retentionDays,
+            int batchSize) {
+
+        Objects.requireNonNull(retentionDays, "retentionDays cannot be null");
+
+        if (batchSize <= 0) {
+            throw new IllegalArgumentException(
+                    "batchSize must be greater than zero");
+        }
+
+        final String operation = "ScheduledJobExecutionService::deleteExpired()";
+
+        LOGGER.infoLevel(
+                operation + " - Starting expired execution cleanup.");
+
+        Map<Status, Integer> deletedCounts = new EnumMap<>(Status.class);
+
+        for (Map.Entry<Status, Integer> entry : retentionDays.entrySet()) {
+
+            Status status = Objects.requireNonNull(
+                    entry.getKey(),
+                    "Retention status cannot be null");
+
+            Integer days = Objects.requireNonNull(
+                    entry.getValue(),
+                    "Retention days cannot be null");
+
+            if (days < 0) {
+                throw new IllegalArgumentException(
+                        "Retention days cannot be negative for status: " + status);
+            }
+
+            // Never delete executions that have not completed.
+            if (status == Status.RUNNING
+                    || status == Status.CANCEL_REQUESTED) {
+
+                LOGGER.warnLevel(
+                        operation + " - Skipping non-terminal status: ",
+                        status.name());
+
+                continue;
+            }
+
+            LocalDateTime cutoff = LocalDateTime.now().minusDays(days);
+
+            int totalDeleted = 0;
+            int batchDeleted;
+
+            do {
+                batchDeleted = this.dao.deleteExpired(
+                        status,
+                        cutoff,
+                        batchSize);
+
+                totalDeleted += batchDeleted;
+
+                LOGGER.debugLevel(
+                        operation + " - Deleted batch. Status: ",
+                        status.name(),
+                        ", Batch: ",
+                        String.valueOf(batchDeleted),
+                        ", Total: ",
+                        String.valueOf(totalDeleted));
+
+            } while (batchDeleted == batchSize);
+
+            deletedCounts.put(status, totalDeleted);
+
+            LOGGER.infoLevel(
+                    operation + " - Cleanup completed for status ",
+                    status.name(),
+                    ". Deleted: ",
+                    String.valueOf(totalDeleted));
+        }
+
+        int totalDeleted = deletedCounts.values()
+                .stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+
+        LOGGER.infoLevel(
+                operation + " - Expired execution cleanup completed. Total deleted: ",
+                String.valueOf(totalDeleted));
+
+        return deletedCounts;
     }
 
     // =========================================================================
