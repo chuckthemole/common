@@ -19,6 +19,7 @@ import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionResponse;
+import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionStatisticsResponse;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionUpdateRequest;
 import com.rumpus.common.Scheduled.DTO.Factory.ScheduledJobExecutionResponseFactory;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobDao;
@@ -580,6 +581,87 @@ public class ScheduledJobExecutionService
         LOGGER.debugLevel(PREFIX, "Finding running executions.");
 
         return this.toResponses(this.dao.findRunning());
+    }
+
+    /**
+     * Retrieves aggregate statistics for scheduled job executions.
+     *
+     * Statistics are calculated across all execution records currently
+     * retained in the database.
+     *
+     * @return aggregate execution statistics
+     */
+    @Override
+    public ScheduledJobExecutionStatisticsResponse getExecutionStatistics() {
+
+        final String operation = "getExecutionStatistics()";
+
+        LOGGER.debugLevel(
+                PREFIX,
+                operation,
+                " Retrieving scheduled job execution statistics.");
+
+        /*
+         * Retrieve aggregate counts directly from the database.
+         */
+        Map<Status, Long> databaseCounts = Objects.requireNonNull(
+                this.dao.countByStatus(),
+                "Execution statistics DAO result cannot be null.");
+
+        /*
+         * Initialize every execution status to zero.
+         *
+         * This ensures statuses with no matching executions are still
+         * represented in the statistics response.
+         */
+        Map<Status, Long> statusCounts = new EnumMap<>(Status.class);
+
+        long total = 0L;
+
+        for (Status status : Status.values()) {
+
+            Long count = databaseCounts.get(status);
+
+            long statusCount = count != null ? count : 0L;
+
+            statusCounts.put(status, statusCount);
+
+            total += statusCount;
+        }
+
+        /*
+         * Calculate unresolved executions.
+         *
+         * RUNNING:
+         * The execution is still active.
+         *
+         * CANCEL_REQUESTED:
+         * Cancellation has been requested, but the worker has not
+         * necessarily finished.
+         */
+        long unresolved = statusCounts.get(Status.RUNNING)
+                + statusCounts.get(Status.CANCEL_REQUESTED);
+
+        /*
+         * Completed includes all executions that are no longer unresolved.
+         */
+        long completed = total - unresolved;
+
+        LOGGER.infoLevel(
+                PREFIX,
+                operation,
+                " Statistics retrieved. Total: ",
+                String.valueOf(total),
+                ", Unresolved: ",
+                String.valueOf(unresolved),
+                ", Completed: ",
+                String.valueOf(completed));
+
+        return new ScheduledJobExecutionStatisticsResponse(
+                total,
+                statusCounts,
+                unresolved,
+                completed);
     }
 
     // =========================================================================

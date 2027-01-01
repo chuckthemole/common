@@ -4,9 +4,11 @@ package com.rumpus.common.Scheduled.Dao.jdbc;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.Map;
 
 import javax.sql.DataSource;
 
@@ -20,6 +22,8 @@ import com.rumpus.common.Log.ICommonLogger;
 import com.rumpus.common.Scheduled.Dao.IScheduledJobExecutionDao;
 import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
 import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecutionRowMapper;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecutionStatusCount;
+import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecutionStatusCountRowMapper;
 import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 import com.rumpus.common.util.JsonUtils;
 
@@ -210,6 +214,71 @@ public class ScheduledJobExecutionDao
                     completedBefore.toString(),
                     ", Batch size: ",
                     String.valueOf(batchSize));
+
+            logDatabaseException(operation, e);
+
+            throw e;
+        }
+    }
+
+    /**
+     * Retrieves aggregate execution counts grouped by execution status.
+     *
+     * Uses a database aggregation query rather than retrieving individual
+     * execution records.
+     *
+     * Statuses with no matching executions are omitted from the returned map.
+     * The service layer initializes missing statuses to zero.
+     *
+     * @return map of execution statuses to their execution counts
+     */
+    @Override
+    public Map<Status, Long> countByStatus() {
+
+        final String operation = "ScheduledJobExecutionDao::countByStatus()";
+
+        LOGGER.debugLevel(
+                operation,
+                " - Retrieving scheduled job execution counts by status.");
+
+        try {
+
+            DSLContext dsl = DSL.using(dslContext.configuration());
+
+            Query query = dsl.select(
+                    DSL.field(DSL.name(STATUS), String.class),
+                    DSL.count().as("execution_count"))
+                    .from(DSL.table(DSL.name(mainTable())))
+                    .groupBy(DSL.field(DSL.name(STATUS)));
+
+            LOGGER.debugLevel(
+                    operation,
+                    " - Generated SQL: ",
+                    query.getSQL());
+
+            List<ScheduledJobExecutionStatusCount> results = jdbc.query(
+                    query.getSQL(),
+                    new ScheduledJobExecutionStatusCountRowMapper(),
+                    query.getBindValues().toArray());
+
+            Map<Status, Long> statusCounts = new EnumMap<>(Status.class);
+
+            for (ScheduledJobExecutionStatusCount result : results) {
+                statusCounts.put(result.status(), result.count());
+            }
+
+            LOGGER.infoLevel(
+                    operation,
+                    " - Execution statistics retrieved. Status groups: ",
+                    String.valueOf(statusCounts.size()));
+
+            return statusCounts;
+
+        } catch (RuntimeException e) {
+
+            LOGGER.errorLevel(
+                    operation,
+                    " - Failed to retrieve execution statistics.");
 
             logDatabaseException(operation, e);
 

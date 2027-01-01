@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionResponse;
+import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionStatisticsResponse;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionUpdateRequest;
 import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
 import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
@@ -129,4 +130,16 @@ public interface IScheduledJobExecutionService
      * @return currently running executions
      */
     List<ScheduledJobExecutionResponse> findRunning();
+
+    /**
+     * Retrieves aggregate statistics for scheduled job executions.
+     *
+     * Statistics are calculated across all execution records currently retained
+     * in the database, grouped by execution status.
+     *
+     * Includes total, unresolved, and completed execution counts.
+     *
+     * @return aggregate scheduled job execution statistics
+     */
+    ScheduledJobExecutionStatisticsResponse getExecutionStatistics();
 }

@@ -19,6 +19,7 @@ import com.rumpus.common.Scheduled.DTO.ScheduledJobResponse;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobUpdateRequest;
 import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionResponse;
+import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionStatisticsResponse;
 import com.rumpus.common.Scheduled.Service.IScheduledJobService;
 import com.rumpus.common.Scheduled.Service.IScheduledJobExecutionService;
 
@@ -48,9 +49,11 @@ public class ScheduledJobController implements IScheduledJobController {
      * Creates the scheduled job controller.
      *
      * @param scheduledJobService
-     *            service responsible for scheduled job operations
+     *                                     service responsible for scheduled job
+     *                                     operations
      * @param scheduledJobExecutionService
-     *            service responsible for scheduled job execution operations
+     *                                     service responsible for scheduled job
+     *                                     execution operations
      */
     public ScheduledJobController(
             IScheduledJobService scheduledJobService,
@@ -69,8 +72,7 @@ public class ScheduledJobController implements IScheduledJobController {
      */
     @Override
     public ResponseEntity<ScheduledJobResponse> createJob(
-            @Valid
-            ScheduledJobCreateRequest request) {
+            @Valid ScheduledJobCreateRequest request) {
 
         ScheduledJobResponse response = scheduledJobService.create(request);
 
@@ -123,8 +125,7 @@ public class ScheduledJobController implements IScheduledJobController {
     @Override
     public ResponseEntity<ScheduledJobResponse> updateJob(
             UUID id,
-            @Valid
-            ScheduledJobUpdateRequest request) {
+            @Valid ScheduledJobUpdateRequest request) {
 
         LOGGER.infoLevel(
                 "Updating scheduled job",
@@ -188,8 +189,7 @@ public class ScheduledJobController implements IScheduledJobController {
      */
     @Override
     public ResponseEntity<ScheduledJobExecutionResponse> createExecution(
-            @Valid
-            ScheduledJobExecutionCreateRequest request) {
+            @Valid ScheduledJobExecutionCreateRequest request) {
 
         ScheduledJobExecutionResponse response = scheduledJobExecutionService
                 .createForJob(request.jobId());
@@ -267,6 +267,12 @@ public class ScheduledJobController implements IScheduledJobController {
 
         return ResponseEntity.ok(
                 scheduledJobExecutionService.findRunning());
+    }
+
+    @Override
+    public ResponseEntity<ScheduledJobExecutionStatisticsResponse> getExecutionStatistics() {
+        return ResponseEntity.ok(
+                scheduledJobExecutionService.getExecutionStatistics());
     }
 
     /**

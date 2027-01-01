@@ -46,13 +46,14 @@ public class ScheduledJobRegistry {
             }
 
             LOGGER.infoLevel(
-                    "Registered scheduled job handler: {}",
+                    "Registered scheduled job handler: ",
                     jobKey);
         }
 
         LOGGER.infoLevel(
-                "Registered {} scheduled job handlers",
-                String.valueOf(handlers.size()));
+                "Registered ",
+                String.valueOf(handlers.size()),
+                " scheduled job handlers");
     }
 
     /**

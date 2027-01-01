@@ -3,6 +3,7 @@ package com.rumpus.common.Scheduled.Dao;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.rumpus.common.Dao.IDao;
@@ -65,4 +66,17 @@ public interface IScheduledJobExecutionDao
             Status status,
             LocalDateTime completedBefore,
             int batchSize);
+
+    /**
+     * Retrieves aggregate execution counts grouped by execution status.
+     *
+     * Uses a database aggregation query rather than retrieving individual
+     * execution records.
+     *
+     * Statuses with no matching executions may be omitted from the returned map.
+     * The service layer is responsible for initializing missing statuses to zero.
+     *
+     * @return map of execution statuses to their execution counts (never null)
+     */
+    Map<Status, Long> countByStatus();
 }

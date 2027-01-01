@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.AsyncTaskExecutor;
 
@@ -33,7 +34,13 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
     private final AsyncTaskExecutor taskExecutor;
 
-    private final ScheduledJobRegistry handlerRegistry;
+    /**
+     * Provides the handler registry lazily.
+     *
+     * Resolving the registry during executor construction would create a circular
+     * dependency through handlers that depend on the execution service.
+     */
+    private final ObjectProvider<ScheduledJobRegistry> registryProvider;
 
     // =========================================================================
     // State
@@ -43,20 +50,21 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
     private final Map<UUID, TrackedExecution> runningExecutions = new ConcurrentHashMap<>();
 
     public ScheduledJobExecutor(
-            @Qualifier("scheduledJobExecutorPool")
-            AsyncTaskExecutor taskExecutor,
-            ScheduledJobRegistry handlerRegistry,
+            @Qualifier("scheduledJobExecutorPool") AsyncTaskExecutor taskExecutor,
+            ObjectProvider<ScheduledJobRegistry> registryProvider,
             IScheduledJobExecutionTracker executionTracker) {
 
         this.taskExecutor = Objects.requireNonNull(
                 taskExecutor,
                 "Task executor cannot be null.");
-        this.handlerRegistry = Objects.requireNonNull(
-                handlerRegistry,
-                "Handler registry cannot be null.");
+
+        this.registryProvider = Objects.requireNonNull(
+                registryProvider,
+                "Handler registry provider cannot be null.");
+
         this.executionTracker = Objects.requireNonNull(
                 executionTracker,
-                "Execution tracker cannot be null");
+                "Execution tracker cannot be null.");
     }
 
     // =========================================================================
@@ -334,6 +342,13 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
             try {
 
+                /*
+                 * Resolve the registry only when execution begins.
+                 *
+                 * This prevents the executor from requiring the registry during bean
+                 * construction, breaking the circular dependency.
+                 */
+                ScheduledJobRegistry handlerRegistry = registryProvider.getObject();
                 IScheduledJobHandler handler = handlerRegistry.getHandler(this.jobKey);
 
                 if (handler == null) {
@@ -436,7 +451,7 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
                 switch (currentState) {
 
-                    case QUEUED :
+                    case QUEUED:
 
                         /*
                          * Win the race against the worker starting.
@@ -466,7 +481,7 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
                         return true;
 
-                    case RUNNING :
+                    case RUNNING:
 
                         /*
                          * Record the cancellation request before interrupting the worker.
@@ -499,7 +514,7 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
                          */
                         return true;
 
-                    case CANCEL_REQUESTED :
+                    case CANCEL_REQUESTED:
 
                         LOGGER.debugLevel(
                                 PREFIX,
@@ -508,12 +523,12 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
                         return false;
 
-                    case CANCELLED_BEFORE_START :
-                    case COMPLETED :
+                    case CANCELLED_BEFORE_START:
+                    case COMPLETED:
 
                         return false;
 
-                    default :
+                    default:
 
                         LOGGER.warnLevel(
                                 PREFIX,
