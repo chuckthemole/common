@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.rumpus.common.Dao.IDao;
 import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution;
 import com.rumpus.common.Scheduled.ScheduledJobExecution.ScheduledJobExecution.Status;
@@ -37,6 +40,21 @@ public interface IScheduledJobExecutionDao
      * @return list of matching executions (never null; may be empty)
      */
     List<ScheduledJobExecution> findByStatus(Status status);
+
+    /**
+     * Retrieves executions matching a particular status using pagination.
+     *
+     * Filtering is performed by the database before pagination is applied.
+     *
+     * @param status
+     *                 execution status to search for
+     * @param pageable
+     *                 pagination and sorting configuration
+     * @return page of matching executions
+     */
+    Page<ScheduledJobExecution> findAllByStatus(
+            Status status,
+            Pageable pageable);
 
     /**
      * Retrieve executions that have not yet completed.

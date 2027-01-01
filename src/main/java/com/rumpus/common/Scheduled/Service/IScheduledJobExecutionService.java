@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionCreateRequest;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionResponse;
 import com.rumpus.common.Scheduled.DTO.ScheduledJobExecutionStatisticsResponse;
@@ -142,4 +145,20 @@ public interface IScheduledJobExecutionService
      * @return aggregate scheduled job execution statistics
      */
     ScheduledJobExecutionStatisticsResponse getExecutionStatistics();
+
+    /**
+     * Retrieves scheduled job execution responses using pagination and
+     * optional execution status filtering.
+     *
+     * When status is null, all executions are returned.
+     *
+     * @param status
+     *                 optional execution status filter; null includes all statuses
+     * @param pageable
+     *                 pagination and sorting configuration
+     * @return a page of scheduled job execution responses
+     */
+    Page<ScheduledJobExecutionResponse> getAllResponses(
+            Status status,
+            Pageable pageable);
 }

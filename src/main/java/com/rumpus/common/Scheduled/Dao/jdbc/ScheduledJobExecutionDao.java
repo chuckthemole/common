@@ -4,6 +4,7 @@ package com.rumpus.common.Scheduled.Dao.jdbc;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
@@ -12,9 +13,15 @@ import java.util.Map;
 
 import javax.sql.DataSource;
 
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Query;
+import org.jooq.SortField;
 import org.jooq.impl.DSL;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import com.rumpus.common.Dao.jdbc.AbstractApiDBJdbc;
 import com.rumpus.common.Log.CommonLogging;
@@ -119,6 +126,159 @@ public class ScheduledJobExecutionDao
                     "Failed to find scheduled job executions with status: {}",
                     status.toString(),
                     e.toString());
+            throw e;
+        }
+    }
+
+    /**
+     * Finds executions matching the supplied status using pagination.
+     *
+     * Filtering and pagination are performed by the database.
+     * Results are ordered according to the supplied Pageable sort,
+     * defaulting to newest first.
+     *
+     * @param status
+     *                 execution status to search for
+     * @param pageable
+     *                 pagination and sorting configuration
+     * @return page of matching executions
+     */
+    @Override
+    public Page<ScheduledJobExecution> findAllByStatus(
+            Status status,
+            Pageable pageable) {
+
+        Objects.requireNonNull(status, "status cannot be null");
+        Objects.requireNonNull(pageable, "pageable cannot be null");
+
+        if (pageable.isUnpaged()) {
+            throw new IllegalArgumentException(
+                    "Pageable must specify pagination.");
+        }
+
+        final String operation = "ScheduledJobExecutionDao::findAllByStatus()";
+
+        LOGGER.debugLevel(
+                operation,
+                " - Finding executions by status: ",
+                status.name(),
+                ", Page: ",
+                String.valueOf(pageable.getPageNumber()),
+                ", Size: ",
+                String.valueOf(pageable.getPageSize()));
+
+        try {
+
+            DSLContext dsl = DSL.using(dslContext.configuration());
+
+            // ------------------------------------------------------------
+            // 1. Build the status filter.
+            // ------------------------------------------------------------
+
+            Condition condition = DSL.field(
+                    DSL.name(STATUS),
+                    String.class).eq(status.name());
+
+            // ------------------------------------------------------------
+            // 2. Build sorting.
+            // ------------------------------------------------------------
+
+            List<SortField<?>> sortFields = new ArrayList<>();
+
+            if (pageable.getSort().isSorted()) {
+
+                for (Sort.Order order : pageable.getSort()) {
+
+                    String column = this.toDatabaseColumn(order.getProperty());
+
+                    SortField<?> sortField = order.isAscending()
+                            ? DSL.field(DSL.name(column)).asc()
+                            : DSL.field(DSL.name(column)).desc();
+
+                    sortFields.add(sortField);
+                }
+
+            } else {
+
+                // Default ordering: newest executions first.
+                sortFields.add(
+                        DSL.field(DSL.name(STARTED_AT)).desc());
+            }
+
+            // ------------------------------------------------------------
+            // 3. Retrieve the requested page.
+            // ------------------------------------------------------------
+
+            Query dataQuery = dsl.selectFrom(
+                    DSL.table(DSL.name(mainTable())))
+                    .where(condition)
+                    .orderBy(sortFields)
+                    .limit(pageable.getPageSize())
+                    .offset(pageable.getOffset());
+
+            LOGGER.debugLevel(
+                    operation,
+                    " - Generated data SQL: ",
+                    dataQuery.getSQL());
+
+            List<ScheduledJobExecution> executions = jdbc.query(
+                    dataQuery.getSQL(),
+                    mapper,
+                    dataQuery.getBindValues().toArray());
+
+            // ------------------------------------------------------------
+            // 4. Retrieve the total matching record count.
+            // ------------------------------------------------------------
+
+            Query countQuery = dsl.select(DSL.count())
+                    .from(DSL.table(DSL.name(mainTable())))
+                    .where(condition);
+
+            LOGGER.debugLevel(
+                    operation,
+                    " - Generated count SQL: ",
+                    countQuery.getSQL());
+
+            Long total = jdbc.queryForObject(
+                    countQuery.getSQL(),
+                    Long.class,
+                    countQuery.getBindValues().toArray());
+
+            long totalElements = Objects.requireNonNull(
+                    total,
+                    "Execution count query returned null.");
+
+            // ------------------------------------------------------------
+            // 5. Construct the Spring Data Page.
+            // ------------------------------------------------------------
+
+            Page<ScheduledJobExecution> result = new PageImpl<>(
+                    executions,
+                    pageable,
+                    totalElements);
+
+            LOGGER.infoLevel(
+                    operation,
+                    " - Executions retrieved. Status: ",
+                    status.name(),
+                    ", Returned: ",
+                    String.valueOf(executions.size()),
+                    ", Total: ",
+                    String.valueOf(totalElements),
+                    ", Total pages: ",
+                    String.valueOf(result.getTotalPages()));
+
+            return result;
+
+        } catch (RuntimeException e) {
+
+            LOGGER.errorLevel(
+                    operation,
+                    " - Failed to retrieve paginated executions. Status: ",
+                    status.name());
+
+            logDatabaseException(operation, e);
+
             throw e;
         }
     }
@@ -690,6 +850,30 @@ public class ScheduledJobExecutionDao
             current = current.getCause();
             depth++;
         }
+    }
+
+    /**
+     * Converts a supported Java property name into its database column name.
+     *
+     * Only explicitly supported properties may be used for sorting.
+     *
+     * @param property Java model property
+     * @return corresponding database column
+     */
+    private String toDatabaseColumn(String property) {
+
+        return switch (property) {
+            case "id" -> ID;
+            case "jobId" -> JOB_ID;
+            case "status" -> STATUS;
+            case "startedAt" -> STARTED_AT;
+            case "completedAt" -> COMPLETED_AT;
+            case "createdAt" -> CREATED_AT;
+            case "durationMs" -> DURATION_MS;
+
+            default -> throw new IllegalArgumentException(
+                    "Unsupported execution sort property: " + property);
+        };
     }
 
     @Override

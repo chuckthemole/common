@@ -231,10 +231,10 @@ public class ScheduledJobController implements IScheduledJobController {
      * {@inheritDoc}
      */
     @Override
-    public ResponseEntity<Page<ScheduledJobExecutionResponse>> getAllExecutions(Pageable pageable) {
+    public ResponseEntity<Page<ScheduledJobExecutionResponse>> getAllExecutions(Status status, Pageable pageable) {
 
         return ResponseEntity.ok(
-                scheduledJobExecutionService.getAllResponses(pageable));
+                scheduledJobExecutionService.getAllResponses(status, pageable));
     }
 
     /**

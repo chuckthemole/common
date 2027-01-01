@@ -12,6 +12,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.core.task.TaskRejectedException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -662,6 +664,54 @@ public class ScheduledJobExecutionService
                 statusCounts,
                 unresolved,
                 completed);
+    }
+
+    /**
+     * Retrieves scheduled job execution responses using pagination and
+     * optional execution status filtering.
+     *
+     * When status is null, delegates to the standard paginated query.
+     *
+     * @param status
+     *                 optional execution status filter
+     * @param pageable
+     *                 pagination and sorting configuration
+     * @return a page of scheduled job execution responses
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ScheduledJobExecutionResponse> getAllResponses(
+            Status status,
+            Pageable pageable) {
+
+        final String operation = "getAllResponses()";
+
+        Objects.requireNonNull(
+                pageable,
+                "Pageable cannot be null.");
+
+        LOGGER.debugLevel(
+                PREFIX,
+                operation,
+                " Retrieving execution responses. Status: ",
+                status != null ? status.name() : "ALL");
+
+        /*
+         * No status filter: use the standard paginated query.
+         */
+        if (status == null) {
+            return this.dao.findAll(pageable).map(this::toResponse);
+        }
+
+        /*
+         * Retrieve executions matching the requested status.
+         */
+        Page<ScheduledJobExecution> executions = this.dao.findAllByStatus(status, pageable);
+
+        /*
+         * Convert entities into response DTOs.
+         */
+        return executions.map(this::toResponse);
     }
 
     // =========================================================================

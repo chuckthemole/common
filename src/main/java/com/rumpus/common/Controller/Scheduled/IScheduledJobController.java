@@ -252,6 +252,8 @@ public interface IScheduledJobController {
     /**
      * Retrieves scheduled job executions using pagination and sorting.
      *
+     * @param status
+     *                 filter executions by status
      * @param pageable
      *                 pagination and sorting configuration
      * @return a page of scheduled job executions
@@ -264,6 +266,7 @@ public interface IScheduledJobController {
     })
     @GetMapping("/executions")
     ResponseEntity<Page<ScheduledJobExecutionResponse>> getAllExecutions(
+            @Parameter(description = "Filter executions by status.", required = false, in = ParameterIn.QUERY) @RequestParam(required = false) Status status,
             @ParameterObject @PageableDefault(size = 50, sort = "startedAt", direction = Sort.Direction.DESC) Pageable pageable);
 
     /**
