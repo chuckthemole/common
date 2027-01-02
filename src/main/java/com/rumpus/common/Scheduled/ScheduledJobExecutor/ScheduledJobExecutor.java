@@ -16,6 +16,7 @@ import org.springframework.core.task.AsyncTaskExecutor;
 
 import com.rumpus.common.Log.CommonLogging;
 import com.rumpus.common.Log.ICommonLogger;
+import com.rumpus.common.Log.Execution.ExecutionLogContext;
 import com.rumpus.common.Scheduled.ScheduledJobRegistry;
 import com.rumpus.common.Scheduled.JobHandler.IScheduledJobHandler;
 import com.rumpus.common.Scheduled.ScheduledJob.ScheduledJob;
@@ -325,7 +326,7 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
                     ExecutionState.QUEUED,
                     ExecutionState.RUNNING)) {
 
-                LOGGER.debugLevel(
+                LOGGER.infoLevel(
                         PREFIX,
                         "Execution will not start because its state changed: ",
                         this.executionId.toString());
@@ -333,14 +334,25 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
                 return;
             }
 
-            LOGGER.debugLevel(
-                    PREFIX,
-                    "Starting execution: ",
-                    this.executionId.toString(),
-                    " for job: ",
-                    this.jobKey);
+            try (ExecutionLogContext.Scope ignored = ExecutionLogContext.open(this.executionId)) {
 
-            try {
+                /*
+                 * Associate all logs produced during this execution with its UUID.
+                 *
+                 * The scope automatically restores any previously established execution
+                 * context when this method exits, including when an exception occurs.
+                 */
+                LOGGER.infoLevel(
+                        PREFIX,
+                        "Execution logging context established: ",
+                        this.executionId.toString());
+
+                LOGGER.infoLevel(
+                        PREFIX,
+                        "Starting execution: ",
+                        this.executionId.toString(),
+                        " for job: ",
+                        this.jobKey);
 
                 /*
                  * Resolve the registry only when execution begins.
@@ -426,6 +438,10 @@ public class ScheduledJobExecutor implements IScheduledJobExecutor {
 
             } finally {
 
+                /*
+                 * Complete the tracked execution regardless of whether the handler succeeded,
+                 * failed, was cancelled, or encountered a fatal error.
+                 */
                 this.complete();
             }
         }
